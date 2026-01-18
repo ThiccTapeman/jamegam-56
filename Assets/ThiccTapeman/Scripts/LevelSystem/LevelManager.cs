@@ -1,0 +1,274 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace ThiccTapeman.LevelSystem
+{
+    /// <summary>
+    /// Activates level sections based on camera bounds.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public class LevelManager : MonoBehaviour
+    {
+        private static LevelManager instance;
+
+        public static LevelManager GetInstance()
+        {
+            if (instance == null)
+            {
+                instance = FindFirstObjectByType<LevelManager>();
+            }
+
+            return instance;
+        }
+
+        public Camera targetCamera;
+        [Min(0f)] public float activationBuffer = 2f;
+        public bool autoCollectSections = true;
+        public bool autoBuildOnAwake = false;
+        public List<LevelSection> sections = new List<LevelSection>();
+        public List<LevelSectionSO> sectionData = new List<LevelSectionSO>();
+        public Vector3 buildOrigin = Vector3.zero;
+        public Vector2 buildDirection = Vector2.right;
+        [Min(0f)] public float sectionSpacing = 1f;
+        public bool applySectionDataOnBuild = true;
+
+        private readonly HashSet<string> orderMismatchLogs = new HashSet<string>();
+
+        private void Awake()
+        {
+            if (instance != null && instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+
+            instance = this;
+
+            if (autoBuildOnAwake && sectionData != null && sectionData.Count > 0)
+            {
+                BuildLevel();
+                return;
+            }
+
+            if (autoCollectSections)
+            {
+                CollectSections();
+            }
+        }
+
+        private void LateUpdate()
+        {
+            if (targetCamera == null)
+            {
+                return;
+            }
+
+            Bounds cameraBounds = GetCameraBounds(targetCamera, activationBuffer);
+            for (int i = 0; i < sections.Count; i++)
+            {
+                LevelSection section = sections[i];
+                if (section == null)
+                {
+                    continue;
+                }
+
+                ValidateSectionNeighbors(i, section);
+
+                bool shouldBeActive = BoundsOverlap2D(cameraBounds, section.GetWorldBounds());
+                if (section.gameObject.activeSelf != shouldBeActive)
+                {
+                    section.SetSectionActive(shouldBeActive);
+                }
+            }
+        }
+
+        public void CollectSections()
+        {
+            sections.Clear();
+            GetComponentsInChildren(true, sections);
+        }
+
+        public void BuildLevel()
+        {
+            if (sectionData == null || sectionData.Count == 0)
+            {
+                return;
+            }
+
+            List<LevelSection> childSections = GetChildSections();
+            sections.Clear();
+
+            Vector3 direction = new Vector3(buildDirection.x, buildDirection.y, 0f);
+            if (direction.sqrMagnitude < 0.0001f)
+            {
+                direction = Vector3.right;
+            }
+
+            direction.Normalize();
+            float offset = 0f;
+
+            for (int i = 0; i < sectionData.Count; i++)
+            {
+                LevelSection section = i < childSections.Count
+                    ? childSections[i]
+                    : CreateSection(i);
+                if (section == null)
+                {
+                    continue;
+                }
+
+                section.sectionData = sectionData[i];
+                sections.Add(section);
+
+                if (applySectionDataOnBuild)
+                {
+                    section.ApplyFromData(true);
+                }
+
+                Bounds localBounds = section.GetLocalBounds();
+                float centerProj = Vector3.Dot(direction, localBounds.center);
+                float extentProj = Mathf.Abs(direction.x) * localBounds.extents.x +
+                                   Mathf.Abs(direction.y) * localBounds.extents.y +
+                                   Mathf.Abs(direction.z) * localBounds.extents.z;
+                float minProj = centerProj - extentProj;
+
+                section.transform.position = buildOrigin + direction * (offset - minProj);
+                section.RecalculateBounds();
+
+                offset += extentProj * 2f + sectionSpacing;
+            }
+        }
+
+        private Bounds GetCameraBounds(Camera cam, float buffer)
+        {
+            Vector3 size = Vector2.zero;
+            Vector3 center = Vector2.zero;
+            if (cam.orthographic)
+            {
+                float height = cam.orthographicSize * 2f;
+                float width = height * cam.aspect;
+                size = new Vector3(width + buffer * 2f, height + buffer * 2f, 0f);
+                center = new Vector3(cam.transform.position.x, cam.transform.position.y, 0f);
+                return new Bounds(center, size);
+            }
+
+            Vector3 min = cam.ViewportToWorldPoint(new Vector3(0f, 0f, cam.nearClipPlane));
+            Vector3 max = cam.ViewportToWorldPoint(new Vector3(1f, 1f, cam.nearClipPlane));
+            center = (min + max) * 0.5f;
+            size = new Vector3(Mathf.Abs(max.x - min.x), Mathf.Abs(max.y - min.y), 0f);
+            size += new Vector3(buffer * 2f, buffer * 2f, 0f);
+            center.z = 0f;
+            return new Bounds(center, size);
+        }
+
+        private bool BoundsOverlap2D(Bounds a, Bounds b)
+        {
+            return a.min.x <= b.max.x &&
+                   a.max.x >= b.min.x &&
+                   a.min.y <= b.max.y &&
+                   a.max.y >= b.min.y;
+        }
+
+        public LevelSection GetSectionAtPosition(Vector3 position)
+        {
+            for (int i = 0; i < sections.Count; i++)
+            {
+                LevelSection section = sections[i];
+                if (section == null)
+                {
+                    continue;
+                }
+
+                Bounds bounds = section.GetWorldBounds();
+                if (position.x >= bounds.min.x &&
+                    position.x <= bounds.max.x &&
+                    position.y >= bounds.min.y &&
+                    position.y <= bounds.max.y)
+                {
+                    return section;
+                }
+            }
+
+            return null;
+        }
+
+        private List<LevelSection> GetChildSections()
+        {
+            List<LevelSection> list = new List<LevelSection>();
+            for (int i = 0; i < transform.childCount; i++)
+            {
+                Transform child = transform.GetChild(i);
+                LevelSection section = child.GetComponent<LevelSection>();
+                if (section != null)
+                {
+                    list.Add(section);
+                }
+            }
+
+            return list;
+        }
+
+        private LevelSection CreateSection(int index)
+        {
+            GameObject go = new GameObject($"Section_{index}");
+            go.transform.SetParent(transform, false);
+            return go.AddComponent<LevelSection>();
+        }
+
+        private void ValidateSectionNeighbors(int index, LevelSection section)
+        {
+            if (section == null)
+            {
+                return;
+            }
+
+            LevelSection ahead = index + 1 < sections.Count ? sections[index + 1] : null;
+            LevelSection behind = index - 1 >= 0 ? sections[index - 1] : null;
+
+            if (section.needSectionAhead != null)
+            {
+                string key = $"{section.GetInstanceID()}_ahead";
+                bool mismatch = ahead != section.needSectionAhead;
+                if (mismatch)
+                {
+                    if (!orderMismatchLogs.Contains(key))
+                    {
+                        Debug.LogWarning(
+                            $"{name}: Section '{section.name}' expects ahead '{section.needSectionAhead.name}' but found '{GetSectionName(ahead)}'.",
+                            section);
+                        orderMismatchLogs.Add(key);
+                    }
+                }
+                else
+                {
+                    orderMismatchLogs.Remove(key);
+                }
+            }
+
+            if (section.needSectionBehind != null)
+            {
+                string key = $"{section.GetInstanceID()}_behind";
+                bool mismatch = behind != section.needSectionBehind;
+                if (mismatch)
+                {
+                    if (!orderMismatchLogs.Contains(key))
+                    {
+                        Debug.LogWarning(
+                            $"{name}: Section '{section.name}' expects behind '{section.needSectionBehind.name}' but found '{GetSectionName(behind)}'.",
+                            section);
+                        orderMismatchLogs.Add(key);
+                    }
+                }
+                else
+                {
+                    orderMismatchLogs.Remove(key);
+                }
+            }
+        }
+
+        private string GetSectionName(LevelSection section)
+        {
+            return section != null ? section.name : "none";
+        }
+    }
+}

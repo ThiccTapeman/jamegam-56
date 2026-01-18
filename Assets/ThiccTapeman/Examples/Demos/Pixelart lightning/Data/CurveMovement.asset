@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8adc6aa070894b640bdef6b1e9c59466, type: 3}
+  m_Name: CurveMovement
+  m_EditorClassIdentifier: thicctapeman.unity::ThiccTapeman.Movement.CurveMovementAbility
+  actionMap: Player
+  activeByDefault: 1
+  lockOthersWhilePerforming: 0
+  currentlyActive: 0
+  isPerforming: 0
+  moveAction: Move
+  jumpAction: Jump
+  curvePath: {fileID: 0}
+  loop: 0
+  useOwnerAsSpace: 1
+  curveSpace: {fileID: 0}
+  moveSpeed: 10
+  rotateToCurve: 1
+  rotationSpeed: 12
+  rotationYawOffset: 90
+  useCameraRelativeInput: 1
+  inputReference: {fileID: 0}
+  clampToCurve: 1
+  clampYToCurveWhenGrounded: 0
+  clampYToCurveInAir: 0
+  syncDistanceWhenBlocked: 1
+  blockedVelocityThreshold: 0.05
+  jumpPower: 10
+  cayoteTime: 0.2
+  disableRigidbodyGravity: 1
+  groundLayer:
+    serializedVersion: 2
+    m_Bits: 128
+  groundCheckOffset: {x: 0, y: -0.5, z: 0}
+  groundCheckRadius: 0.2
+  groundCheckDistance: 0.1

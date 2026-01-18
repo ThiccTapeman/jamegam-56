@@ -1,0 +1,41 @@
+using UnityEditor;
+using UnityEngine;
+
+namespace ThiccTapeman.LevelSystem.Editor
+{
+    [CustomEditor(typeof(LevelSection))]
+    public class LevelSectionEditor : UnityEditor.Editor
+    {
+        public override void OnInspectorGUI()
+        {
+            DrawDefaultInspector();
+
+            LevelSection section = (LevelSection)target;
+            using (new EditorGUILayout.VerticalScope("box"))
+            {
+                if (GUILayout.Button("Bake From Scene"))
+                {
+                    Undo.RecordObject(section, "Bake Level Section");
+                    if (section.sectionData != null)
+                    {
+                        Undo.RecordObject(section.sectionData, "Bake Level Section Data");
+                    }
+
+                    section.BakeToData();
+                    EditorUtility.SetDirty(section);
+                    if (section.sectionData != null)
+                    {
+                        EditorUtility.SetDirty(section.sectionData);
+                    }
+                }
+
+                if (GUILayout.Button("Apply To Scene"))
+                {
+                    Undo.RecordObject(section, "Apply Level Section");
+                    section.ApplyFromData(true);
+                    EditorUtility.SetDirty(section);
+                }
+            }
+        }
+    }
+}
