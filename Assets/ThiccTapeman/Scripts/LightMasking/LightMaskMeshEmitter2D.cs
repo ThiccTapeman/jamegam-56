@@ -13,6 +13,7 @@ namespace ThiccTapeman.Mask
         public LayerMask shadowCasterLayerMask = ~0;
         public Material maskMaterial;
         public bool hardMask = true;
+        public bool forceSoftFalloff = true;
         public bool useLightIntensity = true;
         [Range(0f, 8f)] public float overrideIntensity = 1f;
         [Range(0f, 8f)] public float intensityScale = 1f;
@@ -27,6 +28,7 @@ namespace ThiccTapeman.Mask
         private readonly List<RayHit> rayHits = new List<RayHit>();
         private readonly List<Vector3> vertices = new List<Vector3>();
         private readonly List<int> triangles = new List<int>();
+        private readonly List<Color> colors = new List<Color>();
         private readonly List<Vector3> worldVertices = new List<Vector3>();
 
         private Mesh mesh;
@@ -138,14 +140,15 @@ namespace ThiccTapeman.Mask
                 }
             }
 
-            CollectShadowCasterSegments();
+            CollectSegments();
             BuildVisibilityMesh();
             ApplyMaterialProperties();
         }
 
-        private void CollectShadowCasterSegments()
+        private void CollectSegments()
         {
             segments.Clear();
+            CollectLightBoundarySegments();
             var casterType = GetShadowCaster2DType();
             if (casterType == null)
             {
@@ -183,18 +186,116 @@ namespace ThiccTapeman.Mask
             }
         }
 
+        private void CollectLightBoundarySegments()
+        {
+            if (sourceLight == null)
+            {
+                return;
+            }
+
+            if (IsFreeformLight(sourceLight))
+            {
+                Vector3[] path = GetLightShapePath(sourceLight);
+                if (path == null || path.Length < 2)
+                {
+                    return;
+                }
+
+                AddBoundarySegmentsFromPath(path, sourceLight.transform);
+                return;
+            }
+
+            if (!IsSpriteLight(sourceLight))
+            {
+                return;
+            }
+
+            Sprite sprite = GetLightSprite(sourceLight);
+            if (sprite == null)
+            {
+                return;
+            }
+
+            int shapeCount = sprite.GetPhysicsShapeCount();
+            if (shapeCount > 0)
+            {
+                List<Vector2> shape = new List<Vector2>();
+                for (int i = 0; i < shapeCount; i++)
+                {
+                    shape.Clear();
+                    sprite.GetPhysicsShape(i, shape);
+                    AddBoundarySegmentsFromPath(shape, sourceLight.transform);
+                }
+                return;
+            }
+
+            Bounds bounds = sprite.bounds;
+            Vector2 min = bounds.min;
+            Vector2 max = bounds.max;
+            Vector2[] rect =
+            {
+                new Vector2(min.x, min.y),
+                new Vector2(max.x, min.y),
+                new Vector2(max.x, max.y),
+                new Vector2(min.x, max.y)
+            };
+            AddBoundarySegmentsFromPath(rect, sourceLight.transform);
+        }
+
+        private void AddBoundarySegmentsFromPath(Vector3[] path, Transform root)
+        {
+            if (path == null || path.Length < 2)
+            {
+                return;
+            }
+
+            for (int i = 0; i < path.Length; i++)
+            {
+                Vector2 localA = new Vector2(path[i].x, path[i].y);
+                Vector2 localB = new Vector2(path[(i + 1) % path.Length].x, path[(i + 1) % path.Length].y);
+                Vector2 worldA = root.TransformPoint(localA);
+                Vector2 worldB = root.TransformPoint(localB);
+                segments.Add(new Segment { a = worldA, b = worldB });
+            }
+        }
+
+        private void AddBoundarySegmentsFromPath(IList<Vector2> path, Transform root)
+        {
+            if (path == null || path.Count < 2)
+            {
+                return;
+            }
+
+            for (int i = 0; i < path.Count; i++)
+            {
+                Vector2 localA = path[i];
+                Vector2 localB = path[(i + 1) % path.Count];
+                Vector2 worldA = root.TransformPoint(localA);
+                Vector2 worldB = root.TransformPoint(localB);
+                segments.Add(new Segment { a = worldA, b = worldB });
+            }
+        }
+
         private void BuildVisibilityMesh()
         {
             rayHits.Clear();
             vertices.Clear();
             triangles.Clear();
             worldVertices.Clear();
+            colors.Clear();
 
             Vector2 origin = sourceLight.transform.position;
-            float outerRadius = Mathf.Max(0.01f, GetPointLightOuterRadius(sourceLight));
-            float outerAngle = Mathf.Max(0.0f, GetPointLightOuterAngle(sourceLight));
+            float outerRadius = Mathf.Max(0.01f, GetLightOuterRadius(sourceLight));
+            float outerAngle = Mathf.Max(0.0f, GetLightOuterAngle(sourceLight));
             float lightRotation = GetLightRotationAngle(sourceLight);
-            bool useCone = outerAngle < 359.9f;
+            bool useCone = IsPointLight(sourceLight) && outerAngle < 359.9f;
+
+            if (IsFreeformLight(sourceLight) && TryGetFreeformWorldPath(out Vector2[] freeformPath))
+            {
+                float falloffSize = Mathf.Max(0f, GetFreeformFalloffSize(sourceLight));
+                BuildFreeformMesh(freeformPath, falloffSize);
+                return;
+            }
 
             if (segments.Count == 0)
             {
@@ -258,9 +359,11 @@ namespace ThiccTapeman.Mask
                 triangles.Add(1);
             }
 
+            SetSolidColors(vertices.Count, 1f);
             mesh.Clear();
             mesh.SetVertices(vertices);
             mesh.SetTriangles(triangles, 0);
+            mesh.SetColors(colors);
             mesh.RecalculateBounds();
         }
 
@@ -269,6 +372,7 @@ namespace ThiccTapeman.Mask
             worldVertices.Clear();
             vertices.Clear();
             triangles.Clear();
+            colors.Clear();
             worldVertices.Add(origin);
             if (!useCone)
             {
@@ -303,9 +407,77 @@ namespace ThiccTapeman.Mask
                 triangles.Add(i + 1);
             }
 
+            SetSolidColors(vertices.Count, 1f);
             mesh.Clear();
             mesh.SetVertices(vertices);
             mesh.SetTriangles(triangles, 0);
+            mesh.SetColors(colors);
+            mesh.RecalculateBounds();
+        }
+
+        private void BuildFreeformMesh(Vector2[] worldPath, float falloffSize)
+        {
+            if (worldPath == null || worldPath.Length < 3)
+            {
+                return;
+            }
+
+            worldVertices.Clear();
+            vertices.Clear();
+            triangles.Clear();
+            colors.Clear();
+
+            Vector2 centroid = GetCentroid(worldPath);
+            worldVertices.Add(centroid);
+            colors.Add(new Color(1f, 1f, 1f, 1f));
+
+            for (int i = 0; i < worldPath.Length; i++)
+            {
+                worldVertices.Add(worldPath[i]);
+                colors.Add(new Color(1f, 1f, 1f, 1f));
+            }
+
+            for (int i = 0; i < worldPath.Length; i++)
+            {
+                int a = 1 + i;
+                int b = 1 + ((i + 1) % worldPath.Length);
+                triangles.Add(0);
+                triangles.Add(a);
+                triangles.Add(b);
+            }
+
+            if (falloffSize > 0.0001f)
+            {
+                int outerStart = worldVertices.Count;
+                for (int i = 0; i < worldPath.Length; i++)
+                {
+                    Vector2 delta = worldPath[i] - centroid;
+                    Vector2 offset = delta.sqrMagnitude > 0.00001f ? delta.normalized * falloffSize : Vector2.up * falloffSize;
+                    worldVertices.Add(worldPath[i] + offset);
+                    colors.Add(new Color(1f, 1f, 1f, 0f));
+                }
+
+                for (int i = 0; i < worldPath.Length; i++)
+                {
+                    int innerA = 1 + i;
+                    int innerB = 1 + ((i + 1) % worldPath.Length);
+                    int outerA = outerStart + i;
+                    int outerB = outerStart + ((i + 1) % worldPath.Length);
+                    triangles.Add(innerA);
+                    triangles.Add(outerA);
+                    triangles.Add(outerB);
+                    triangles.Add(innerA);
+                    triangles.Add(outerB);
+                    triangles.Add(innerB);
+                }
+            }
+
+            ConvertWorldToLocalVertices();
+
+            mesh.Clear();
+            mesh.SetVertices(vertices);
+            mesh.SetTriangles(triangles, 0);
+            mesh.SetColors(colors);
             mesh.RecalculateBounds();
         }
 
@@ -375,10 +547,10 @@ namespace ThiccTapeman.Mask
                 propertyBlock = new MaterialPropertyBlock();
             }
 
-            float innerRadius = Mathf.Max(0f, GetPointLightInnerRadius(sourceLight));
-            float outerRadius = Mathf.Max(innerRadius + 0.01f, GetPointLightOuterRadius(sourceLight));
-            float innerAngle = Mathf.Max(0f, GetPointLightInnerAngle(sourceLight));
-            float outerAngle = Mathf.Max(innerAngle + 0.01f, GetPointLightOuterAngle(sourceLight));
+            float innerRadius = Mathf.Max(0f, GetLightInnerRadius(sourceLight));
+            float outerRadius = Mathf.Max(innerRadius + 0.01f, GetLightOuterRadius(sourceLight));
+            float innerAngle = Mathf.Max(0f, GetLightInnerAngle(sourceLight));
+            float outerAngle = Mathf.Max(innerAngle + 0.01f, GetLightOuterAngle(sourceLight));
             Vector2 lightDir = GetLightDirection(sourceLight);
 
             propertyBlock.SetVector("_LightPos", sourceLight.transform.position);
@@ -388,7 +560,9 @@ namespace ThiccTapeman.Mask
             propertyBlock.SetFloat("_InnerAngle", innerAngle);
             propertyBlock.SetFloat("_OuterAngle", outerAngle);
             propertyBlock.SetFloat("_UseAngle", outerAngle < 359.9f ? 1f : 0f);
-            propertyBlock.SetFloat("_HardMask", hardMask ? 1f : 0f);
+            bool isFreeform = IsFreeformLight(sourceLight);
+            bool useHardMask = isFreeform || (hardMask && !forceSoftFalloff);
+            propertyBlock.SetFloat("_HardMask", useHardMask ? 1f : 0f);
             float baseIntensity = useLightIntensity ? GetLightIntensity(sourceLight) : overrideIntensity;
             if (baseIntensity <= 0f)
             {
@@ -408,6 +582,15 @@ namespace ThiccTapeman.Mask
             for (int i = 0; i < worldVertices.Count; i++)
             {
                 vertices.Add(inverse.MultiplyPoint3x4(worldVertices[i]));
+            }
+        }
+
+        private void SetSolidColors(int count, float alpha)
+        {
+            colors.Clear();
+            for (int i = 0; i < count; i++)
+            {
+                colors.Add(new Color(1f, 1f, 1f, alpha));
             }
         }
 
@@ -502,16 +685,162 @@ namespace ThiccTapeman.Mask
             return prop != null ? prop.GetValue(shadowCaster) as Vector3[] : null;
         }
 
-        private bool IsPointLight(Component light)
+        private static Vector3[] GetLightShapePath(Component light)
         {
-            var prop = light.GetType().GetProperty("lightType");
-            if (prop == null)
+            if (light == null)
+            {
+                return null;
+            }
+
+            var prop = light.GetType().GetProperty("shapePath");
+            return prop != null ? prop.GetValue(light) as Vector3[] : null;
+        }
+
+        private static Sprite GetLightSprite(Component light)
+        {
+            if (light == null)
+            {
+                return null;
+            }
+
+            var type = light.GetType();
+            var prop = type.GetProperty("lightCookieSprite")
+                       ?? type.GetProperty("lightSprite")
+                       ?? type.GetProperty("sprite");
+            return prop != null ? prop.GetValue(light) as Sprite : null;
+        }
+
+        private bool TryGetLightBoundaryRadius(Component light, out float radius)
+        {
+            radius = 0f;
+            if (light == null)
             {
                 return false;
             }
 
+            Vector2 origin = light.transform.position;
+            bool found = false;
+
+            if (IsFreeformLight(light))
+            {
+                Vector3[] path = GetLightShapePath(light);
+                if (path != null && path.Length > 0)
+                {
+                    for (int i = 0; i < path.Length; i++)
+                    {
+                        Vector2 world = light.transform.TransformPoint(path[i]);
+                        radius = Mathf.Max(radius, (world - origin).magnitude);
+                    }
+
+                    found = radius > 0f;
+                }
+            }
+            else if (IsSpriteLight(light))
+            {
+                Sprite sprite = GetLightSprite(light);
+                if (sprite != null)
+                {
+                    int shapeCount = sprite.GetPhysicsShapeCount();
+                    if (shapeCount > 0)
+                    {
+                        List<Vector2> shape = new List<Vector2>();
+                        for (int i = 0; i < shapeCount; i++)
+                        {
+                            shape.Clear();
+                            sprite.GetPhysicsShape(i, shape);
+                            for (int p = 0; p < shape.Count; p++)
+                            {
+                                Vector2 world = light.transform.TransformPoint(shape[p]);
+                                radius = Mathf.Max(radius, (world - origin).magnitude);
+                            }
+                        }
+
+                        found = radius > 0f;
+                    }
+                    else
+                    {
+                        Bounds bounds = sprite.bounds;
+                        Vector2[] rect =
+                        {
+                            new Vector2(bounds.min.x, bounds.min.y),
+                            new Vector2(bounds.max.x, bounds.min.y),
+                            new Vector2(bounds.max.x, bounds.max.y),
+                            new Vector2(bounds.min.x, bounds.max.y)
+                        };
+                        for (int i = 0; i < rect.Length; i++)
+                        {
+                            Vector2 world = light.transform.TransformPoint(rect[i]);
+                            radius = Mathf.Max(radius, (world - origin).magnitude);
+                        }
+
+                        found = radius > 0f;
+                    }
+                }
+            }
+
+            return found;
+        }
+
+        private float GetFreeformFalloffSize(Component light)
+        {
+            if (light == null)
+            {
+                return 0f;
+            }
+
+            var type = light.GetType();
+            var prop = type.GetProperty("shapeLightFalloffSize")
+                       ?? type.GetProperty("shapeLightFalloffRadius")
+                       ?? type.GetProperty("falloffSize");
+            if (prop == null)
+            {
+                return 0f;
+            }
+
+            return (float)prop.GetValue(light);
+        }
+
+        private Vector2 GetCentroid(Vector2[] points)
+        {
+            Vector2 sum = Vector2.zero;
+            for (int i = 0; i < points.Length; i++)
+            {
+                sum += points[i];
+            }
+
+            return sum / Mathf.Max(1, points.Length);
+        }
+
+        private string GetLightTypeName(Component light)
+        {
+            var prop = light.GetType().GetProperty("lightType");
+            if (prop == null)
+            {
+                return null;
+            }
+
             var value = prop.GetValue(light);
-            return value != null && value.ToString() == "Point";
+            return value != null ? value.ToString() : null;
+        }
+
+        private bool IsPointLight(Component light)
+        {
+            return GetLightTypeName(light) == "Point";
+        }
+
+        private bool IsFreeformLight(Component light)
+        {
+            return GetLightTypeName(light) == "Freeform";
+        }
+
+        private bool IsSpriteLight(Component light)
+        {
+            return GetLightTypeName(light) == "Sprite";
+        }
+
+        private bool IsSupportedLight(Component light)
+        {
+            return IsPointLight(light) || IsFreeformLight(light) || IsSpriteLight(light);
         }
 
         private bool IsLightEnabled(Component light)
@@ -543,7 +872,7 @@ namespace ThiccTapeman.Mask
 
         private bool ShouldRenderMask(Component light)
         {
-            if (!IsPointLight(light) || !IsLightEnabled(light))
+            if (!IsSupportedLight(light) || !IsLightEnabled(light))
             {
                 return false;
             }
@@ -607,6 +936,52 @@ namespace ThiccTapeman.Mask
             return (float)prop.GetValue(light);
         }
 
+        private float GetLightOuterRadius(Component light)
+        {
+            if (IsPointLight(light))
+            {
+                return GetPointLightOuterRadius(light);
+            }
+
+            if (TryGetLightBoundaryRadius(light, out float boundaryRadius))
+            {
+                return boundaryRadius;
+            }
+
+            float fallback = GetPointLightOuterRadius(light);
+            return fallback > 0f ? fallback : 0f;
+        }
+
+        private float GetLightInnerRadius(Component light)
+        {
+            if (IsPointLight(light))
+            {
+                return GetPointLightInnerRadius(light);
+            }
+
+            return 0f;
+        }
+
+        private float GetLightOuterAngle(Component light)
+        {
+            if (IsPointLight(light))
+            {
+                return GetPointLightOuterAngle(light);
+            }
+
+            return 360f;
+        }
+
+        private float GetLightInnerAngle(Component light)
+        {
+            if (IsPointLight(light))
+            {
+                return GetPointLightInnerAngle(light);
+            }
+
+            return 0f;
+        }
+
         private Vector2 GetLightDirection(Component light)
         {
             var forward = light.transform.up.normalized;
@@ -654,9 +1029,32 @@ namespace ThiccTapeman.Mask
             }
 
             origin = sourceLight.transform.position;
-            outerRadius = Mathf.Max(0.01f, GetPointLightOuterRadius(sourceLight));
-            outerAngle = Mathf.Max(0.0f, GetPointLightOuterAngle(sourceLight));
+            outerRadius = Mathf.Max(0.01f, GetLightOuterRadius(sourceLight));
+            outerAngle = Mathf.Max(0.0f, GetLightOuterAngle(sourceLight));
             direction = GetLightDirection(sourceLight);
+            return true;
+        }
+
+        public bool TryGetFreeformWorldPath(out Vector2[] worldPath)
+        {
+            worldPath = null;
+            if (sourceLight == null || !ShouldRenderMask(sourceLight) || !IsFreeformLight(sourceLight))
+            {
+                return false;
+            }
+
+            Vector3[] localPath = GetLightShapePath(sourceLight);
+            if (localPath == null || localPath.Length < 3)
+            {
+                return false;
+            }
+
+            worldPath = new Vector2[localPath.Length];
+            for (int i = 0; i < localPath.Length; i++)
+            {
+                worldPath[i] = sourceLight.transform.TransformPoint(localPath[i]);
+            }
+
             return true;
         }
 
@@ -673,9 +1071,9 @@ namespace ThiccTapeman.Mask
                 return;
             }
 
-            float innerRadius = Mathf.Max(0f, GetPointLightInnerRadius(sourceLight));
-            float outerRadius = Mathf.Max(innerRadius + 0.01f, GetPointLightOuterRadius(sourceLight));
-            float outerAngle = Mathf.Max(0.0f, GetPointLightOuterAngle(sourceLight));
+            float innerRadius = Mathf.Max(0f, GetLightInnerRadius(sourceLight));
+            float outerRadius = Mathf.Max(innerRadius + 0.01f, GetLightOuterRadius(sourceLight));
+            float outerAngle = Mathf.Max(0.0f, GetLightOuterAngle(sourceLight));
             float lightRotation = GetLightRotationAngle(sourceLight);
             Vector3 pos = sourceLight.transform.position;
 

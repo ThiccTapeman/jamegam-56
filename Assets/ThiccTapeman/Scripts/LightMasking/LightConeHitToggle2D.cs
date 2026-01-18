@@ -82,8 +82,15 @@ namespace ThiccTapeman.Mask
             float useRadius = Mathf.Max(0.01f, radius);
             float useAngle = Mathf.Clamp(outerAngle, 0f, 360f);
             Vector2 useDirection = direction.sqrMagnitude > 0.0001f ? direction.normalized : Vector2.up;
+            bool useFreeform = false;
+            Vector2[] freeformPath = null;
 
-            if (lightEmitter != null && lightEmitter.TryGetLightCone(out Vector2 emitterOrigin, out float emitterRadius, out float emitterAngle, out Vector2 emitterDir))
+            if (lightEmitter != null && lightEmitter.TryGetFreeformWorldPath(out Vector2[] emitterPath))
+            {
+                useFreeform = true;
+                freeformPath = emitterPath;
+            }
+            else if (lightEmitter != null && lightEmitter.TryGetLightCone(out Vector2 emitterOrigin, out float emitterRadius, out float emitterAngle, out Vector2 emitterDir))
             {
                 origin = emitterOrigin;
                 useRadius = emitterRadius;
@@ -125,16 +132,24 @@ namespace ThiccTapeman.Mask
                 }
 
                 Vector2 destination = toggle.transform.position;
-                Vector2 delta = destination - origin;
-                float distance = delta.magnitude;
-                if (distance > useRadius || distance <= 0.0001f)
+                bool hitTarget;
+                if (useFreeform)
                 {
-                    toggle.SetLightState(lightId, false);
-                    continue;
+                    hitTarget = freeformPath != null && PointInPolygon(destination, freeformPath);
                 }
+                else
+                {
+                    Vector2 delta = destination - origin;
+                    float distance = delta.magnitude;
+                    if (distance > useRadius || distance <= 0.0001f)
+                    {
+                        toggle.SetLightState(lightId, false);
+                        continue;
+                    }
 
-                Vector2 dirNorm = delta / distance;
-                bool hitTarget = IsInsideCone(dirNorm, useDirection, useAngle);
+                    Vector2 dirNorm = delta / distance;
+                    hitTarget = IsInsideCone(dirNorm, useDirection, useAngle);
+                }
                 bool litState = enableWhenHit ? hitTarget : !hitTarget;
 
                 toggle.SetLightState(lightId, litState);
@@ -178,6 +193,30 @@ namespace ThiccTapeman.Mask
             return angle <= half;
         }
 
+        private bool PointInPolygon(Vector2 point, Vector2[] polygon)
+        {
+            if (polygon == null || polygon.Length < 3)
+            {
+                return false;
+            }
+
+            bool inside = false;
+            int j = polygon.Length - 1;
+            for (int i = 0; i < polygon.Length; j = i++)
+            {
+                Vector2 pi = polygon[i];
+                Vector2 pj = polygon[j];
+                bool intersect = ((pi.y > point.y) != (pj.y > point.y)) &&
+                                 (point.x < (pj.x - pi.x) * (point.y - pi.y) / (pj.y - pi.y + 0.000001f) + pi.x);
+                if (intersect)
+                {
+                    inside = !inside;
+                }
+            }
+
+            return inside;
+        }
+
         private void ClearLit()
         {
             foreach (LightMaskColliderGate2D toggle in lastLit)
@@ -202,8 +241,13 @@ namespace ThiccTapeman.Mask
             float useRadius = Mathf.Max(0.01f, radius);
             float useAngle = Mathf.Clamp(outerAngle, 0f, 360f);
             Vector2 useDirection = direction.sqrMagnitude > 0.0001f ? direction.normalized : Vector2.up;
+            Vector2[] freeformPath = null;
 
-            if (lightEmitter != null && lightEmitter.TryGetLightCone(out Vector2 emitterOrigin, out float emitterRadius, out float emitterAngle, out Vector2 emitterDir))
+            if (lightEmitter != null && lightEmitter.TryGetFreeformWorldPath(out Vector2[] emitterPath))
+            {
+                freeformPath = emitterPath;
+            }
+            else if (lightEmitter != null && lightEmitter.TryGetLightCone(out Vector2 emitterOrigin, out float emitterRadius, out float emitterAngle, out Vector2 emitterDir))
             {
                 origin = emitterOrigin;
                 useRadius = emitterRadius;
@@ -211,18 +255,31 @@ namespace ThiccTapeman.Mask
                 useDirection = emitterDir.sqrMagnitude > 0.0001f ? emitterDir.normalized : Vector2.up;
             }
 
-            Gizmos.color = new Color(0.2f, 0.9f, 0.9f, 0.7f);
-            Gizmos.DrawWireSphere(origin, useRadius);
-
-            if (useAngle < 359.9f)
+            if (freeformPath != null && freeformPath.Length > 1)
             {
-                float half = useAngle * 0.5f * Mathf.Deg2Rad;
-                float baseAngle = Mathf.Atan2(useDirection.y, useDirection.x);
-                Vector2 left = origin + new Vector2(Mathf.Cos(baseAngle - half), Mathf.Sin(baseAngle - half)) * useRadius;
-                Vector2 right = origin + new Vector2(Mathf.Cos(baseAngle + half), Mathf.Sin(baseAngle + half)) * useRadius;
-                Gizmos.color = new Color(1f, 0.85f, 0.2f, 0.7f);
-                Gizmos.DrawLine(origin, left);
-                Gizmos.DrawLine(origin, right);
+                Gizmos.color = new Color(0.2f, 0.9f, 0.9f, 0.7f);
+                for (int i = 0; i < freeformPath.Length; i++)
+                {
+                    Vector2 a = freeformPath[i];
+                    Vector2 b = freeformPath[(i + 1) % freeformPath.Length];
+                    Gizmos.DrawLine(a, b);
+                }
+            }
+            else
+            {
+                Gizmos.color = new Color(0.2f, 0.9f, 0.9f, 0.7f);
+                Gizmos.DrawWireSphere(origin, useRadius);
+
+                if (useAngle < 359.9f)
+                {
+                    float half = useAngle * 0.5f * Mathf.Deg2Rad;
+                    float baseAngle = Mathf.Atan2(useDirection.y, useDirection.x);
+                    Vector2 left = origin + new Vector2(Mathf.Cos(baseAngle - half), Mathf.Sin(baseAngle - half)) * useRadius;
+                    Vector2 right = origin + new Vector2(Mathf.Cos(baseAngle + half), Mathf.Sin(baseAngle + half)) * useRadius;
+                    Gizmos.color = new Color(1f, 0.85f, 0.2f, 0.7f);
+                    Gizmos.DrawLine(origin, left);
+                    Gizmos.DrawLine(origin, right);
+                }
             }
         }
     }

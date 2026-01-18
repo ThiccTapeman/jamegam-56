@@ -31,12 +31,14 @@ Shader "Hidden/ThiccTapeman/HardLight2DMaskMesh"
             struct appdata
             {
                 float4 vertex : POSITION;
+                float4 color : COLOR;
             };
 
             struct v2f
             {
                 float4 vertex : SV_POSITION;
                 float3 worldPos : TEXCOORD0;
+                float4 color : COLOR;
             };
 
             v2f vert (appdata v)
@@ -44,6 +46,7 @@ Shader "Hidden/ThiccTapeman/HardLight2DMaskMesh"
                 v2f o;
                 o.vertex = UnityObjectToClipPos(v.vertex);
                 o.worldPos = mul(unity_ObjectToWorld, v.vertex).xyz;
+                o.color = v.color;
                 return o;
             }
 
@@ -77,6 +80,7 @@ Shader "Hidden/ThiccTapeman/HardLight2DMaskMesh"
                     float angular = 1.0 - angT;
                     mask *= angular;
                 }
+                mask *= i.color.a;
                 mask = saturate(mask * _Intensity);
                 return fixed4(mask, mask, mask, mask);
             }
