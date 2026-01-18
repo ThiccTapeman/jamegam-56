@@ -748,8 +748,8 @@ MonoBehaviour:
     localScale: {x: 1, y: 1, z: 1}
     color: {r: 0.3584906, g: 0.3584906, b: 0.3584906, a: 1}
     tileAnchor: {x: 0.5, y: 0.5, z: 0}
-    unityLayer: 12
-    sortingLayerId: -779949227
+    unityLayer: 9
+    sortingLayerId: 0
     sortingOrder: 0
     hasTilemapCollider: 0
   - name: Cieling
@@ -1673,8 +1673,8 @@ MonoBehaviour:
     localScale: {x: 1, y: 1, z: 1}
     color: {r: 0.745283, g: 0.745283, b: 0.745283, a: 1}
     tileAnchor: {x: 0.5, y: 0.5, z: 0}
-    unityLayer: 12
-    sortingLayerId: -779949227
+    unityLayer: 9
+    sortingLayerId: 0
     sortingOrder: 0
     hasTilemapCollider: 0
   - name: Pipes
@@ -2408,8 +2408,8 @@ MonoBehaviour:
     localScale: {x: 1, y: 1, z: 1}
     color: {r: 0.745283, g: 0.745283, b: 0.745283, a: 1}
     tileAnchor: {x: 0.5, y: 0.5, z: 0}
-    unityLayer: 12
-    sortingLayerId: -779949227
+    unityLayer: 9
+    sortingLayerId: 0
     sortingOrder: 0
     hasTilemapCollider: 0
   - name: Ground
@@ -2915,8 +2915,8 @@ MonoBehaviour:
     localScale: {x: 1, y: 1, z: 1}
     color: {r: 1, g: 1, b: 1, a: 1}
     tileAnchor: {x: 0.5, y: 0.5, z: 0}
-    unityLayer: 12
-    sortingLayerId: -779949227
+    unityLayer: 9
+    sortingLayerId: 0
     sortingOrder: 0
     hasTilemapCollider: 1
   - name: Backdrop
@@ -3840,8 +3840,8 @@ MonoBehaviour:
     localScale: {x: 1, y: 1, z: 1}
     color: {r: 1, g: 1, b: 1, a: 1}
     tileAnchor: {x: 0.5, y: 0.5, z: 0}
-    unityLayer: 13
-    sortingLayerId: -779949227
+    unityLayer: 8
+    sortingLayerId: 0
     sortingOrder: 0
     hasTilemapCollider: 0
   - name: Ground
@@ -4347,8 +4347,8 @@ MonoBehaviour:
     localScale: {x: 1, y: 1, z: 1}
     color: {r: 1, g: 1, b: 1, a: 1}
     tileAnchor: {x: 0.5, y: 0.5, z: 0}
-    unityLayer: 13
-    sortingLayerId: -779949227
+    unityLayer: 8
+    sortingLayerId: 0
     sortingOrder: 0
     hasTilemapCollider: 0
   prefabPlacements:
@@ -4356,7 +4356,7 @@ MonoBehaviour:
     position: {x: -0.5100002, y: 5.87, z: 0}
     rotation: {x: -0, y: -0, z: 1, w: 0}
     scale: {x: 1, y: 1, z: 1}
-    unityLayer: 11
+    unityLayer: 7
     sortingLayerId: 0
     sortingOrder: 0
     properties:
@@ -4394,7 +4394,7 @@ MonoBehaviour:
     position: {x: -0.59000015, y: 0.52, z: -0.15}
     rotation: {x: -0, y: -0, z: -0, w: 1}
     scale: {x: 1, y: 1, z: 1}
-    unityLayer: 13
-    sortingLayerId: -779949227
+    unityLayer: 8
+    sortingLayerId: 0
     sortingOrder: 0
     properties: []

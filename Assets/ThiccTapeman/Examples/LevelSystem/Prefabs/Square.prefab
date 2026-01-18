@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 3221779817441988764}
   - component: {fileID: 6753239409480041910}
   - component: {fileID: 7632950263345443203}
-  m_Layer: 13
+  m_Layer: 8
   m_Name: Square 1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -79,8 +79,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: -779949227
-  m_SortingLayer: 1
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300030, guid: 04b7884d965020aa347cc21c140eb3d0, type: 3}
@@ -165,7 +165,7 @@ GameObject:
   - component: {fileID: 444906287301377453}
   - component: {fileID: 7354924982271969816}
   - component: {fileID: 1257514605545753640}
-  m_Layer: 13
+  m_Layer: 8
   m_Name: Square
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -234,7 +234,7 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: -779949227
-  m_SortingLayer: 1
+  m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300030, guid: 04b7884d965020aa347cc21c140eb3d0, type: 3}
@@ -307,4 +307,3 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 1, y: 1}
   m_EdgeRadius: 0
-

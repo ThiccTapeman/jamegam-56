@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5509e5a027614e84c92253b6866bf133, type: 3}
+  m_Name: MovementAbility
+  m_EditorClassIdentifier: thicctapeman.unity::ThiccTapeman.Movement.DefaultMovementAbility
+  actionMap: Player
+  activeByDefault: 1
+  lockOthersWhilePerforming: 0
+  currentlyActive: 0
+  isPerforming: 0
+  moveAction: Move
+  jumpAction: Jump
+  groundLayer:
+    serializedVersion: 2
+    m_Bits: 1792
+  moveSpeed: 5
+  groundDecel: 5
+  airDecel: 5
+  jumpPower: 10
+  cayoteTime: 0.2
+  groundCheck:
+    offset: {x: 0, y: -1}
+    scale: {x: 0.8, y: 0.5}
+  drawDebugGizmos: 1
+  groundedColor: {r: 0, g: 1, b: 0, a: 1}
+  notGroundedColor: {r: 1, g: 0, b: 0, a: 1}
+  velocityColor: {r: 0, g: 1, b: 1, a: 1}

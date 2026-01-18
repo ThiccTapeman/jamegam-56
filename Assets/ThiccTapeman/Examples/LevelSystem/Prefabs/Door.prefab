@@ -10,7 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1837797724330152685}
   - component: {fileID: 49944835655608774}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Door (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -77,8 +77,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: -779949227
-  m_SortingLayer: 1
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 883654170, guid: 3e54f7c11ca0c5043971808bbddeca68, type: 3}
@@ -101,7 +101,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4302434043427555795}
   - component: {fileID: 2270246284638773238}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Door
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -168,8 +168,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: -779949227
-  m_SortingLayer: 1
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 883654170, guid: 3e54f7c11ca0c5043971808bbddeca68, type: 3}
@@ -194,7 +194,7 @@ GameObject:
   - component: {fileID: 4385743920365313657}
   - component: {fileID: 5915554535310694106}
   - component: {fileID: 6099415024324773844}
-  m_Layer: 13
+  m_Layer: 8
   m_Name: Door
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -263,8 +263,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: -779949227
-  m_SortingLayer: 1
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 883654170, guid: 3e54f7c11ca0c5043971808bbddeca68, type: 3}
@@ -337,4 +337,3 @@ MonoBehaviour:
   m_EditorClassIdentifier: thicctapeman.unity::ThiccTapeman.Mask.LightMaskColliderGate2D
   targetCollider: {fileID: 5915554535310694106}
   enableWhenInsideLight: 1
-
