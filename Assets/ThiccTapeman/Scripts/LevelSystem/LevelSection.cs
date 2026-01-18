@@ -213,6 +213,19 @@ namespace ThiccTapeman.LevelSystem
             gameObject.SetActive(active);
         }
 
+        public bool IsLoaded()
+        {
+            bool hasTilemaps = tilemapRoot != null && tilemapRoot.childCount > 0;
+            bool hasPrefabs = prefabRoot != null && prefabRoot.childCount > 0;
+            return hasTilemaps || hasPrefabs;
+        }
+
+        public void UnloadSectionContents()
+        {
+            ClearChildren(tilemapRoot);
+            ClearChildren(prefabRoot);
+        }
+
         private Bounds CalculateSceneBounds()
         {
             bool hasBounds = false;

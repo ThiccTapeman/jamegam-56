@@ -8,14 +8,14 @@ TagManager:
   - Default
   - TransparentFX
   - Ignore Raycast
-  - StickLayer
+  - 
   - Water
   - UI
-  - Player
   - 
-  - 
-  - 
-  - 
+  - LightMask
+  - Background
+  - Foreground
+  - Both
   - 
   - 
   - 

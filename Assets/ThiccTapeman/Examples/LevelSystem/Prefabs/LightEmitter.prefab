@@ -10,7 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 9018502177153416967}
   - component: {fileID: 841690301109077417}
-  m_Layer: 14
+  m_Layer: 10
   m_Name: violet-industrial-textures_37
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -77,8 +77,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: -779949227
-  m_SortingLayer: 1
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: -610841669, guid: 3e54f7c11ca0c5043971808bbddeca68, type: 3}
@@ -106,7 +106,7 @@ GameObject:
   - component: {fileID: 6589836536324582531}
   - component: {fileID: 2664061417232206301}
   - component: {fileID: 951932902177416953}
-  m_Layer: 11
+  m_Layer: 7
   m_Name: LightEmitter
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -300,7 +300,7 @@ MonoBehaviour:
   lightEmitter: {fileID: 6589836536324582531}
   targetLayer:
     serializedVersion: 2
-    m_Bits: 12288
+    m_Bits: 1792
   enableWhenHit: 1
   updateEveryFrame: 1
   updateInterval: 0.1
@@ -317,7 +317,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3572113414045431694}
   - component: {fileID: 383912778544089796}
-  m_Layer: 11
+  m_Layer: 7
   m_Name: LightEmitter
   m_TagString: Untagged
   m_Icon: {fileID: 0}

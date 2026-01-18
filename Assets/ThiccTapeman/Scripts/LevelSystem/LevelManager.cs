@@ -23,6 +23,8 @@ namespace ThiccTapeman.LevelSystem
 
         public Camera targetCamera;
         [Min(0f)] public float activationBuffer = 2f;
+        [Min(0)] public int loadBufferSections = 1;
+        public bool unloadOutOfRange = true;
         public bool autoCollectSections = true;
         public bool autoBuildOnAwake = false;
         public List<LevelSection> sections = new List<LevelSection>();
@@ -64,6 +66,18 @@ namespace ThiccTapeman.LevelSystem
             }
 
             Bounds cameraBounds = GetCameraBounds(targetCamera, activationBuffer);
+            Bounds cameraBoundsNoBuffer = GetCameraBounds(targetCamera, 0f);
+
+            int minIndex;
+            int maxIndex;
+            if (!TryGetSectionRange(cameraBoundsNoBuffer, out minIndex, out maxIndex))
+            {
+                return;
+            }
+
+            int bufferedMin = Mathf.Max(0, minIndex - loadBufferSections);
+            int bufferedMax = Mathf.Min(sections.Count - 1, maxIndex + loadBufferSections);
+
             for (int i = 0; i < sections.Count; i++)
             {
                 LevelSection section = sections[i];
@@ -74,10 +88,30 @@ namespace ThiccTapeman.LevelSystem
 
                 ValidateSectionNeighbors(i, section);
 
-                bool shouldBeActive = BoundsOverlap2D(cameraBounds, section.GetWorldBounds());
-                if (section.gameObject.activeSelf != shouldBeActive)
+                bool inRange = i >= bufferedMin && i <= bufferedMax;
+                if (inRange)
                 {
-                    section.SetSectionActive(shouldBeActive);
+                    if (!section.IsLoaded())
+                    {
+                        section.ApplyFromData(true);
+                    }
+
+                    if (!section.gameObject.activeSelf)
+                    {
+                        section.SetSectionActive(true);
+                    }
+                }
+                else
+                {
+                    if (section.gameObject.activeSelf)
+                    {
+                        section.SetSectionActive(false);
+                    }
+
+                    if (unloadOutOfRange)
+                    {
+                        section.UnloadSectionContents();
+                    }
                 }
             }
         }
@@ -167,6 +201,64 @@ namespace ThiccTapeman.LevelSystem
                    a.max.x >= b.min.x &&
                    a.min.y <= b.max.y &&
                    a.max.y >= b.min.y;
+        }
+
+        private bool TryGetSectionRange(Bounds cameraBounds, out int minIndex, out int maxIndex)
+        {
+            minIndex = -1;
+            maxIndex = -1;
+
+            for (int i = 0; i < sections.Count; i++)
+            {
+                LevelSection section = sections[i];
+                if (section == null)
+                {
+                    continue;
+                }
+
+                if (BoundsOverlap2D(cameraBounds, section.GetWorldBounds()))
+                {
+                    if (minIndex < 0)
+                    {
+                        minIndex = i;
+                    }
+
+                    maxIndex = i;
+                }
+            }
+
+            if (minIndex >= 0)
+            {
+                return true;
+            }
+
+            float bestDistance = float.MaxValue;
+            int bestIndex = -1;
+            Vector3 center = cameraBounds.center;
+            for (int i = 0; i < sections.Count; i++)
+            {
+                LevelSection section = sections[i];
+                if (section == null)
+                {
+                    continue;
+                }
+
+                float distance = (section.GetWorldBounds().center - center).sqrMagnitude;
+                if (distance < bestDistance)
+                {
+                    bestDistance = distance;
+                    bestIndex = i;
+                }
+            }
+
+            if (bestIndex < 0)
+            {
+                return false;
+            }
+
+            minIndex = bestIndex;
+            maxIndex = bestIndex;
+            return true;
         }
 
         public LevelSection GetSectionAtPosition(Vector3 position)
