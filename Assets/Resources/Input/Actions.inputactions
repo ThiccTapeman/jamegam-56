@@ -17,8 +17,26 @@
                 },
                 {
                     "name": "Jump",
-                    "type": "Button",
+                    "type": "Value",
                     "id": "25443bba-653c-4191-9252-8000fc953247",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": true
+                },
+                {
+                    "name": "SpearMelee",
+                    "type": "Button",
+                    "id": "6d68353a-6ff0-45a7-b51d-2a90f80b0339",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "SpearThrow",
+                    "type": "Button",
+                    "id": "187a5706-dd34-4d43-886f-1ca6cba96469",
                     "expectedControlType": "",
                     "processors": "",
                     "interactions": "",
@@ -89,6 +107,28 @@
                     "processors": "",
                     "groups": ";KeyboardAndMouse",
                     "action": "Jump",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "86d03d0f-b203-4c93-867c-efcb0ef47c2d",
+                    "path": "<Mouse>/leftButton",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";KeyboardAndMouse",
+                    "action": "SpearMelee",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "c32dda3a-3f6b-4d39-bd57-56ae1257b1d0",
+                    "path": "<Mouse>/rightButton",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "SpearThrow",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }
