@@ -276,16 +276,33 @@ namespace ThiccTapeman.Input
         // ------------------------------------ //
         // Mouse Position                       //
         // ------------------------------------ //
-        public Vector3 GetMouseWorldPosition(LayerMask layerMask)
+
+        public Vector3 GetMouseWorldPosition()
         {
-            if (HasDevice<Gamepad>())
+            return GetScreenToWorldPosition(GetMouseScreenPosition(), Camera.main, 0);
+        }
+
+        public Vector3 GetMouseWorldPosition(LayerMask mask)
+        {
+            return GetScreenToWorldPosition(GetMouseScreenPosition(), Camera.main, mask);
+        }
+
+        private Vector2 GetMouseScreenPosition()
+        {
+            if (Mouse.current != null)
             {
-                Vector2 mousePosition = new Vector2(Screen.width / 2, Screen.height / 2);
-
-                return Utils.MouseUtils.GetScreenToWorldPosition(mousePosition, Camera.main, layerMask);
+                return Mouse.current.position.ReadValue();
             }
+    
+            return new Vector2(Screen.width / 2, Screen.height / 2);
+        }
 
-            return Utils.MouseUtils.GetScreenToWorldPosition(Mouse.current.position.value, Camera.main, layerMask);
+        public Vector3 GetScreenToWorldPosition(Vector2 screenPos, Camera camera, LayerMask mask)
+        {
+            // Simple screen to world conversion for 2D
+            Vector3 worldPos = camera.ScreenToWorldPoint(new Vector3(screenPos.x, screenPos.y, camera.nearClipPlane));
+            worldPos.z = 0f; // Set Z to 0 for 2D games
+            return worldPos;
         }
 
         private bool HasDevice<T>() where T : InputDevice
