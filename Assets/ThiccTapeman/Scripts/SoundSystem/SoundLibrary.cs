@@ -151,6 +151,8 @@ public class SfxDefinition : SoundDefinition
 [Serializable]
 public class MusicDefinition : SoundDefinition
 {
+    public AudioClip introClip;
+    public AudioClip loopClip;
     public Vector2 pitchRange = new Vector2(1f, 1f);
     public AudioMixerGroup mixerGroup;
 

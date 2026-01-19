@@ -262,6 +262,13 @@ MonoBehaviour:
   intensityScale: 1.2
   falloffExponent: 1
   falloffBoost: 0.65
+  overrideFreeformFalloff: 0
+  freeformFalloffSize: 0.25
+  useMaterialFalloffOnly: 0
+  clampFalloffToMaterial: 0
+  miterLimit: 2
+  pixelateWorldGrid: 0
+  worldPixelSize: 0.1
   rebuildEveryFrame: 1
   drawDebugGizmos: 0
   autoEnableRenderer: 1
@@ -302,7 +309,7 @@ MonoBehaviour:
   lightEmitter: {fileID: 6589836536324582531}
   targetLayer:
     serializedVersion: 2
-    m_Bits: 1792
+    m_Bits: 1800
   enableWhenHit: 1
   updateEveryFrame: 1
   updateInterval: 0.1

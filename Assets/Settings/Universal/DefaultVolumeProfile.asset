@@ -669,23 +669,23 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::justA.PixelFilter.Pixelization
   active: 1
   overrideEnable:
-    m_OverrideState: 1
+    m_OverrideState: 0
     m_Value: 1
   sizingMode:
     m_OverrideState: 1
     m_Value: 0
   pixelBlockSize:
-    m_OverrideState: 1
-    m_Value: 8
+    m_OverrideState: 0
+    m_Value: 1
   targetResolution:
     m_OverrideState: 1
-    m_Value: 320
+    m_Value: 408
   downsampleFactor:
     m_OverrideState: 1
     m_Value: 1
   samplingMode:
     m_OverrideState: 1
-    m_Value: 2
+    m_Value: 0
   pixelAspectMode:
     m_OverrideState: 1
     m_Value: 0
@@ -694,7 +694,7 @@ MonoBehaviour:
     m_Value: 1
   posterizeLevels:
     m_OverrideState: 1
-    m_Value: 256
+    m_Value: 2
   enablePalette:
     m_OverrideState: 1
     m_Value: 0
@@ -710,10 +710,10 @@ MonoBehaviour:
     m_Value: 1
   ditheringMode:
     m_OverrideState: 1
-    m_Value: 0
+    m_Value: 1
   ditherPatternType:
     m_OverrideState: 1
-    m_Value: 0
+    m_Value: 1
   ditherPatternTexture:
     m_OverrideState: 1
     m_Value: {fileID: 0}
@@ -723,7 +723,7 @@ MonoBehaviour:
     m_Value: 4
   ditherIntensity:
     m_OverrideState: 1
-    m_Value: 0.5
+    m_Value: 0.471
 --- !u!114 &5762530381802164056
 MonoBehaviour:
   m_ObjectHideFlags: 3

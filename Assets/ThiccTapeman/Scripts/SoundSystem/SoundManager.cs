@@ -204,13 +204,24 @@ public class SoundManager : MonoBehaviour
         }
 
         CancelPendingFade(source);
+        int token = BumpToken(source);
         source.clip = music.clip;
         source.volume = Mathf.Clamp01(music.volume * volumeMultiplier);
         source.pitch = Random.Range(music.pitchRange.x, music.pitchRange.y);
         source.loop = loopOverride ?? music.loop;
         source.spatialBlend = 0f;
         source.outputAudioMixerGroup = music.mixerGroup;
-        source.Play();
+        if (music.introClip != null && music.loopClip != null)
+        {
+            source.loop = false;
+            source.clip = music.introClip;
+            source.Play();
+            StartCoroutine(PlayMusicIntroThenLoop(source, token, music.loopClip, source.pitch, source.volume, source.outputAudioMixerGroup, loopOverride ?? true));
+        }
+        else
+        {
+            source.Play();
+        }
         return source;
     }
 
@@ -379,6 +390,24 @@ public class SoundManager : MonoBehaviour
 
         if (!IsTokenValid(source, token)) yield break;
         source.volume = targetVolume;
+    }
+
+    private IEnumerator PlayMusicIntroThenLoop(AudioSource source, int token, AudioClip loopClip, float pitch, float volume, AudioMixerGroup mixerGroup, bool loop)
+    {
+        if (source == null || loopClip == null) yield break;
+        float duration = source.clip != null ? source.clip.length / Mathf.Max(0.01f, Mathf.Abs(pitch)) : 0f;
+        if (duration > 0f)
+        {
+            yield return new WaitForSeconds(duration);
+        }
+
+        if (!IsTokenValid(source, token)) yield break;
+        source.clip = loopClip;
+        source.pitch = pitch;
+        source.volume = volume;
+        source.outputAudioMixerGroup = mixerGroup;
+        source.loop = loop;
+        source.Play();
     }
 
     private bool IsTokenValid(AudioSource source, int token)

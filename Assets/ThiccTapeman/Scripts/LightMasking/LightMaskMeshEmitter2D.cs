@@ -20,6 +20,15 @@ namespace ThiccTapeman.Mask
         [Range(0f, 8f)] public float intensityScale = 1f;
         [Range(0.1f, 8f)] public float falloffExponent = 1f;
         [Range(0f, 8f)] public float falloffBoost = 1f;
+        [Header("Freeform Edge Fade")]
+        public bool overrideFreeformFalloff = false;
+        [Range(0f, 5f)] public float freeformFalloffSize = 0.25f;
+        public bool useMaterialFalloffOnly = false;
+        public bool clampFalloffToMaterial = false;
+        [Range(1f, 6f)] public float miterLimit = 2f;
+        [Header("Pixelated Outline")]
+        public bool pixelateWorldGrid = false;
+        [Range(0.01f, 2f)] public float worldPixelSize = 0.1f;
         public bool rebuildEveryFrame = true;
         public bool drawDebugGizmos = true;
         public bool autoEnableRenderer = true;
@@ -317,6 +326,23 @@ namespace ThiccTapeman.Mask
             if (IsFreeformLight(sourceLight) && TryGetFreeformWorldPath(out Vector2[] freeformPath))
             {
                 float falloffSize = Mathf.Max(0f, GetFreeformFalloffSize(sourceLight));
+                float materialFalloff = GetMaterialEdgeFadeSize();
+                if (useMaterialFalloffOnly && materialFalloff > 0f)
+                {
+                    falloffSize = materialFalloff;
+                }
+                else if (clampFalloffToMaterial && materialFalloff > 0f)
+                {
+                    falloffSize = Mathf.Min(falloffSize, materialFalloff);
+                }
+                else
+                {
+                    falloffSize = Mathf.Max(falloffSize, materialFalloff);
+                }
+                if (overrideFreeformFalloff && freeformFalloffSize > 0f)
+                {
+                    falloffSize = Mathf.Max(falloffSize, freeformFalloffSize);
+                }
                 BuildFreeformMesh(freeformPath, falloffSize);
                 return;
             }
@@ -473,10 +499,15 @@ namespace ThiccTapeman.Mask
             if (falloffSize > 0.0001f)
             {
                 int outerStart = worldVertices.Count;
+                Vector2[] normals = ComputePerVertexNormals(worldPath, miterLimit);
                 for (int i = 0; i < worldPath.Length; i++)
                 {
-                    Vector2 delta = worldPath[i] - centroid;
-                    Vector2 offset = delta.sqrMagnitude > 0.00001f ? delta.normalized * falloffSize : Vector2.up * falloffSize;
+                    Vector2 offset = normals[i] * falloffSize;
+                    Vector2 toPoint = worldPath[i] - centroid;
+                    if (Vector2.Dot(offset, toPoint) < 0f)
+                    {
+                        offset = -offset;
+                    }
                     worldVertices.Add(worldPath[i] + offset);
                     colors.Add(new Color(1f, 1f, 1f, 0f));
                 }
@@ -605,7 +636,14 @@ namespace ThiccTapeman.Mask
             var inverse = transform.worldToLocalMatrix;
             for (int i = 0; i < worldVertices.Count; i++)
             {
-                vertices.Add(inverse.MultiplyPoint3x4(worldVertices[i]));
+                Vector3 world = worldVertices[i];
+                if (pixelateWorldGrid)
+                {
+                    float size = Mathf.Max(0.0001f, worldPixelSize);
+                    world.x = Mathf.Round(world.x / size) * size;
+                    world.y = Mathf.Round(world.y / size) * size;
+                }
+                vertices.Add(inverse.MultiplyPoint3x4(world));
             }
         }
 
@@ -824,6 +862,27 @@ namespace ThiccTapeman.Mask
             return (float)prop.GetValue(light);
         }
 
+        private float GetMaterialEdgeFadeSize()
+        {
+            if (maskMaterial == null)
+            {
+                return 0f;
+            }
+
+            if (!maskMaterial.HasProperty("_EdgeFade") || !maskMaterial.HasProperty("_EdgeFadeWidth"))
+            {
+                return 0f;
+            }
+
+            float edgeFade = Mathf.Max(0f, maskMaterial.GetFloat("_EdgeFade"));
+            if (edgeFade <= 0f)
+            {
+                return 0f;
+            }
+
+            return Mathf.Max(0f, maskMaterial.GetFloat("_EdgeFadeWidth") * edgeFade);
+        }
+
         private Vector2 GetCentroid(Vector2[] points)
         {
             Vector2 sum = Vector2.zero;
@@ -833,6 +892,55 @@ namespace ThiccTapeman.Mask
             }
 
             return sum / Mathf.Max(1, points.Length);
+        }
+
+        private Vector2[] ComputePerVertexNormals(Vector2[] points, float miterClamp)
+        {
+            int count = points.Length;
+            Vector2[] normals = new Vector2[count];
+            if (count < 3)
+            {
+                for (int i = 0; i < count; i++)
+                {
+                    normals[i] = Vector2.up;
+                }
+                return normals;
+            }
+
+            float area = 0f;
+            for (int i = 0; i < count; i++)
+            {
+                Vector2 a = points[i];
+                Vector2 b = points[(i + 1) % count];
+                area += (a.x * b.y - b.x * a.y);
+            }
+            bool clockwise = area < 0f;
+
+            miterClamp = Mathf.Max(1f, miterClamp);
+            for (int i = 0; i < count; i++)
+            {
+                Vector2 prev = points[(i - 1 + count) % count];
+                Vector2 curr = points[i];
+                Vector2 next = points[(i + 1) % count];
+
+                Vector2 edgeA = (curr - prev).normalized;
+                Vector2 edgeB = (next - curr).normalized;
+
+                Vector2 normalA = clockwise ? new Vector2(edgeA.y, -edgeA.x) : new Vector2(-edgeA.y, edgeA.x);
+                Vector2 normalB = clockwise ? new Vector2(edgeB.y, -edgeB.x) : new Vector2(-edgeB.y, edgeB.x);
+
+                Vector2 avg = (normalA + normalB);
+                if (avg.sqrMagnitude < 0.0001f)
+                {
+                    avg = normalB;
+                }
+                Vector2 miter = avg.normalized;
+                float denom = Mathf.Max(0.1f, Vector2.Dot(miter, normalA));
+                float miterLength = Mathf.Min(1f / denom, miterClamp);
+                normals[i] = miter * miterLength;
+            }
+
+            return normals;
         }
 
         private string GetLightTypeName(Component light)

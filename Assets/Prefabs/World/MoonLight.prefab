@@ -203,7 +203,7 @@ MonoBehaviour:
   m_BlendStyleIndex: 0
   m_FalloffIntensity: 0.5
   m_Color: {r: 1, g: 0.7311797, b: 0.5707547, a: 1}
-  m_Intensity: 6
+  m_Intensity: 1
   m_LightVolumeIntensity: 1
   m_LightVolumeEnabled: 0
   m_ApplyToSortingLayers: 0000000055eb82d19ded8590
@@ -222,8 +222,8 @@ MonoBehaviour:
   m_ShadowVolumeIntensityEnabled: 0
   m_ShadowVolumeIntensity: 0.75
   m_LocalBounds:
-    m_Center: {x: -1.3752499, y: -3.0595503, z: 0}
-    m_Extent: {x: 5.62355, y: 9.04255, z: 0}
+    m_Center: {x: -0.73455, y: -9.2092, z: 0}
+    m_Extent: {x: 8.835051, y: 15.191601, z: 0}
   m_PointLightInnerAngle: 8.780488
   m_PointLightOuterAngle: 32.89634
   m_PointLightInnerRadius: 0.8
@@ -234,10 +234,10 @@ MonoBehaviour:
   m_ShapeLightFalloffSize: 1.01
   m_ShapeLightFalloffOffset: {x: 0, y: 0}
   m_ShapePath:
-  - {x: -0.9822178, y: -11.091349, z: 0}
-  - {x: 3.238724, y: -11.015916, z: 0}
+  - {x: 2.87, y: -23.390001, z: 0}
+  - {x: 7.0909414, y: -23.31457, z: 0}
   - {x: -1.0428321, y: 4.972231, z: 0}
-  - {x: -5.9895067, y: 4.965014, z: 0}
+  - {x: -8.559171, y: 4.720284, z: 0}
 --- !u!33 &4694060840319040338
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -317,9 +317,16 @@ MonoBehaviour:
   useLightIntensity: 1
   hideInSceneView: 1
   overrideIntensity: 0
-  intensityScale: 1.2
+  intensityScale: 1
   falloffExponent: 1
   falloffBoost: 0.65
+  overrideFreeformFalloff: 0
+  freeformFalloffSize: 0
+  useMaterialFalloffOnly: 0
+  clampFalloffToMaterial: 0
+  miterLimit: 2
+  pixelateWorldGrid: 0
+  worldPixelSize: 0.1
   rebuildEveryFrame: 1
   drawDebugGizmos: 0
   autoEnableRenderer: 1
@@ -342,7 +349,7 @@ MonoBehaviour:
   lightEmitter: {fileID: 1740986782209184061}
   targetLayer:
     serializedVersion: 2
-    m_Bits: 1792
+    m_Bits: 1800
   enableWhenHit: 1
   updateEveryFrame: 1
   updateInterval: 0.1

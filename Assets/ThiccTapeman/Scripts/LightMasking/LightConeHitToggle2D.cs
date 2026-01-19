@@ -20,10 +20,16 @@ namespace ThiccTapeman.Mask
 
         private float nextUpdateTime;
         private float nextRefreshTime;
-        private readonly HashSet<LightMaskColliderGate2D> lastLit = new HashSet<LightMaskColliderGate2D>();
-        private readonly HashSet<LightMaskColliderGate2D> lastHit = new HashSet<LightMaskColliderGate2D>();
+        private readonly HashSet<ILightMaskTarget> lastLit = new HashSet<ILightMaskTarget>();
+        private readonly HashSet<ILightMaskTarget> lastHit = new HashSet<ILightMaskTarget>();
         private int lightId;
-        private LightMaskColliderGate2D[] cachedTargets = System.Array.Empty<LightMaskColliderGate2D>();
+        private LightTarget[] cachedTargets = System.Array.Empty<LightTarget>();
+
+        private struct LightTarget
+        {
+            public Component component;
+            public ILightMaskTarget target;
+        }
 
         private void OnEnable()
         {
@@ -67,7 +73,20 @@ namespace ThiccTapeman.Mask
 
         public void RefreshTargets()
         {
-            cachedTargets = Object.FindObjectsByType<LightMaskColliderGate2D>(FindObjectsSortMode.None);
+            var gates = Object.FindObjectsByType<LightMaskColliderGate2D>(FindObjectsSortMode.None);
+            var sensors = Object.FindObjectsByType<IsInLight>(FindObjectsSortMode.None);
+            int total = gates.Length + sensors.Length;
+            cachedTargets = new LightTarget[total];
+
+            int index = 0;
+            for (int i = 0; i < gates.Length; i++)
+            {
+                cachedTargets[index++] = new LightTarget { component = gates[i], target = gates[i] };
+            }
+            for (int i = 0; i < sensors.Length; i++)
+            {
+                cachedTargets[index++] = new LightTarget { component = sensors[i], target = sensors[i] };
+            }
         }
 
         public void ManualUpdate()
@@ -115,23 +134,23 @@ namespace ThiccTapeman.Mask
                 RefreshTargets();
             }
 
-            HashSet<LightMaskColliderGate2D> currentLit = new HashSet<LightMaskColliderGate2D>();
-            HashSet<LightMaskColliderGate2D> currentHit = new HashSet<LightMaskColliderGate2D>();
+            HashSet<ILightMaskTarget> currentLit = new HashSet<ILightMaskTarget>();
+            HashSet<ILightMaskTarget> currentHit = new HashSet<ILightMaskTarget>();
 
             for (int i = 0; i < cachedTargets.Length; i++)
             {
-                LightMaskColliderGate2D toggle = cachedTargets[i];
-                if (toggle == null || !toggle.isActiveAndEnabled)
+                LightTarget entry = cachedTargets[i];
+                if (entry.component == null || entry.target == null || !entry.component.gameObject.activeInHierarchy)
                 {
                     continue;
                 }
 
-                if (((1 << toggle.gameObject.layer) & targetLayer.value) == 0)
+                if (((1 << entry.component.gameObject.layer) & targetLayer.value) == 0)
                 {
                     continue;
                 }
 
-                Vector2 destination = toggle.transform.position;
+                Vector2 destination = GetTargetPosition(entry.component);
                 bool hitTarget;
                 if (useFreeform)
                 {
@@ -143,7 +162,7 @@ namespace ThiccTapeman.Mask
                     float distance = delta.magnitude;
                     if (distance > useRadius || distance <= 0.0001f)
                     {
-                        toggle.SetLightState(lightId, false);
+                        entry.target.SetLightState(lightId, false);
                         continue;
                     }
 
@@ -152,15 +171,15 @@ namespace ThiccTapeman.Mask
                 }
                 bool litState = enableWhenHit ? hitTarget : !hitTarget;
 
-                toggle.SetLightState(lightId, litState);
-                currentLit.Add(toggle);
+                entry.target.SetLightState(lightId, litState);
+                currentLit.Add(entry.target);
                 if (hitTarget)
                 {
-                    currentHit.Add(toggle);
+                    currentHit.Add(entry.target);
                 }
             }
 
-            foreach (LightMaskColliderGate2D toggle in lastLit)
+            foreach (ILightMaskTarget toggle in lastLit)
             {
                 if (toggle != null && !currentLit.Contains(toggle))
                 {
@@ -168,13 +187,13 @@ namespace ThiccTapeman.Mask
                 }
             }
             lastLit.Clear();
-            foreach (LightMaskColliderGate2D toggle in currentLit)
+            foreach (ILightMaskTarget toggle in currentLit)
             {
                 lastLit.Add(toggle);
             }
 
             lastHit.Clear();
-            foreach (LightMaskColliderGate2D toggle in currentHit)
+            foreach (ILightMaskTarget toggle in currentHit)
             {
                 lastHit.Add(toggle);
             }
@@ -217,9 +236,20 @@ namespace ThiccTapeman.Mask
             return inside;
         }
 
+        private Vector2 GetTargetPosition(Component component)
+        {
+            if (component == null) return Vector2.zero;
+            var col = component.GetComponent<Collider2D>();
+            if (col != null)
+            {
+                return col.bounds.center;
+            }
+            return component.transform.position;
+        }
+
         private void ClearLit()
         {
-            foreach (LightMaskColliderGate2D toggle in lastLit)
+            foreach (ILightMaskTarget toggle in lastLit)
             {
                 if (toggle != null)
                 {

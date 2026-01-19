@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace ThiccTapeman.Mask
 {
-    public class LightMaskColliderGate2D : MonoBehaviour
+    public class LightMaskColliderGate2D : MonoBehaviour, ILightMaskTarget
     {
         public Collider2D targetCollider;
         public bool enableWhenInsideLight = true;

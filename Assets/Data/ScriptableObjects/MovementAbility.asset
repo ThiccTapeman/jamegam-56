@@ -9,9 +9,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5509e5a027614e84c92253b6866bf133, type: 3}
+  m_Script: {fileID: 11500000, guid: b1c5718b8a8496546b66496d5b0144ab, type: 3}
   m_Name: MovementAbility
-  m_EditorClassIdentifier: thicctapeman.unity::ThiccTapeman.Movement.DefaultMovementAbility
+  m_EditorClassIdentifier: Assembly-CSharp::ThiccTapeman.Movement.WallSlideJumpAbility
   actionMap: Player
   activeByDefault: 1
   lockOthersWhilePerforming: 0
@@ -19,18 +19,70 @@ MonoBehaviour:
   isPerforming: 0
   moveAction: Move
   jumpAction: Jump
+  moveSpeed: 5
+  groundDecel: 20
+  airDecel: 10
+  minJumpVelocity: 8
+  maxJumpVelocity: 8
+  jumpHoldAcceleration: 15
+  coyoteTime: 0.15
+  jumpBufferSeconds: 0.1
+  maxJumpHoldTime: 0.2
+  fallGravityMultiplier: 1.75
+  lowJumpGravityMultiplier: 2
+  maxFallSpeed: 20
+  wallLayer:
+    serializedVersion: 2
+    m_Bits: 768
+  leftWallCheck:
+    offset: {x: -0.5, y: 0}
+    scale: {x: 0.2, y: 1.75}
+  rightWallCheck:
+    offset: {x: 0.5, y: 0}
+    scale: {x: 0.2, y: 1.75}
+  wallSlideSpeed: 2.5
+  requireInputTowardWall: 1
+  lockHorizontalWhileSliding: 1
+  wallJumpX: 8
+  wallJumpY: 11
+  wallJumpLockTime: 0.12
   groundLayer:
     serializedVersion: 2
     m_Bits: 1792
-  moveSpeed: 5
-  groundDecel: 5
-  airDecel: 5
-  jumpPower: 10
-  cayoteTime: 0.2
   groundCheck:
     offset: {x: 0, y: -1}
-    scale: {x: 0.8, y: 0.5}
+    scale: {x: 0.8, y: 0.2}
+  feetOverride: {fileID: 0}
+  feetTransformName: 
+  feetOffset: {x: 0, y: 0}
+  jumpParticles: {fileID: 0}
+  landParticles: {fileID: 0}
+  wallSlideParticles: {fileID: 0}
+  wallParticleOffset: {x: 0.3, y: 0.1}
+  minLandingSpeed: 4
+  maxLandingSpeed: 18
+  minLandingParticles: 4
+  maxLandingParticles: 18
+  jumpSfx: 
+  landSfx: 
+  wallJumpSfx: 
+  wallSlideLoopSfx: 
+  sfxVolume: 1
+  loopWallSlideSfx: 1
+  enableFootsteps: 1
+  stepDistance: 0.8
+  minStepSpeed: 0.2
+  footstepSurfaces: []
+  defaultFootstepSfxGroup: 
+  defaultFootstepParticles: {fileID: 0}
+  animatorOverride: {fileID: 0}
+  jumpTrigger: Jump
+  wallJumpTrigger: WallJump
+  landTrigger: Land
+  wallSlideBool: WallSliding
+  groundedBool: Grounded
+  verticalSpeedFloat: VerticalSpeed
   drawDebugGizmos: 1
   groundedColor: {r: 0, g: 1, b: 0, a: 1}
   notGroundedColor: {r: 1, g: 0, b: 0, a: 1}
-  velocityColor: {r: 0, g: 1, b: 1, a: 1}
+  wallColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
