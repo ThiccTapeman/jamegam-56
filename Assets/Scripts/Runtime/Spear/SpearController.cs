@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using ThiccTapeman.Input;
 
@@ -28,6 +27,14 @@ namespace ThiccTapeman.Combat
         [SerializeField] private float maxChargeTime = 1.25f;
         [SerializeField] private float spearReturnTime = 10f; //failsafe
 
+        [Header("Trajectory Indicator")]
+        [SerializeField] private LineRenderer trajectoryLine;
+        [SerializeField] private int trajectoryPoints = 30;
+        [SerializeField] private float trajectoryTimeStep = 0.1f;
+        [SerializeField] private Color trajectoryColor = Color.white;
+        [SerializeField] private float trajectoryWidth = 0.05f;
+        [SerializeField] private float trajectoryAccuracy = 0.95f;
+
         [Header("Debug")]
         [SerializeField] private bool enableDebug = true;
         [SerializeField] private bool showMeleeGizmos = true;
@@ -52,6 +59,8 @@ namespace ThiccTapeman.Combat
         private float meleeGizmoDisplayTime = 0.2f;
         private float meleeGizmoTimer;
 
+        private Material trajectoryMaterial;
+
         private void Awake()
         {
             inputManager = InputManager.GetInstance();
@@ -68,13 +77,37 @@ namespace ThiccTapeman.Combat
                 }
             }
 
+            SetupTrajectoryLine();
             SetVisualSpearVisible(true);
+        }
+
+        private void SetupTrajectoryLine()
+        {
+            if (trajectoryLine == null)
+            {
+                GameObject trajectoryObj = new GameObject("TrajectoryLine");
+                trajectoryObj.transform.SetParent(transform);
+                trajectoryLine = trajectoryObj.AddComponent<LineRenderer>();
+            }
+
+            trajectoryMaterial = new Material(Shader.Find("Sprites/Default"));
+            trajectoryMaterial.color = trajectoryColor;
+            
+            trajectoryLine.material = trajectoryMaterial;
+            trajectoryLine.startWidth = trajectoryWidth;
+            trajectoryLine.endWidth = trajectoryWidth;
+            trajectoryLine.positionCount = trajectoryPoints;
+            trajectoryLine.useWorldSpace = true;
+            trajectoryLine.enabled = false;
         }
 
         private void OnDestroy()
         {
             if (inputManager != null)
                 inputManager.OnLoad -= OnInputLoaded;
+                
+            if (trajectoryMaterial != null)
+                DestroyImmediate(trajectoryMaterial);
         }
 
         private void OnInputLoaded()
@@ -104,17 +137,22 @@ namespace ThiccTapeman.Combat
         {
             if (!inputLoaded || meleeInput == null || throwInput == null) return;
 
-            // Prevent input during startup period
             if (Time.time - startTime < startupDelay) return;
 
-            // Auto-recall spear after timeout
+            // Auto-recall spear after timeout ONLY if it's not stuck
             if (currentSpear != null && Time.time - spearThrownTime > spearReturnTime)
             {
-                if (enableDebug) Debug.Log("Auto-recalling spear after timeout");
-                RecallSpear();
+                if (currentSpearScript != null && !currentSpearScript.IsStuck)
+                {
+                    if (enableDebug) Debug.Log("Auto-recalling spear after timeout (not stuck)");
+                    RecallSpear();
+                }
+                else if (enableDebug && currentSpearScript != null && currentSpearScript.IsStuck)
+                {
+                    Debug.Log("Spear is stuck, not auto-recalling");
+                }
             }
 
-            // Update melee gizmo timer
             if (showMeleeHitbox)
             {
                 meleeGizmoTimer -= Time.deltaTime;
@@ -126,6 +164,64 @@ namespace ThiccTapeman.Combat
 
             HandleMeleeInput();
             HandleThrowInput();
+            UpdateTrajectoryLine();
+        }
+
+        private void UpdateTrajectoryLine()
+        {
+            if (currentSpear != null)
+            {
+                trajectoryLine.enabled = false;
+                return;
+            }
+
+            if (isCharging)
+            {
+                trajectoryLine.enabled = true;
+                Vector2 direction = GetAimDirection();
+                float percent = chargeTime / maxChargeTime;
+                float force = Mathf.Lerp(minThrowForce, maxThrowForce, percent);
+                
+                Color currentColor = Color.Lerp(Color.white, Color.red, percent);
+                trajectoryMaterial.color = currentColor;
+                
+                // Apply accuracy multiplier to match actual spear physics
+                DrawTrajectory(direction * force * trajectoryAccuracy);
+            }
+            else
+            {
+                trajectoryLine.enabled = false;
+            }
+        }
+
+        private void DrawTrajectory(Vector2 velocity)
+        {
+            Vector3 startPos = firePoint.position;
+            Vector3 currentPos = startPos;
+            Vector2 currentVel = velocity; 
+    
+            // Simulate physics for trajectory points
+            for (int i = 0; i < trajectoryPoints; i++)
+            {
+                trajectoryLine.SetPosition(i, currentPos);
+        
+                currentVel += Physics2D.gravity * trajectoryTimeStep;
+        
+                currentPos += (Vector3)currentVel * trajectoryTimeStep; 
+        
+                //this isnt working idk why
+                RaycastHit2D hit = Physics2D.Raycast(trajectoryLine.GetPosition(i), currentVel.normalized, 
+                    currentVel.magnitude * trajectoryTimeStep, ~aimLayerMask);
+        
+                if (hit.collider != null)
+                {
+                    for (int j = i + 1; j < trajectoryPoints; j++)
+                    {
+                        trajectoryLine.SetPosition(j, hit.point);
+                    }
+                    break;
+                }
+            }
         }
 
         private void HandleMeleeInput()
@@ -157,7 +253,6 @@ namespace ThiccTapeman.Combat
                 return;
             }
 
-            // Normal throw logic when no spear is active
             if (throwInput.Triggered() && !isCharging)
             {
                 if (enableDebug) Debug.Log("Starting spear charge");
@@ -181,7 +276,6 @@ namespace ThiccTapeman.Combat
 
         private void PerformMelee()
         {
-            // Can't melee if spear is thrown
             if (currentSpear != null)
             {
                 if (enableDebug) Debug.Log("Cannot melee - spear is thrown");
