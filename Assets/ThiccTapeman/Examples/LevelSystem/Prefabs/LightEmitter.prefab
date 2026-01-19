@@ -255,7 +255,9 @@ MonoBehaviour:
     m_Bits: 4294967295
   maskMaterial: {fileID: 2100000, guid: d5417049facda3743a555f777086e56b, type: 2}
   hardMask: 0
+  forceSoftFalloff: 1
   useLightIntensity: 1
+  hideInSceneView: 1
   overrideIntensity: 0
   intensityScale: 1.2
   falloffExponent: 1
