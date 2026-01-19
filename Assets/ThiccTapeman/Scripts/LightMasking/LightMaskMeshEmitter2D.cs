@@ -15,6 +15,7 @@ namespace ThiccTapeman.Mask
         public bool hardMask = true;
         public bool forceSoftFalloff = true;
         public bool useLightIntensity = true;
+        public bool hideInSceneView = true;
         [Range(0f, 8f)] public float overrideIntensity = 1f;
         [Range(0f, 8f)] public float intensityScale = 1f;
         [Range(0.1f, 8f)] public float falloffExponent = 1f;
@@ -58,6 +59,7 @@ namespace ThiccTapeman.Mask
         private void OnEnable()
         {
             EnsureSetup();
+            ApplySceneVisibility();
         }
 
         private void LateUpdate()
@@ -86,6 +88,7 @@ namespace ThiccTapeman.Mask
             if (!Application.isPlaying)
             {
                 EnsureSetup();
+                ApplySceneVisibility();
                 Rebuild();
             }
         }
@@ -122,6 +125,27 @@ namespace ThiccTapeman.Mask
             {
                 propertyBlock = new MaterialPropertyBlock();
             }
+        }
+
+        private void ApplySceneVisibility()
+        {
+#if UNITY_EDITOR
+            if (Application.isPlaying)
+            {
+                return;
+            }
+
+            if (hideInSceneView)
+            {
+                UnityEditor.SceneVisibilityManager.instance.Hide(gameObject, true);
+                UnityEditor.SceneVisibilityManager.instance.DisablePicking(gameObject, true);
+            }
+            else
+            {
+                UnityEditor.SceneVisibilityManager.instance.Show(gameObject, true);
+                UnityEditor.SceneVisibilityManager.instance.DisablePicking(gameObject, false);
+            }
+#endif
         }
 
         public void Rebuild()

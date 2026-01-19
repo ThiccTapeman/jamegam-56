@@ -315,6 +315,7 @@ MonoBehaviour:
   hardMask: 0
   forceSoftFalloff: 1
   useLightIntensity: 1
+  hideInSceneView: 1
   overrideIntensity: 0
   intensityScale: 1.2
   falloffExponent: 1
