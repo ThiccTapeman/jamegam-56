@@ -1,4 +1,5 @@
-﻿using UnityEditor;
+#if UNITY_EDITOR
+using UnityEditor;
 using UnityEngine;
 using ThiccTapeman;
 using System.Reflection;
@@ -175,3 +176,5 @@ public static class CurveSceneRenderer
         return t != null ? t.InverseTransformPoint(p) : p;
     }
 }
+
+#endif
