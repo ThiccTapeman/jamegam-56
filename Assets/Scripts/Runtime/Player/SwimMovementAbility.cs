@@ -103,6 +103,7 @@ namespace ThiccTapeman.Movement
         private float debugBobSurfaceY;
         private bool debugInWater;
         private SwimState currentState;
+        private float surfaceHoldTimer;
 
         public override void Initialize(InputManager inputManager, Rigidbody2D rb)
         {
@@ -170,11 +171,12 @@ namespace ThiccTapeman.Movement
                 float entrySpeed = Mathf.Max(0f, -lastVelocity.y);
                 float sinkT = Mathf.InverseLerp(minSinkSpeed, maxSinkSpeed, entrySpeed);
                 float sinkDistance = Mathf.Lerp(minSinkDistance, maxSinkDistance, sinkT);
-                float minSurfaceY = targetSurface - (surfaceSnapDistance * 0.5f);
+                float minSurfaceY = targetSurface - 0.01f;
                 sinkTargetY = Mathf.Max(rb.position.y - sinkDistance, minSurfaceY);
                 isSinking = sinkTargetY < rb.position.y - 0.01f;
                 isDiving = false;
                 surfaceJumpTimer = 0f;
+                surfaceHoldTimer = 0f;
             }
             wasInWater = true;
 
@@ -231,10 +233,11 @@ namespace ThiccTapeman.Movement
                 if (Mathf.Abs(rb.position.y - sinkTargetY) <= 0.05f)
                 {
                     isSinking = false;
+                    surfaceHoldTimer = 0.35f;
                 }
                 currentState = SwimState.Sink;
             }
-            else if (distToSurface <= surfaceSnapDistance)
+            else if (distToSurface <= surfaceSnapDistance || surfaceHoldTimer > 0f)
             {
                 float bob = Mathf.Abs(Mathf.Sin(Time.time * surfaceBobFrequency)) * surfaceBobAmplitude;
                 float desiredSurface = targetSurface - bob;
@@ -244,6 +247,7 @@ namespace ThiccTapeman.Movement
                 float desiredVy = (desiredSurface - rb.position.y) * surfaceStickSpeed;
                 velocity.y = desiredVy;
                 currentState = SwimState.Surface;
+                surfaceHoldTimer = Mathf.Max(0f, surfaceHoldTimer - Time.deltaTime);
             }
             else
             {
