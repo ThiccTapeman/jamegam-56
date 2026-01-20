@@ -52,10 +52,12 @@ Shader "ThiccTapeman/Water/2DWater"
         _RefractionLumaThreshold ("Refraction Luma Threshold", Range(0, 1)) = 0.02
         _CausticsMaskTex ("Caustics Mask Texture", 2D) = "white" {}
         _CausticsMaskThreshold ("Caustics Mask Threshold", Range(0, 1)) = 0.5
+        _CausticsMaskInvert ("Invert Caustics Mask", Float) = 0
         _CausticsColor ("Caustics Color", Color) = (0.7, 0.85, 1, 1)
         _CausticsIntensity ("Caustics Intensity", Range(0, 2)) = 0.6
         _CausticsScale ("Caustics Scale", Range(0.1, 10)) = 2.0
         _CausticsSpeed ("Caustics Speed", Range(0, 5)) = 0.6
+        _CausticsDirection ("Caustics Direction", Vector) = (1, 0.2, 0, 0)
         _CausticsCells ("Caustics Cells", Range(1, 12)) = 6
         _CausticsJitter ("Caustics Jitter", Range(0, 1)) = 0.8
         _CausticsContrast ("Caustics Contrast", Range(0.5, 4)) = 2.0
@@ -145,10 +147,12 @@ Shader "ThiccTapeman/Water/2DWater"
             float _RefractionScale;
             float _RefractionLumaThreshold;
             float _CausticsMaskThreshold;
+            float _CausticsMaskInvert;
             float4 _CausticsColor;
             float _CausticsIntensity;
             float _CausticsScale;
             float _CausticsSpeed;
+            float2 _CausticsDirection;
             float _CausticsCells;
             float _CausticsJitter;
             float _CausticsContrast;
@@ -315,8 +319,13 @@ Shader "ThiccTapeman/Water/2DWater"
                 float luma = dot(behind, float3(0.2126, 0.7152, 0.0722));
                 float refractionMask = step(_RefractionLumaThreshold, luma);
                 float maskSample = SAMPLE_TEXTURE2D(_CausticsMaskTex, sampler_CausticsMaskTex, screenUV).r;
-                float causticsMask = step(_CausticsMaskThreshold, maskSample);
-                float2 causticsUV = (input.positionWS.xy * _CausticsScale) + _Time.y * _CausticsSpeed;
+                float baseMask = smoothstep(_CausticsMaskThreshold, 1.0, maskSample);
+                float invMask = smoothstep(_CausticsMaskThreshold, 1.0, 1.0 - maskSample);
+                float causticsMask = lerp(baseMask, invMask, saturate(_CausticsMaskInvert));
+                float weight = lerp(maskSample, 1.0 - maskSample, saturate(_CausticsMaskInvert));
+                causticsMask *= weight;
+                float2 causticsDir = normalize(_CausticsDirection);
+                float2 causticsUV = (input.positionWS.xy * _CausticsScale) + causticsDir * (_Time.y * _CausticsSpeed);
                 float2 voro = VoronoiEdgeCell(causticsUV, _CausticsCells, _CausticsJitter);
                 float edge = voro.x;
                 float cell = voro.y;
