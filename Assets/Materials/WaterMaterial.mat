@@ -39,15 +39,16 @@ Material:
     m_Floats:
     - _BeneathStrength: 0.35
     - _CausticsBlobStrength: 1
-    - _CausticsCells: 2.85
+    - _CausticsCells: 2.49
     - _CausticsContrast: 4
     - _CausticsIntensity: 2
     - _CausticsJitter: 1
     - _CausticsLineThickness: 0.3
-    - _CausticsMaskThreshold: 0.5
-    - _CausticsScale: 0.58
+    - _CausticsMaskInvert: 1
+    - _CausticsMaskThreshold: 0
+    - _CausticsScale: 0.74
     - _CausticsSharpness: 1
-    - _CausticsSpeed: 0
+    - _CausticsSpeed: 0.05
     - _DepthGradient: 1.2
     - _FoamBandWidth: 0.007
     - _FoamIntensity: 2
@@ -56,7 +57,7 @@ Material:
     - _NoiseScale: 0.61
     - _NoiseSpeed: 0.8
     - _NoiseStrength: 0.056
-    - _RefractionLumaThreshold: 0.152
+    - _RefractionLumaThreshold: 0.312
     - _RefractionScale: 1.32
     - _RefractionStrength: 0.02
     - _RippleDamping: 2.2
@@ -80,11 +81,12 @@ Material:
     - _WaveletSharpness: 8
     - _WaveletSpeed: 0
     m_Colors:
-    - _BaseColor: {r: 0.3555535, g: 0.6229092, b: 0.8867924, a: 0.2}
-    - _BeneathColor: {r: 0.02, g: 0.11999995, b: 0.21999997, a: 1}
+    - _BaseColor: {r: 0.35555348, g: 0.6229092, b: 0.8867924, a: 0.105882354}
+    - _BeneathColor: {r: 0.02, g: 0.11999992, b: 0.21999994, a: 0.34117648}
     - _CausticsColor: {r: 0.7, g: 0.85, b: 1, a: 1}
+    - _CausticsDirection: {r: 1, g: 0.2, b: 0, a: 0}
     - _Color: {r: 1, g: 1, b: 1, a: 1}
-    - _DepthColor: {r: 0.021938415, g: 0.12938291, b: 0.27358484, a: 1}
+    - _DepthColor: {r: 0.021938415, g: 0.12938288, b: 0.2735848, a: 0.6745098}
     - _FoamColor: {r: 1, g: 1, b: 1, a: 1}
     - _Wave2Direction: {r: -0.6, g: 0.4, b: 0, a: 0}
     - _WaveDirection: {r: 1, g: 0.2, b: 0, a: 0}

@@ -1,4 +1,5 @@
-﻿using UnityEditor;
+#if UNITY_EDITOR
+using UnityEditor;
 using UnityEngine;
 
 [CustomPropertyDrawer(typeof(ThiccTapeman.Curve))]
@@ -134,3 +135,5 @@ public class CurveDrawer : PropertyDrawer
         return h;
     }
 }
+
+#endif
