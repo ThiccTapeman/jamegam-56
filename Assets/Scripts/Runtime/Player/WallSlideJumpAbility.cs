@@ -48,6 +48,10 @@ namespace ThiccTapeman.Movement
         [SerializeField] private bool requireInputTowardWall = true;
         [SerializeField] private bool lockHorizontalWhileSliding = true;
 
+        [Header("Wall Slide Zone")]
+        [SerializeField] private bool requireWallSlideZone = true;
+        [SerializeField] private WallSlideZoneTracker wallSlideZone;
+
         [Header("Wall Jump")]
         [SerializeField] private float wallJumpX = 8f;
         [SerializeField] private float wallJumpY = 11f;
@@ -84,6 +88,10 @@ namespace ThiccTapeman.Movement
         [SerializeField] private string wallSlideBool = "WallSliding";
         [SerializeField] private string groundedBool = "Grounded";
         [SerializeField] private string verticalSpeedFloat = "VerticalSpeed";
+        [SerializeField] private string horizontalSpeedFloat = "HorizontalSpeed";
+        [SerializeField] private string facingFloat = "Facing";
+        [SerializeField] private string absHorizontalSpeedFloat = "AbsHorizontalSpeed";
+        [SerializeField] private string absVerticalSpeedFloat = "AbsVerticalSpeed";
 
         [Header("Debug")]
         [SerializeField] private bool drawDebugGizmos = true;
@@ -114,6 +122,7 @@ namespace ThiccTapeman.Movement
         private Collider2D lastGroundCollider;
         private Vector2 lastVelocity;
         private int footstepSubstepIndex;
+        private float lastFacing = 1f;
 
         public override void Initialize(InputManager inputManager, Rigidbody2D rb)
         {
@@ -128,6 +137,14 @@ namespace ThiccTapeman.Movement
                     if (particleManager == null)
                     {
                         particleManager = rb.GetComponent<PlayerParticleManager>();
+                    }
+                }
+                if (wallSlideZone == null)
+                {
+                    wallSlideZone = rb.GetComponentInChildren<WallSlideZoneTracker>();
+                    if (wallSlideZone == null)
+                    {
+                        wallSlideZone = rb.GetComponent<WallSlideZoneTracker>();
                     }
                 }
             }
@@ -184,6 +201,10 @@ namespace ThiccTapeman.Movement
             }
 
             bool canWallSlide = onWall && !grounded && rb.linearVelocity.y <= 0.01f;
+            if (requireWallSlideZone)
+            {
+                canWallSlide = canWallSlide && wallSlideZone != null && wallSlideZone.IsInWallSlideZone;
+            }
             if (requireInputTowardWall && Mathf.Abs(moveVector.x) > 0.01f)
             {
                 canWallSlide &= Mathf.Sign(moveVector.x) == Mathf.Sign(wallDir);
@@ -535,6 +556,26 @@ namespace ThiccTapeman.Movement
             if (!string.IsNullOrWhiteSpace(verticalSpeedFloat))
             {
                 animator.SetFloat(verticalSpeedFloat, rb.linearVelocity.y);
+            }
+            if (!string.IsNullOrWhiteSpace(horizontalSpeedFloat))
+            {
+                animator.SetFloat(horizontalSpeedFloat, Mathf.Abs(rb.linearVelocity.x));
+            }
+            if (!string.IsNullOrWhiteSpace(absHorizontalSpeedFloat))
+            {
+                animator.SetFloat(absHorizontalSpeedFloat, Mathf.Abs(rb.linearVelocity.x));
+            }
+            if (!string.IsNullOrWhiteSpace(absVerticalSpeedFloat))
+            {
+                animator.SetFloat(absVerticalSpeedFloat, Mathf.Abs(rb.linearVelocity.y));
+            }
+            if (!string.IsNullOrWhiteSpace(facingFloat))
+            {
+                float newFacing = Mathf.Abs(moveVector.x) > 0.01f
+                    ? Mathf.Sign(moveVector.x)
+                    : (Mathf.Abs(lastVelocity.x) > 0.01f ? Mathf.Sign(lastVelocity.x) : lastFacing);
+                lastFacing = newFacing;
+                animator.SetFloat(facingFloat, newFacing);
             }
         }
 

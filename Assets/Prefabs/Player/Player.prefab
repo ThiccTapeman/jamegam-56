@@ -59,7 +59,7 @@ ParticleSystemRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 2e51091e03f92664fb1804b6c61db10e, type: 2}
+  - {fileID: 2100000, guid: 0f02afe0e685ebd40a3869c9d34ba514, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -10249,15 +10249,31 @@ MonoBehaviour:
   landParticlesName: LandVFX
   wallSlideParticlesName: WallSlideVFX
   footstepParticlesName: FootstepVFX
+  waterSplashParticlesName: WaterSplashVFX
+  swimBubblesParticlesName: BubblesVFX
   footstepSurfaces:
   - requireInLight: 0
+    requireInWater: 0
     footstepColorFrom: {r: 0.0085439505, g: 0.37537155, b: 0.6037736, a: 1}
     footstepColorTo: {r: 0, g: 0.23970838, b: 0.4056604, a: 1}
     footstepSfxGroup: 
     footstepParticlesNameOverride: 
   - requireInLight: 1
+    requireInWater: 0
     footstepColorFrom: {r: 0.20833337, g: 1, b: 0, a: 1}
     footstepColorTo: {r: 0.012336728, g: 0.3207547, b: 0, a: 1}
+    footstepSfxGroup: 
+    footstepParticlesNameOverride: 
+  - requireInLight: 0
+    requireInWater: 1
+    footstepColorFrom: {r: 0, g: 0.7845664, b: 1, a: 1}
+    footstepColorTo: {r: 0.21026166, g: 0.58347833, b: 0.7075472, a: 1}
+    footstepSfxGroup: 
+    footstepParticlesNameOverride: 
+  - requireInLight: 1
+    requireInWater: 1
+    footstepColorFrom: {r: 0, g: 0.7845664, b: 1, a: 1}
+    footstepColorTo: {r: 0.21026166, g: 0.58347833, b: 0.7075472, a: 1}
     footstepSfxGroup: 
     footstepParticlesNameOverride: 
   globalLightSensor: {fileID: 9096320132199817591}
@@ -10290,6 +10306,23 @@ MonoBehaviour:
   landSprayVelocityMaxLow: {x: 3, y: 2}
   landSprayVelocityMinHigh: {x: 3, y: 3}
   landSprayVelocityMaxHigh: {x: 8, y: 5}
+  waterSplashColorFrom: {r: 0.4, g: 0.8, b: 1, a: 0.8}
+  waterSplashColorTo: {r: 0.8, g: 0.95, b: 1, a: 1}
+  minWaterSplashSpeed: 6
+  maxWaterSplashSpeed: 30
+  minWaterSplashParticles: 4
+  maxWaterSplashParticles: 20
+  waterSplashOffset: 0.05
+  waterSplashAngleMin: 40
+  waterSplashAngleMax: 100
+  waterSplashVelocityMinLow: {x: 0.6, y: 1.2}
+  waterSplashVelocityMaxLow: {x: 1.5, y: 2.2}
+  waterSplashVelocityMinHigh: {x: 1.2, y: 2.4}
+  waterSplashVelocityMaxHigh: {x: 3.2, y: 4.2}
+  minBubbleSpeed: 0.3
+  maxBubbleSpeed: 6
+  minBubbleRate: 1
+  maxBubbleRate: 12
 --- !u!1 &6046202601706418105
 GameObject:
   m_ObjectHideFlags: 0

@@ -19,8 +19,12 @@ MonoBehaviour:
   isPerforming: 0
   moveAction: Move
   jumpAction: Jump
-  swimSpeed: 4
-  surfaceSnapDistance: 0.35
+  swimSpeed: 10
+  waterDrag: 6
+  entryDragMultiplier: 2.5
+  entryDragDuration: 0.25
+  freeSwimDragMultiplier: 0.3
+  surfaceSnapDistance: 0.2
   surfaceStickSpeed: 12
   surfaceOffset: 0.1
   surfaceBobAmplitude: 0.2
@@ -41,7 +45,7 @@ MonoBehaviour:
   minSinkDistance: 0.5
   maxSinkDistance: 3
   sinkMoveSpeed: 10
-  floatUpSpeed: 0.4
+  floatUpSpeed: 0.2
   strokeCycleSeconds: 0.6
   strokeSpeedCurve:
     serializedVersion: 2
@@ -56,13 +60,22 @@ MonoBehaviour:
       inWeight: 0
       outWeight: 0
     - serializedVersion: 3
-      time: 1
-      value: 1
-      inSlope: 0
-      outSlope: 0
+      time: 0.72927797
+      value: 0.93556005
+      inSlope: -1.133558
+      outSlope: -1.133558
       tangentMode: 0
       weightedMode: 0
-      inWeight: 0
+      inWeight: 0.33333334
+      outWeight: 0.3038744
+    - serializedVersion: 3
+      time: 0.99760187
+      value: 0.50476134
+      inSlope: 0.016730862
+      outSlope: 0.016730862
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 1
       outWeight: 0
     m_PreInfinity: 2
     m_PostInfinity: 2
@@ -71,6 +84,20 @@ MonoBehaviour:
   waterCheck:
     offset: {x: 0, y: -0.5}
     scale: {x: 0.9, y: 0.9}
+  particleManager: {fileID: 0}
+  bubbleOffset: {x: 0, y: 0.2}
+  diveSfx: 
+  swimLoopSfx: 
+  freeSwimLoopSfx: 
+  surfaceBobSfx: 
+  surfaceBobSfxInterval: 0.6
+  surfaceBobSfxSpeedThreshold: 0.4
+  sfxVolume: 1
+  loopSwimSfx: 1
+  animatorOverride: {fileID: 0}
+  divingTrigger: Diving
+  swimmingBool: IsSwimming
+  freeSwimBool: IsFreeSwimming
   drawDebugGizmos: 1
   inWaterColor: {r: 0, g: 1, b: 1, a: 1}
   notInWaterColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}

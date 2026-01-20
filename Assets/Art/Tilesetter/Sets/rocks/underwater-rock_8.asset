@@ -10,9 +10,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 13312, guid: 0000000000000000e000000000000000, type: 0}
-  m_Name: Sprite-0001_0
+  m_Name: underwater-rock_8
   m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.Tilemaps.Tile
-  m_Sprite: {fileID: -6007857137893288414, guid: 3b9df0567e42d5e4faf2745381013b2a, type: 3}
+  m_Sprite: {fileID: 8592034056753131279, guid: 9fd298a0fbcb85d4d89e8c8e42f47ef8, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_Transform:
     e00: 1

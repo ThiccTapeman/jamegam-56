@@ -73,7 +73,7 @@ Camera:
   m_Depth: 0
   m_CullingMask:
     serializedVersion: 2
-    m_Bits: 27967
+    m_Bits: 23871
   m_RenderingPath: -1
   m_TargetTexture: {fileID: 0}
   m_TargetDisplay: 0
@@ -5045,7 +5045,7 @@ Camera:
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
-    m_Bits: 1545
+    m_Bits: 26121
   m_RenderingPath: -1
   m_TargetTexture: {fileID: 8400000, guid: baef28a402a1e6f4085d79883325e52b, type: 2}
   m_TargetDisplay: 0
@@ -10095,7 +10095,7 @@ ParticleSystemRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 4374af2bacd4aeb4eae2fba8db586ece, type: 2}
+  - {fileID: 2100000, guid: 683a17f97aea4eb4ba43ede330c320e0, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0

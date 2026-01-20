@@ -24,6 +24,10 @@ namespace ThiccTapeman.Movement
 
         [Header("Swimming")]
         [SerializeField] private float swimSpeed = 4f;
+        [SerializeField] private float waterDrag = 6f;
+        [SerializeField] private float entryDragMultiplier = 2.5f;
+        [SerializeField] private float entryDragDuration = 0.25f;
+        [SerializeField] private float freeSwimDragMultiplier = 0.3f;
         [SerializeField] private float surfaceSnapDistance = 0.35f;
         [SerializeField] private float surfaceStickSpeed = 12f;
         [SerializeField] private float surfaceOffset = 0.1f;
@@ -59,6 +63,27 @@ namespace ThiccTapeman.Movement
         [Header("Checks")]
         [SerializeField] private CheckArea waterCheck;
 
+        [Header("Particles")]
+        [SerializeField] private PlayerParticleManager particleManager;
+        [SerializeField] private Vector2 bubbleOffset = new Vector2(0f, 0.2f);
+
+        [Header("Audio")]
+        [SerializeField] private string diveSfx;
+        [SerializeField] private string swimLoopSfx;
+        [SerializeField] private string freeSwimLoopSfx;
+        [SerializeField] private string surfaceBobSfx;
+        [SerializeField] private float surfaceBobSfxInterval = 0.6f;
+        [SerializeField] private float surfaceBobSfxSpeedThreshold = 0.4f;
+        [SerializeField] private float sfxVolume = 1f;
+        [SerializeField] private bool loopSwimSfx = true;
+
+        [Header("Animation")]
+        [SerializeField] private Animator animatorOverride;
+        [SerializeField] private string divingTrigger = "Diving";
+        [SerializeField] private string swimmingBool = "IsSwimming";
+        [SerializeField] private string freeSwimBool = "IsFreeSwimming";
+        [SerializeField] private string absSwimSpeedFloat = "AbsSwimSpeed";
+
         [Header("Debug")]
         [SerializeField] private bool drawDebugGizmos = true;
         [SerializeField] private Color inWaterColor = Color.cyan;
@@ -82,6 +107,7 @@ namespace ThiccTapeman.Movement
         private InputItem jumpInput;
         private Rigidbody2D rb;
         private Collider2D rbCollider;
+        private Animator animator;
         private float cachedGravityScale;
         private bool gravityCached;
         private Vector2 moveVector;
@@ -104,6 +130,12 @@ namespace ThiccTapeman.Movement
         private bool debugInWater;
         private SwimState currentState;
         private float surfaceHoldTimer;
+        private float entryDragTimer;
+        private SwimState lastState;
+        private AudioSource swimLoopSource;
+        private AudioSource freeSwimLoopSource;
+        private float surfaceBobSfxTimer;
+        private float lastSurfaceBobVy;
 
         public override void Initialize(InputManager inputManager, Rigidbody2D rb)
         {
@@ -111,6 +143,15 @@ namespace ThiccTapeman.Movement
             if (rb != null)
             {
                 rbCollider = rb.GetComponent<Collider2D>();
+                animator = animatorOverride != null ? animatorOverride : rb.GetComponentInChildren<Animator>();
+                if (particleManager == null)
+                {
+                    particleManager = rb.GetComponentInChildren<PlayerParticleManager>();
+                    if (particleManager == null)
+                    {
+                        particleManager = rb.GetComponent<PlayerParticleManager>();
+                    }
+                }
             }
             if (inputManager != null)
             {
@@ -143,6 +184,14 @@ namespace ThiccTapeman.Movement
                 hasSurfaceCache = false;
                 debugInWater = false;
                 currentState = SwimState.None;
+                UpdateAnimatorState(false, Vector2.zero, false);
+                if (particleManager != null)
+                {
+                    particleManager.SetInWater(false);
+                    particleManager.StopSwimBubbles();
+                }
+                StopSwimSfx();
+                lastState = SwimState.None;
                 return;
             }
 
@@ -165,10 +214,12 @@ namespace ThiccTapeman.Movement
             debugInWater = true;
             float signedDist = targetSurface - rb.position.y;
             float distToSurface = Mathf.Abs(signedDist);
+            bool inSurfaceZone = distToSurface <= surfaceSnapDistance || surfaceHoldTimer > 0f;
+            bool inFreeSwimZone = !isDiving && !isSinking && !inSurfaceZone;
 
             if (!wasInWater)
             {
-                float entrySpeed = Mathf.Max(0f, -lastVelocity.y);
+                float entrySpeed = Mathf.Max(0f, -rb.linearVelocity.y);
                 float sinkT = Mathf.InverseLerp(minSinkSpeed, maxSinkSpeed, entrySpeed);
                 float sinkDistance = Mathf.Lerp(minSinkDistance, maxSinkDistance, sinkT);
                 float minSurfaceY = targetSurface - 0.01f;
@@ -177,8 +228,18 @@ namespace ThiccTapeman.Movement
                 isDiving = false;
                 surfaceJumpTimer = 0f;
                 surfaceHoldTimer = 0f;
+                entryDragTimer = entryDragDuration;
+                if (particleManager != null)
+                {
+                    Vector3 splashPos = new Vector3(rb.position.x, targetSurface, 0f);
+                    particleManager.PlayWaterSplash(entrySpeed, splashPos);
+                }
             }
             wasInWater = true;
+            if (particleManager != null)
+            {
+                particleManager.SetInWater(true);
+            }
 
             if (!isDiving && !isSinking && distToSurface <= surfaceSnapDistance && moveVector.y <= diveInputThreshold)
             {
@@ -218,7 +279,7 @@ namespace ThiccTapeman.Movement
                 float t = Mathf.Clamp01(diveTimer / Mathf.Max(0.01f, diveDuration));
                 float desiredY = Mathf.Lerp(diveStartY, diveTargetY, t);
                 float vy = (desiredY - rb.position.y) * surfaceStickSpeed;
-                velocity = new Vector2(0f, vy);
+                velocity.y = Mathf.Lerp(velocity.y, vy, Mathf.Clamp01(surfaceStickSpeed * Time.deltaTime));
                 if (t >= 1f)
                 {
                     isDiving = false;
@@ -229,7 +290,7 @@ namespace ThiccTapeman.Movement
             else if (isSinking)
             {
                 float vy = (sinkTargetY - rb.position.y) * sinkMoveSpeed;
-                velocity = new Vector2(velocity.x, vy);
+                velocity.y = Mathf.Lerp(velocity.y, vy, Mathf.Clamp01(sinkMoveSpeed * Time.deltaTime));
                 if (Mathf.Abs(rb.position.y - sinkTargetY) <= 0.05f)
                 {
                     isSinking = false;
@@ -243,11 +304,13 @@ namespace ThiccTapeman.Movement
                 float desiredSurface = targetSurface - bob;
                 desiredSurface = Mathf.Min(desiredSurface, targetSurface - 0.001f);
                 debugBobSurfaceY = desiredSurface;
-                velocity.x = moveVector.x * swimSpeed;
+                float targetX = moveVector.x * swimSpeed;
+                velocity.x = Mathf.MoveTowards(velocity.x, targetX, surfaceStickSpeed * Time.deltaTime);
                 float desiredVy = (desiredSurface - rb.position.y) * surfaceStickSpeed;
-                velocity.y = desiredVy;
+                velocity.y = Mathf.MoveTowards(velocity.y, desiredVy, surfaceStickSpeed * Time.deltaTime);
                 currentState = SwimState.Surface;
                 surfaceHoldTimer = Mathf.Max(0f, surfaceHoldTimer - Time.deltaTime);
+                lastSurfaceBobVy = desiredVy;
             }
             else
             {
@@ -255,33 +318,51 @@ namespace ThiccTapeman.Movement
                 {
                     Vector2 input = moveVector.normalized;
                     velocity = input * swimSpeed;
-                    rb.linearVelocity = velocity;
-                    lastVelocity = velocity;
-                    currentState = SwimState.FreeSwim;
-                    return;
-                }
-
-                Vector2 inputDir = moveVector.sqrMagnitude > 0.0001f ? moveVector.normalized : Vector2.zero;
-                if (moveVector.magnitude >= minStrokeInput)
-                {
-                    strokeTimer += Time.deltaTime;
-                    float cycle = Mathf.Max(0.05f, strokeCycleSeconds);
-                    float phase = (strokeTimer % cycle) / cycle;
-                    float strokeMultiplier = Mathf.Max(0f, strokeSpeedCurve.Evaluate(phase));
-                    velocity = inputDir * (swimSpeed * strokeMultiplier);
                     currentState = SwimState.FreeSwim;
                 }
                 else
                 {
-                    velocity.x = 0f;
-                    velocity.y = floatUpSpeed;
-                    strokeTimer = 0f;
-                    currentState = SwimState.FreeSwim;
+                    Vector2 inputDir = moveVector.sqrMagnitude > 0.0001f ? moveVector.normalized : Vector2.zero;
+                    if (moveVector.magnitude >= minStrokeInput)
+                    {
+                        strokeTimer += Time.deltaTime;
+                        float cycle = Mathf.Max(0.05f, strokeCycleSeconds);
+                        float phase = (strokeTimer % cycle) / cycle;
+                        float strokeMultiplier = Mathf.Max(0f, strokeSpeedCurve.Evaluate(phase));
+                        Vector2 target = inputDir * (swimSpeed * strokeMultiplier);
+                        velocity = Vector2.MoveTowards(velocity, target, swimSpeed * Time.deltaTime);
+                        currentState = SwimState.FreeSwim;
+                    }
+                    else
+                    {
+                        velocity.x = Mathf.MoveTowards(velocity.x, 0f, swimSpeed * Time.deltaTime);
+                        velocity.y = Mathf.MoveTowards(velocity.y, floatUpSpeed, surfaceStickSpeed * Time.deltaTime);
+                        strokeTimer = 0f;
+                        currentState = SwimState.FreeSwim;
+                    }
                 }
             }
 
+            float dragMultiplier = inFreeSwimZone ? freeSwimDragMultiplier : 1f;
+            velocity = ApplyWaterDrag(velocity, dragMultiplier);
             rb.linearVelocity = velocity;
             lastVelocity = velocity;
+            bool isFloatingUp = currentState == SwimState.FreeSwim && moveVector.magnitude < minStrokeInput;
+            UpdateAnimatorState(true, velocity, isFloatingUp);
+            UpdateSurfaceBobSfx();
+            UpdateSwimSfx();
+
+            if (particleManager != null)
+            {
+                if (currentState == SwimState.FreeSwim)
+                {
+                    particleManager.UpdateSwimBubbles(velocity.magnitude, (Vector3)(rb.position + bubbleOffset));
+                }
+                else
+                {
+                    particleManager.StopSwimBubbles();
+                }
+            }
         }
 
         private void CacheAndDisableGravity()
@@ -301,6 +382,22 @@ namespace ThiccTapeman.Movement
             if (!gravityCached) return;
             rb.gravityScale = cachedGravityScale;
             gravityCached = false;
+        }
+
+        private Vector2 ApplyWaterDrag(Vector2 velocity, float multiplier)
+        {
+            if (multiplier <= 0f) return velocity;
+
+            float drag = waterDrag * multiplier;
+            if (entryDragTimer > 0f)
+            {
+                float entryBoost = waterDrag * Mathf.Max(0f, entryDragMultiplier - 1f);
+                drag += entryBoost;
+                entryDragTimer = Mathf.Max(0f, entryDragTimer - Time.deltaTime);
+            }
+
+            float damp = Mathf.Exp(-drag * Time.deltaTime);
+            return velocity * damp;
         }
 
         private bool TryGetWaterSurface(out float surfaceY)
@@ -358,6 +455,110 @@ namespace ThiccTapeman.Movement
             if (!found) return false;
             surfaceY = bestSurface;
             return true;
+        }
+
+        private void UpdateAnimatorState(bool inWater, Vector2 velocity, bool isFloatingUp)
+        {
+            if (animator == null) return;
+
+            if (!string.IsNullOrWhiteSpace(swimmingBool))
+            {
+                animator.SetBool(swimmingBool, inWater);
+            }
+            if (!string.IsNullOrWhiteSpace(freeSwimBool))
+            {
+                animator.SetBool(freeSwimBool, currentState == SwimState.FreeSwim);
+            }
+            if (!string.IsNullOrWhiteSpace(absSwimSpeedFloat))
+            {
+                float absY = Mathf.Abs(velocity.y);
+                if (isFloatingUp)
+                {
+                    absY = Mathf.Max(0f, absY - Mathf.Abs(floatUpSpeed));
+                }
+                float absSpeed = new Vector2(Mathf.Abs(velocity.x), absY).magnitude;
+                animator.SetFloat(absSwimSpeedFloat, inWater ? absSpeed : 0f);
+            }
+        }
+
+        private void UpdateSwimSfx()
+        {
+            if (SoundManager.Instance == null) return;
+
+            if (currentState == SwimState.Dive && lastState != SwimState.Dive)
+            {
+                TriggerAnimator(divingTrigger);
+                PlaySfx(diveSfx);
+            }
+
+            if (currentState == SwimState.FreeSwim)
+            {
+                StopLoop(ref swimLoopSource);
+                StartLoop(ref freeSwimLoopSource, freeSwimLoopSfx);
+            }
+            else if (currentState == SwimState.Surface || currentState == SwimState.Sink)
+            {
+                StopLoop(ref freeSwimLoopSource);
+                StartLoop(ref swimLoopSource, swimLoopSfx);
+            }
+            else
+            {
+                StopLoop(ref swimLoopSource);
+                StopLoop(ref freeSwimLoopSource);
+            }
+
+            lastState = currentState;
+        }
+
+        private void TriggerAnimator(string triggerName)
+        {
+            if (animator == null || string.IsNullOrWhiteSpace(triggerName)) return;
+            animator.SetTrigger(triggerName);
+        }
+
+        private void UpdateSurfaceBobSfx()
+        {
+            if (currentState != SwimState.Surface)
+            {
+                surfaceBobSfxTimer = 0f;
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(surfaceBobSfx)) return;
+            if (surfaceBobSfxInterval <= 0f) return;
+            if (Mathf.Abs(lastSurfaceBobVy) < surfaceBobSfxSpeedThreshold) return;
+
+            surfaceBobSfxTimer += Time.deltaTime;
+            if (surfaceBobSfxTimer < surfaceBobSfxInterval) return;
+
+            surfaceBobSfxTimer = 0f;
+            PlaySfx(surfaceBobSfx);
+        }
+
+        private void StopSwimSfx()
+        {
+            StopLoop(ref swimLoopSource);
+            StopLoop(ref freeSwimLoopSource);
+        }
+
+        private void StartLoop(ref AudioSource source, string sfxName)
+        {
+            if (source != null || string.IsNullOrWhiteSpace(sfxName) || !loopSwimSfx) return;
+            source = SoundManager.Instance.PlaySfx(sfxName, rb.position, rb.transform, sfxVolume, true);
+        }
+
+        private void StopLoop(ref AudioSource source)
+        {
+            if (source == null || SoundManager.Instance == null) return;
+            SoundManager.Instance.StopSfx(source, 0.1f);
+            source = null;
+        }
+
+        private void PlaySfx(string sfxName)
+        {
+            if (string.IsNullOrWhiteSpace(sfxName)) return;
+            if (SoundManager.Instance == null) return;
+            SoundManager.Instance.PlaySfx(sfxName, rb.position, rb.transform, sfxVolume);
         }
 
         public override void DrawGizmos()

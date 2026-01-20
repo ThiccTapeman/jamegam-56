@@ -18,11 +18,11 @@ TagManager:
   - Foreground
   - Both
   - Swimming
-  - 
-  - 
-  - 
-  - 
-  - 
+  - BackgroundFX
+  - ForegroundFX
+  - BothFX
+  - CausticRecieverBackground
+  - CausticRecieverForeground
   - 
   - 
   - 

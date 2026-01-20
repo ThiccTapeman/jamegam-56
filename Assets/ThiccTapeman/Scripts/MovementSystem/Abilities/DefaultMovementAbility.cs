@@ -35,6 +35,10 @@ namespace ThiccTapeman.Movement
         [Header("Checks")]
         [SerializeField] private CheckArea groundCheck;
 
+        [Header("Animation")]
+        [SerializeField] private Animator animatorOverride;
+        [SerializeField] private string horizontalSpeedFloat = "HorizontalSpeed";
+
         [Header("Debug")]
         [SerializeField] private bool drawDebugGizmos = true;
         [SerializeField] private Color groundedColor = Color.green;
@@ -45,6 +49,7 @@ namespace ThiccTapeman.Movement
         private InputItem jumpInput;
         private Rigidbody2D rb;
         private Collider2D rbCollider;
+        private Animator animator;
         private Vector2 moveVector;
         private bool jumpPressed;
         private float lastGroundedTime;
@@ -55,6 +60,7 @@ namespace ThiccTapeman.Movement
             if (rb != null)
             {
                 rbCollider = rb.GetComponent<Collider2D>();
+                animator = animatorOverride != null ? animatorOverride : rb.GetComponentInChildren<Animator>();
             }
             if (inputManager != null)
             {
@@ -109,6 +115,11 @@ namespace ThiccTapeman.Movement
             }
 
             rb.linearVelocity = velocity;
+
+            if (animator != null && !string.IsNullOrWhiteSpace(horizontalSpeedFloat))
+            {
+                animator.SetFloat(horizontalSpeedFloat, Mathf.Abs(velocity.x));
+            }
         }
 
         public override void DrawGizmos()

@@ -9,6 +9,7 @@ namespace ThiccTapeman.Movement
         private class FootstepSurface
         {
             public bool requireInLight;
+            public bool requireInWater;
             public Color footstepColorFrom = Color.white;
             public Color footstepColorTo = Color.white;
             public string footstepSfxGroup;
@@ -27,6 +28,8 @@ namespace ThiccTapeman.Movement
         [SerializeField] private string landParticlesName = "LandSFX";
         [SerializeField] private string wallSlideParticlesName = "WallSlideVFX";
         [SerializeField] private string footstepParticlesName = "FootstepVFX";
+        [SerializeField] private string waterSplashParticlesName = "WaterSplashVFX";
+        [SerializeField] private string swimBubblesParticlesName = "SwimBubblesVFX";
 
         [Header("Footstep Surface Map")]
         [SerializeField] private FootstepSurface[] footstepSurfaces;
@@ -67,11 +70,35 @@ namespace ThiccTapeman.Movement
         [SerializeField] private Vector2 landSprayVelocityMinHigh = new Vector2(3f, 0.4f);
         [SerializeField] private Vector2 landSprayVelocityMaxHigh = new Vector2(6f, 1.2f);
 
+        [Header("Water Splash Particles")]
+        [SerializeField] private Color waterSplashColorFrom = new Color(0.4f, 0.8f, 1f, 0.8f);
+        [SerializeField] private Color waterSplashColorTo = new Color(0.8f, 0.95f, 1f, 1f);
+        [SerializeField] private float minWaterSplashSpeed = 6f;
+        [SerializeField] private float maxWaterSplashSpeed = 30f;
+        [SerializeField] private int minWaterSplashParticles = 4;
+        [SerializeField] private int maxWaterSplashParticles = 20;
+        [SerializeField] private float waterSplashOffset = 0.05f;
+        [SerializeField] private float waterSplashAngleMin = 40f;
+        [SerializeField] private float waterSplashAngleMax = 100f;
+        [SerializeField] private Vector2 waterSplashVelocityMinLow = new Vector2(0.6f, 1.2f);
+        [SerializeField] private Vector2 waterSplashVelocityMaxLow = new Vector2(1.5f, 2.2f);
+        [SerializeField] private Vector2 waterSplashVelocityMinHigh = new Vector2(1.2f, 2.4f);
+        [SerializeField] private Vector2 waterSplashVelocityMaxHigh = new Vector2(3.2f, 4.2f);
+
+        [Header("Swim Bubbles")]
+        [SerializeField] private float minBubbleSpeed = 0.3f;
+        [SerializeField] private float maxBubbleSpeed = 6f;
+        [SerializeField] private float minBubbleRate = 1f;
+        [SerializeField] private float maxBubbleRate = 12f;
+
         private Transform feetTransform;
         private ParticleSystem jumpParticles;
         private ParticleSystem landParticles;
         private ParticleSystem wallSlideParticles;
         private ParticleSystem footstepParticles;
+        private ParticleSystem waterSplashParticles;
+        private ParticleSystem swimBubblesParticles;
+        private bool isInWater;
 
         private void Awake()
         {
@@ -95,6 +122,8 @@ namespace ThiccTapeman.Movement
             landParticles = FindParticlesByName(landParticlesName);
             wallSlideParticles = FindParticlesByName(wallSlideParticlesName);
             footstepParticles = FindParticlesByName(footstepParticlesName);
+            waterSplashParticles = FindParticlesByName(waterSplashParticlesName);
+            swimBubblesParticles = FindParticlesByName(swimBubblesParticlesName);
         }
 
         private Transform FindChildByName(string name)
@@ -145,6 +174,42 @@ namespace ThiccTapeman.Movement
             float colorT = Mathf.InverseLerp(0f, Mathf.Max(0.01f, maxJumpLandSpeedForColor), impactSpeed);
             Color color = GetSurfaceColor(colorT);
             EmitLandSpray(position, facingDir, Mathf.Max(0, count), color, t);
+        }
+
+        public void PlayWaterSplash(float impactSpeed, Vector3 position)
+        {
+            if (waterSplashParticles == null) return;
+            float t = Mathf.InverseLerp(minWaterSplashSpeed, maxWaterSplashSpeed, impactSpeed);
+            if (t <= 0f) return;
+
+            int count = Mathf.RoundToInt(Mathf.Lerp(minWaterSplashParticles, maxWaterSplashParticles, t));
+            Color color = Color.Lerp(waterSplashColorFrom, waterSplashColorTo, t);
+            EmitWaterSplash(position, Mathf.Max(0, count), color, t);
+        }
+
+        public void UpdateSwimBubbles(float swimSpeed, Vector3 position)
+        {
+            if (swimBubblesParticles == null) return;
+
+            float t = Mathf.InverseLerp(minBubbleSpeed, maxBubbleSpeed, Mathf.Abs(swimSpeed));
+            float rate = Mathf.Lerp(minBubbleRate, maxBubbleRate, t);
+            var emission = swimBubblesParticles.emission;
+            emission.rateOverTime = rate;
+
+            swimBubblesParticles.transform.position = position;
+            if (!swimBubblesParticles.isPlaying)
+            {
+                swimBubblesParticles.Play();
+            }
+        }
+
+        public void StopSwimBubbles()
+        {
+            if (swimBubblesParticles == null) return;
+            if (swimBubblesParticles.isPlaying)
+            {
+                swimBubblesParticles.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+            }
         }
 
         public void StartWallSlide(Vector3 position)
@@ -198,12 +263,17 @@ namespace ThiccTapeman.Movement
             for (int i = 0; i < footstepSurfaces.Length; i++)
             {
                 var surface = footstepSurfaces[i];
-                if (surface != null && surface.requireInLight == inLight)
+                if (surface != null && surface.requireInLight == inLight && surface.requireInWater == isInWater)
                 {
                     return surface;
                 }
             }
             return null;
+        }
+
+        public void SetInWater(bool inWater)
+        {
+            isInWater = inWater;
         }
 
         private Color GetFootstepColor(FootstepSurface surface, float t)
@@ -268,6 +338,29 @@ namespace ThiccTapeman.Movement
             int rightCount = Mathf.Max(1, count - leftCount);
             EmitSpray(landParticles, position, leftDir, arc, leftCount, color, t);
             EmitSpray(landParticles, position, rightDir, arc, rightCount, color, t);
+        }
+
+        private void EmitWaterSplash(Vector3 position, int count, Color color, float t)
+        {
+            if (waterSplashParticles == null || count <= 0) return;
+
+            float arc = Mathf.Lerp(waterSplashAngleMin, waterSplashAngleMax, t);
+            Vector3 spawnPos = position + new Vector3(0f, waterSplashOffset, 0f);
+
+            for (int i = 0; i < count; i++)
+            {
+                float angle = Random.Range(-arc * 0.5f, arc * 0.5f);
+                Vector2 dir = Rotate(Vector2.up, angle);
+                Vector2 localVelocity = GetWeightedVelocity(t, waterSplashVelocityMinLow, waterSplashVelocityMaxLow, waterSplashVelocityMinHigh, waterSplashVelocityMaxHigh);
+                Vector2 velocity = ToBasis(dir, localVelocity);
+                var emitParams = new ParticleSystem.EmitParams
+                {
+                    position = spawnPos,
+                    startColor = color,
+                    velocity = velocity
+                };
+                waterSplashParticles.Emit(emitParams, 1);
+            }
         }
 
         private void EmitSpray(ParticleSystem ps, Vector3 position, Vector2 baseDir, float arcDegrees, int count, Color color, float t)

@@ -68,8 +68,6 @@ namespace ThiccTapeman.Mask
                     activeLights.Add(light);
                 }
             }
-
-            Debug.Log(activeLights.Count);
         }
     }
 }
