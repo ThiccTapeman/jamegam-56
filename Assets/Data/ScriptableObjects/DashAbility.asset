@@ -20,7 +20,7 @@ MonoBehaviour:
   moveAction: Move
   dashAction: Dash
   dashSpeed: 14
-  dashDuration: 0.18
+  dashDuration: 0.3
   dashCooldown: 0.2
   lockYAxis: 1
   allowAirDash: 1
