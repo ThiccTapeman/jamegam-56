@@ -5227,6 +5227,7 @@ GameObject:
   - component: {fileID: 5714276458742640442}
   - component: {fileID: 319103370894039592}
   - component: {fileID: -3048192251334612756}
+  - component: {fileID: 7767346517075109241}
   m_Layer: 10
   m_Name: Player
   m_TagString: Untagged
@@ -5356,7 +5357,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 25482f1c059dda441825af9a7ae41b2b, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ThiccTapeman.Combat.SpearManager
+  m_EditorClassIdentifier: Assembly-CSharp::SpearController
   firePoint: {fileID: 4493507257897596181}
   spearPrefab: {fileID: 428365156787373656, guid: f701dfdec427e5a44821850df0c2e4b4, type: 3}
   visualSpear: {fileID: 995847843426562121}
@@ -5371,10 +5372,15 @@ MonoBehaviour:
   enemyLayer:
     serializedVersion: 2
     m_Bits: 0
-  minThrowForce: 6
-  maxThrowForce: 30
-  maxChargeTime: 2
+  minThrowForce: 10
+  maxThrowForce: 18
+  maxChargeTime: 1.5
   spearReturnTime: 10
+  trajectoryLine: {fileID: 7767346517075109241}
+  trajectoryPoints: 30
+  trajectoryTimeStep: 0.1
+  trajectoryColor: {r: 1, g: 1, b: 1, a: 1}
+  trajectoryWidth: 0.05
   enableDebug: 1
   showMeleeGizmos: 1
 --- !u!1 &6046202601706418105

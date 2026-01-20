@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 2050229557631393979}
   - component: {fileID: 1426059982977288117}
   - component: {fileID: 2451351042512319214}
-  m_Layer: 6
+  m_Layer: 0
   m_Name: ThrownSpear
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -51,7 +51,7 @@ MonoBehaviour:
   damage: 1
   stickLayers:
     serializedVersion: 2
-    m_Bits: 1792
+    m_Bits: 1856
   enableDebug: 1
   rotationOffset: -90
 --- !u!50 &1426059982977288117
@@ -66,17 +66,17 @@ Rigidbody2D:
   m_Simulated: 1
   m_UseFullKinematicContacts: 0
   m_UseAutoMass: 0
-  m_Mass: 0.7
-  m_LinearDamping: 0.91
-  m_AngularDamping: 0.65
-  m_GravityScale: 0.88
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0
+  m_GravityScale: 1.16
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
-    m_Bits: 8
+    m_Bits: 72
   m_ExcludeLayers:
     serializedVersion: 2
-    m_Bits: 64
+    m_Bits: 0
   m_Interpolate: 0
   m_SleepingMode: 1
   m_CollisionDetection: 0
@@ -94,10 +94,10 @@ BoxCollider2D:
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
-    m_Bits: 8
+    m_Bits: 72
   m_ExcludeLayers:
     serializedVersion: 2
-    m_Bits: 64
+    m_Bits: 0
   m_LayerOverridePriority: 0
   m_ForceSendLayers:
     serializedVersion: 2
@@ -286,9 +286,25 @@ PrefabInstance:
       propertyPath: m_Mesh
       value: 
       objectReference: {fileID: 0}
+    - target: {fileID: 6520164788482254468, guid: 421d44b98343dac43b8770e6a1628a0c, type: 3}
+      propertyPath: m_Layer
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8029770990158091893, guid: 421d44b98343dac43b8770e6a1628a0c, type: 3}
+      propertyPath: m_Layer
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 9063052328719159134, guid: 421d44b98343dac43b8770e6a1628a0c, type: 3}
       propertyPath: m_Name
       value: LightEmitter
+      objectReference: {fileID: 0}
+    - target: {fileID: 9063052328719159134, guid: 421d44b98343dac43b8770e6a1628a0c, type: 3}
+      propertyPath: m_Layer
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9063052328719159134, guid: 421d44b98343dac43b8770e6a1628a0c, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 2664061417232206301, guid: 421d44b98343dac43b8770e6a1628a0c, type: 3}
