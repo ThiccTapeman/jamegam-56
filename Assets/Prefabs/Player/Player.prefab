@@ -5227,7 +5227,7 @@ GameObject:
   - component: {fileID: 5714276458742640442}
   - component: {fileID: 319103370894039592}
   - component: {fileID: -3048192251334612756}
-  - component: {fileID: 7767346517075109241}
+  - component: {fileID: 1403199708924108511}
   m_Layer: 10
   m_Name: Player
   m_TagString: Untagged
@@ -5376,55 +5376,21 @@ MonoBehaviour:
   maxThrowForce: 18
   maxChargeTime: 1.5
   spearReturnTime: 10
-  trajectoryLine: {fileID: 7767346517075109241}
+  trajectoryLine: {fileID: 0}
   trajectoryPoints: 30
   trajectoryTimeStep: 0.1
   trajectoryColor: {r: 1, g: 1, b: 1, a: 1}
   trajectoryWidth: 0.05
+  trajectoryAccuracy: 0.95
   enableDebug: 1
   showMeleeGizmos: 1
---- !u!1 &6046202601706418105
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 6067850092002572339}
-  - component: {fileID: 8238807581328171463}
-  m_Layer: 10
-  m_Name: Particles
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &6067850092002572339
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6046202601706418105}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 541584080545776889}
-  - {fileID: 699669704778221625}
-  - {fileID: 2568541882032527463}
-  m_Father: {fileID: 2149390883066054754}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &8238807581328171463
+--- !u!114 &1403199708924108511
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6046202601706418105}
+  m_GameObject: {fileID: 5272336605210734301}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4860fa051d71a2f40a5079480ada14aa, type: 3}
@@ -5478,6 +5444,40 @@ MonoBehaviour:
   landSprayVelocityMaxLow: {x: 3, y: 2}
   landSprayVelocityMinHigh: {x: 3, y: 3}
   landSprayVelocityMaxHigh: {x: 8, y: 5}
+--- !u!1 &6046202601706418105
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6067850092002572339}
+  m_Layer: 10
+  m_Name: Particles
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6067850092002572339
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6046202601706418105}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 541584080545776889}
+  - {fileID: 699669704778221625}
+  - {fileID: 2568541882032527463}
+  m_Father: {fileID: 2149390883066054754}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &6902927345923983429
 GameObject:
   m_ObjectHideFlags: 0
