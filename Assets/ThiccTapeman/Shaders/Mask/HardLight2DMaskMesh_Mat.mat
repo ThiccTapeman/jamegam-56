@@ -29,12 +29,12 @@ Material:
     - _EdgeFadeAngle: 0.1
     - _EdgeFadeWidth: 2.89
     - _FalloffSteps: 5.5
-    - _PixelateEdges: 1
+    - _PixelateEdges: 0
     - _PixelateFalloff: 1
     - _PixelateSteps: 2
     - _PixelateStrength: 1
-    - _PixelateWorld: 1
-    - _WorldPixelSize: 2
+    - _PixelateWorld: 0
+    - _WorldPixelSize: 0.01
     m_Colors: []
   m_BuildTextureStacks: []
   m_AllowLocking: 1

@@ -1,0 +1,80 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2bacb15e30484a04986aa077c17b5dcf, type: 3}
+  m_Name: SwimAbility
+  m_EditorClassIdentifier: Assembly-CSharp::ThiccTapeman.Movement.SwimMovementAbility
+  actionMap: Player
+  activeByDefault: 1
+  lockOthersWhilePerforming: 0
+  currentlyActive: 0
+  isPerforming: 0
+  moveAction: Move
+  jumpAction: Jump
+  swimSpeed: 4
+  surfaceSnapDistance: 0.35
+  surfaceStickSpeed: 12
+  surfaceOffset: 0.1
+  surfaceBobAmplitude: 0.2
+  surfaceBobFrequency: 1.5
+  disableGravityWhileSwimming: 1
+  waterLayer:
+    serializedVersion: 2
+    m_Bits: 2048
+  surfaceUpdateThreshold: 0.2
+  lockSurfaceWhileInWater: 1
+  surfaceJumpVelocity: 8
+  surfaceJumpGraceTime: 0.15
+  diveDistance: 3
+  diveDuration: 0.35
+  diveInputThreshold: -0.5
+  minSinkSpeed: 2
+  maxSinkSpeed: 20
+  minSinkDistance: 0.5
+  maxSinkDistance: 3
+  sinkMoveSpeed: 10
+  floatUpSpeed: 0.4
+  strokeCycleSeconds: 0.6
+  strokeSpeedCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0.5
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  minStrokeInput: 0.15
+  waterCheck:
+    offset: {x: 0, y: -0.5}
+    scale: {x: 0.9, y: 0.9}
+  drawDebugGizmos: 1
+  inWaterColor: {r: 0, g: 1, b: 1, a: 1}
+  notInWaterColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  surfaceColor: {r: 0.2, g: 0.9, b: 1, a: 0.8}
+  targetSurfaceColor: {r: 1, g: 0.8, b: 0.2, a: 0.8}
+  bobTargetColor: {r: 1, g: 0.4, b: 0.6, a: 0.8}
+  drawStateLabel: 1
