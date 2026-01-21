@@ -13,6 +13,9 @@ namespace ThiccTapeman.Movement
             public Color footstepColorFrom = Color.white;
             public Color footstepColorTo = Color.white;
             public string footstepSfxGroup;
+            public string jumpSfxGroup;
+            public string landSfxGroup;
+            public string wallSlideLoopSfxGroup;
             public string footstepParticlesNameOverride;
         }
 
@@ -274,6 +277,36 @@ namespace ThiccTapeman.Movement
         public void SetInWater(bool inWater)
         {
             isInWater = inWater;
+        }
+
+        public string GetJumpSfx(string fallback)
+        {
+            var surface = GetSurface();
+            if (surface != null && !string.IsNullOrWhiteSpace(surface.jumpSfxGroup))
+            {
+                return surface.jumpSfxGroup;
+            }
+            return fallback;
+        }
+
+        public string GetLandSfx(string fallback)
+        {
+            var surface = GetSurface();
+            if (surface != null && !string.IsNullOrWhiteSpace(surface.landSfxGroup))
+            {
+                return surface.landSfxGroup;
+            }
+            return fallback;
+        }
+
+        public string GetWallSlideLoopSfx(string fallback)
+        {
+            var surface = GetSurface();
+            if (surface != null && !string.IsNullOrWhiteSpace(surface.wallSlideLoopSfxGroup))
+            {
+                return surface.wallSlideLoopSfxGroup;
+            }
+            return fallback;
         }
 
         private Color GetFootstepColor(FootstepSurface surface, float t)

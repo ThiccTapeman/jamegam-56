@@ -373,9 +373,3 @@ MonoBehaviour:
     target: {fileID: 1681460753345147192}
   - valueName: color
     target: {fileID: 1681460753345147192}
-  - valueName: pulseDurationRange
-    target: {fileID: 2664061417232206301}
-  - valueName: pulseGapRange
-    target: {fileID: 2664061417232206301}
-  - valueName: waitBetweenBursts
-    target: {fileID: 2664061417232206301}

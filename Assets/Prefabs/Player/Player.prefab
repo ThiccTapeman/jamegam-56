@@ -15154,6 +15154,8 @@ MonoBehaviour:
   animationManagerOverride: {fileID: 0}
   meleeAttackTrigger: MeleeAttack
   isAimingSpearBool: IsAimingSpear
+  minAimAngle: -60
+  maxAimAngle: 60
   enableDebug: 1
   showMeleeGizmos: 1
 --- !u!114 &1403199708924108511
@@ -15182,25 +15184,37 @@ MonoBehaviour:
     requireInWater: 0
     footstepColorFrom: {r: 0.0085439505, g: 0.37537155, b: 0.6037736, a: 1}
     footstepColorTo: {r: 0, g: 0.23970838, b: 0.4056604, a: 1}
-    footstepSfxGroup: 
+    footstepSfxGroup: MetalSteps
+    jumpSfxGroup: MetalJump
+    landSfxGroup: MetalLanding
+    wallSlideLoopSfxGroup: WallSlide
     footstepParticlesNameOverride: 
   - requireInLight: 1
     requireInWater: 0
     footstepColorFrom: {r: 0.20833337, g: 1, b: 0, a: 1}
     footstepColorTo: {r: 0.012336728, g: 0.3207547, b: 0, a: 1}
-    footstepSfxGroup: 
+    footstepSfxGroup: GrassSteps
+    jumpSfxGroup: GrassJump
+    landSfxGroup: GrassLanding
+    wallSlideLoopSfxGroup: WallSlide
     footstepParticlesNameOverride: 
   - requireInLight: 0
     requireInWater: 1
     footstepColorFrom: {r: 0, g: 0.7845664, b: 1, a: 1}
     footstepColorTo: {r: 0.21026166, g: 0.58347833, b: 0.7075472, a: 1}
     footstepSfxGroup: 
+    jumpSfxGroup: 
+    landSfxGroup: 
+    wallSlideLoopSfxGroup: 
     footstepParticlesNameOverride: 
   - requireInLight: 1
     requireInWater: 1
     footstepColorFrom: {r: 0, g: 0.7845664, b: 1, a: 1}
     footstepColorTo: {r: 0.21026166, g: 0.58347833, b: 0.7075472, a: 1}
     footstepSfxGroup: 
+    jumpSfxGroup: 
+    landSfxGroup: 
+    wallSlideLoopSfxGroup: 
     footstepParticlesNameOverride: 
   globalLightSensor: {fileID: 9096320132199817591}
   defaultFootstepSfxGroup: 
@@ -15234,8 +15248,8 @@ MonoBehaviour:
   landSprayVelocityMaxHigh: {x: 8, y: 5}
   waterSplashColorFrom: {r: 0.4, g: 0.8, b: 1, a: 0.8}
   waterSplashColorTo: {r: 0.8, g: 0.95, b: 1, a: 1}
-  minWaterSplashSpeed: 6
-  maxWaterSplashSpeed: 30
+  minWaterSplashSpeed: 20
+  maxWaterSplashSpeed: 100
   minWaterSplashParticles: 4
   maxWaterSplashParticles: 20
   waterSplashOffset: 0.05

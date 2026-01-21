@@ -32,7 +32,8 @@ MonoBehaviour:
         id: 1863319322d24559aa10ec2cc6a53816
         name: Player
         children:
-        - rid: 5820420298147102802
+        - rid: 5820420320243220549
+        - rid: 5820420320243220588
     - rid: 5820420298147102791
       type: {class: SoundLibraryFolder, ns: , asm: Assembly-CSharp}
       data:
@@ -84,39 +85,6 @@ MonoBehaviour:
           mixerGroup: {fileID: 0}
           loop: 0
           variants: []
-    - rid: 5820420298147102802
-      type: {class: SfxVariantGroup, ns: , asm: Assembly-CSharp}
-      data:
-        id: d5693413a2204325a8e9700e0b62abaa
-        name: New Sfx
-        volume: 1
-        pitchRange: {x: 1, y: 1}
-        spatialBlend: 1
-        minDistance: 1
-        maxDistance: 25
-        mixerGroup: {fileID: 0}
-        loop: 0
-        variants:
-        - rid: 5820420298147102803
-        - rid: 5820420298147102804
-    - rid: 5820420298147102803
-      type: {class: SfxVariant, ns: , asm: Assembly-CSharp}
-      data:
-        id: 7b7ec786c1cc47f1a2824b4ea4b425d9
-        name: Variant
-        clip: {fileID: 0}
-        volume: 1
-        pitchRange: {x: 1, y: 1}
-        probability: 1
-    - rid: 5820420298147102804
-      type: {class: SfxVariant, ns: , asm: Assembly-CSharp}
-      data:
-        id: 14367450d79d45fa902efb73c24241d5
-        name: Variant 1
-        clip: {fileID: 0}
-        volume: 1
-        pitchRange: {x: 1, y: 1}
-        probability: 1
     - rid: 5820420298147102807
       type: {class: NarrationClip, ns: , asm: Assembly-CSharp}
       data:
@@ -125,3 +93,394 @@ MonoBehaviour:
         clip: {fileID: 0}
         volume: 1
         waitBeforeStart: 0
+    - rid: 5820420320243220549
+      type: {class: SoundLibraryFolder, ns: , asm: Assembly-CSharp}
+      data:
+        id: eca0c021c62143968e2e42c7d1ef7c33
+        name: Steps
+        children:
+        - rid: 5820420320243220551
+        - rid: 5820420320243220555
+        - rid: 5820420320243220562
+        - rid: 5820420320243220564
+        - rid: 5820420320243220569
+        - rid: 5820420320243220573
+        - rid: 5820420320243220589
+        - rid: 5820420320243220590
+        - rid: 5820420320243220591
+    - rid: 5820420320243220551
+      type: {class: SfxVariantGroup, ns: , asm: Assembly-CSharp}
+      data:
+        id: 0449ee2e18df43578838fb1893d5172a
+        name: MetalSteps
+        volume: 1
+        pitchRange: {x: 1, y: 1}
+        spatialBlend: 1
+        minDistance: 1
+        maxDistance: 25
+        mixerGroup: {fileID: -5855667032003398554, guid: 37f5b9e5142dc1e46aa210bff0cef3a8, type: 2}
+        loop: 0
+        variants:
+        - rid: 5820420320243220552
+        - rid: 5820420320243220553
+        - rid: 5820420320243220576
+        - rid: 5820420320243220577
+        - rid: 5820420320243220578
+        - rid: 5820420320243220579
+        - rid: 5820420320243220580
+        - rid: 5820420320243220581
+    - rid: 5820420320243220552
+      type: {class: SfxVariant, ns: , asm: Assembly-CSharp}
+      data:
+        id: 90078e9d461f4112ab7e45af38e64337
+        name: Variant
+        clip: {fileID: 8300000, guid: b40cf1c1e9504e0468f7382004eff48f, type: 3}
+        volume: 1
+        pitchRange: {x: 1, y: 1}
+        probability: 1
+    - rid: 5820420320243220553
+      type: {class: SfxVariant, ns: , asm: Assembly-CSharp}
+      data:
+        id: cc2fde5bfe694fd39d87a9a07bfb5094
+        name: Variant 1
+        clip: {fileID: 8300000, guid: cbfcc2883a54eb24abe2145ad4ff15dd, type: 3}
+        volume: 1
+        pitchRange: {x: 1, y: 1}
+        probability: 1
+    - rid: 5820420320243220555
+      type: {class: SfxVariantGroup, ns: , asm: Assembly-CSharp}
+      data:
+        id: 037309cd0962406695f4133355691529
+        name: GrassSteps
+        volume: 1
+        pitchRange: {x: 1, y: 1}
+        spatialBlend: 1
+        minDistance: 1
+        maxDistance: 25
+        mixerGroup: {fileID: -5855667032003398554, guid: 37f5b9e5142dc1e46aa210bff0cef3a8, type: 2}
+        loop: 0
+        variants:
+        - rid: 5820420320243220556
+        - rid: 5820420320243220558
+        - rid: 5820420320243220582
+        - rid: 5820420320243220583
+        - rid: 5820420320243220584
+        - rid: 5820420320243220585
+        - rid: 5820420320243220586
+        - rid: 5820420320243220587
+    - rid: 5820420320243220556
+      type: {class: SfxVariant, ns: , asm: Assembly-CSharp}
+      data:
+        id: 728623a5ea124faf98bd6d2b779577b1
+        name: Variant
+        clip: {fileID: 8300000, guid: 7374b18a10e3eaf4fa8d8321e54fb6be, type: 3}
+        volume: 1
+        pitchRange: {x: 1, y: 1}
+        probability: 1
+    - rid: 5820420320243220558
+      type: {class: SfxVariant, ns: , asm: Assembly-CSharp}
+      data:
+        id: 5e148e2f29a94ad8b5b6b21939642aa2
+        name: Variant 1
+        clip: {fileID: 8300000, guid: 525bf5917448341499e4e5d09385f9ca, type: 3}
+        volume: 1
+        pitchRange: {x: 1, y: 1}
+        probability: 1
+    - rid: 5820420320243220562
+      type: {class: SfxVariantGroup, ns: , asm: Assembly-CSharp}
+      data:
+        id: 63098ebc10b44d4b894290716039403c
+        name: GrassLanding
+        volume: 1
+        pitchRange: {x: 1, y: 1}
+        spatialBlend: 1
+        minDistance: 1
+        maxDistance: 25
+        mixerGroup: {fileID: -5855667032003398554, guid: 37f5b9e5142dc1e46aa210bff0cef3a8, type: 2}
+        loop: 0
+        variants:
+        - rid: 5820420320243220563
+        - rid: 5820420320243220566
+    - rid: 5820420320243220563
+      type: {class: SfxVariant, ns: , asm: Assembly-CSharp}
+      data:
+        id: 74e65ce86e6e4a7bac22badb962549d2
+        name: Variant
+        clip: {fileID: 8300000, guid: e66d4202de0898f4bb1ccb243206bb73, type: 3}
+        volume: 1
+        pitchRange: {x: 1, y: 1}
+        probability: 1
+    - rid: 5820420320243220564
+      type: {class: SfxVariantGroup, ns: , asm: Assembly-CSharp}
+      data:
+        id: 59d8d257dd5c48e8a2bf3fb1a86680a4
+        name: MetalLanding
+        volume: 1
+        pitchRange: {x: 1, y: 1}
+        spatialBlend: 1
+        minDistance: 1
+        maxDistance: 25
+        mixerGroup: {fileID: -5855667032003398554, guid: 37f5b9e5142dc1e46aa210bff0cef3a8, type: 2}
+        loop: 0
+        variants:
+        - rid: 5820420320243220565
+        - rid: 5820420320243220567
+    - rid: 5820420320243220565
+      type: {class: SfxVariant, ns: , asm: Assembly-CSharp}
+      data:
+        id: 37531507d42a42458afc773253cbf410
+        name: Variant
+        clip: {fileID: 8300000, guid: bee53e01112a9894f8d1b07cd27fd2ec, type: 3}
+        volume: 1
+        pitchRange: {x: 1, y: 1}
+        probability: 1
+    - rid: 5820420320243220566
+      type: {class: SfxVariant, ns: , asm: Assembly-CSharp}
+      data:
+        id: f70bc28ace504ffca99cf0d728171977
+        name: Variant 1
+        clip: {fileID: 8300000, guid: 935dfd1509467bc4dae7b8d64c49d8b7, type: 3}
+        volume: 1
+        pitchRange: {x: 1, y: 1}
+        probability: 1
+    - rid: 5820420320243220567
+      type: {class: SfxVariant, ns: , asm: Assembly-CSharp}
+      data:
+        id: 8c5ba57a071c4a638e9fed24f2bc62a3
+        name: Variant 1
+        clip: {fileID: 8300000, guid: fb2bb891c0a50b44a822202e502b4e5d, type: 3}
+        volume: 1
+        pitchRange: {x: 1, y: 1}
+        probability: 1
+    - rid: 5820420320243220569
+      type: {class: SfxVariantGroup, ns: , asm: Assembly-CSharp}
+      data:
+        id: c25d8c27957044d38f8b6f186cba9658
+        name: MetalJump
+        volume: 1
+        pitchRange: {x: 1, y: 1}
+        spatialBlend: 1
+        minDistance: 1
+        maxDistance: 25
+        mixerGroup: {fileID: -5855667032003398554, guid: 37f5b9e5142dc1e46aa210bff0cef3a8, type: 2}
+        loop: 0
+        variants:
+        - rid: 5820420320243220570
+    - rid: 5820420320243220570
+      type: {class: SfxVariant, ns: , asm: Assembly-CSharp}
+      data:
+        id: 2b9ebd05609c4d39a8376fb197bf4c86
+        name: Variant
+        clip: {fileID: 8300000, guid: 940dfd6776046f94f9dfda4b5c725d4a, type: 3}
+        volume: 1
+        pitchRange: {x: 1, y: 1}
+        probability: 1
+    - rid: 5820420320243220573
+      type: {class: SfxVariantGroup, ns: , asm: Assembly-CSharp}
+      data:
+        id: f592143102b346e79d532f3d8716dd0d
+        name: GrassJump
+        volume: 1
+        pitchRange: {x: 1, y: 1}
+        spatialBlend: 1
+        minDistance: 1
+        maxDistance: 25
+        mixerGroup: {fileID: 5066465662729981700, guid: 37f5b9e5142dc1e46aa210bff0cef3a8, type: 2}
+        loop: 0
+        variants:
+        - rid: 5820420320243220574
+    - rid: 5820420320243220574
+      type: {class: SfxVariant, ns: , asm: Assembly-CSharp}
+      data:
+        id: 941dce85e81b4e2ea8c951c23305186b
+        name: Variant
+        clip: {fileID: 8300000, guid: b0fa554d7cef13b40af7922d90154097, type: 3}
+        volume: 1
+        pitchRange: {x: 1, y: 1}
+        probability: 1
+    - rid: 5820420320243220576
+      type: {class: SfxVariant, ns: , asm: Assembly-CSharp}
+      data:
+        id: 1aeee4321e1a469693bb16e61a37f196
+        name: Variant 2
+        clip: {fileID: 8300000, guid: 0975d72a461ba8642a3018e5a2e13d79, type: 3}
+        volume: 1
+        pitchRange: {x: 1, y: 1}
+        probability: 1
+    - rid: 5820420320243220577
+      type: {class: SfxVariant, ns: , asm: Assembly-CSharp}
+      data:
+        id: 11c3fe0fff104448ae6f65691c7d7641
+        name: Variant 3
+        clip: {fileID: 8300000, guid: 5876d84d79db33449ba571213e6fafa5, type: 3}
+        volume: 1
+        pitchRange: {x: 1, y: 1}
+        probability: 1
+    - rid: 5820420320243220578
+      type: {class: SfxVariant, ns: , asm: Assembly-CSharp}
+      data:
+        id: 07cc3c0a7cc747618ef84b6fe3299209
+        name: Variant 4
+        clip: {fileID: 8300000, guid: b224b02c13f7ad744aa5798984d5b9ab, type: 3}
+        volume: 1
+        pitchRange: {x: 1, y: 1}
+        probability: 1
+    - rid: 5820420320243220579
+      type: {class: SfxVariant, ns: , asm: Assembly-CSharp}
+      data:
+        id: 3594b4ace6a34e0a951cfb68b7b8af83
+        name: Variant 5
+        clip: {fileID: 8300000, guid: 96a80aa4953dd0b4fb0829b7928fbc13, type: 3}
+        volume: 1
+        pitchRange: {x: 1, y: 1}
+        probability: 1
+    - rid: 5820420320243220580
+      type: {class: SfxVariant, ns: , asm: Assembly-CSharp}
+      data:
+        id: ebe67765b72747238a3263aa8e11f9f8
+        name: Variant 6
+        clip: {fileID: 8300000, guid: f973eb66dd5337e41bac649e65996933, type: 3}
+        volume: 1
+        pitchRange: {x: 1, y: 1}
+        probability: 1
+    - rid: 5820420320243220581
+      type: {class: SfxVariant, ns: , asm: Assembly-CSharp}
+      data:
+        id: 6aa42b3cdc334360abc930abd6340d90
+        name: Variant 7
+        clip: {fileID: 8300000, guid: a36035ba894b3874d9bdfa37feee8bda, type: 3}
+        volume: 1
+        pitchRange: {x: 1, y: 1}
+        probability: 1
+    - rid: 5820420320243220582
+      type: {class: SfxVariant, ns: , asm: Assembly-CSharp}
+      data:
+        id: ebb1c06444b04bbcb7b0e22dc74cd8b9
+        name: Variant 2
+        clip: {fileID: 8300000, guid: f5132e1c8a22e1a47aafa12667ab9022, type: 3}
+        volume: 1
+        pitchRange: {x: 1, y: 1}
+        probability: 1
+    - rid: 5820420320243220583
+      type: {class: SfxVariant, ns: , asm: Assembly-CSharp}
+      data:
+        id: 1c024fd584c8442ca9f1db191e2f6d60
+        name: Variant 3
+        clip: {fileID: 8300000, guid: 2f4218c4aa23e4c48a40a7ce4ff560d6, type: 3}
+        volume: 1
+        pitchRange: {x: 1, y: 1}
+        probability: 1
+    - rid: 5820420320243220584
+      type: {class: SfxVariant, ns: , asm: Assembly-CSharp}
+      data:
+        id: f18b81759921480a901db0ac626c22fe
+        name: Variant 4
+        clip: {fileID: 8300000, guid: ef81a8d937b03114c8d724b30fe7ce92, type: 3}
+        volume: 1
+        pitchRange: {x: 1, y: 1}
+        probability: 1
+    - rid: 5820420320243220585
+      type: {class: SfxVariant, ns: , asm: Assembly-CSharp}
+      data:
+        id: 6e57087025f44093887c3054ffe408f0
+        name: Variant 5
+        clip: {fileID: 8300000, guid: f1583244067f10546ae6444d25fdce0d, type: 3}
+        volume: 1
+        pitchRange: {x: 1, y: 1}
+        probability: 1
+    - rid: 5820420320243220586
+      type: {class: SfxVariant, ns: , asm: Assembly-CSharp}
+      data:
+        id: 9fc40dbf279f47ee947de60bb509eb84
+        name: Variant 6
+        clip: {fileID: 8300000, guid: 31a923abc7e7c0c4e9bc54c3b7ae47b4, type: 3}
+        volume: 1
+        pitchRange: {x: 1, y: 1}
+        probability: 1
+    - rid: 5820420320243220587
+      type: {class: SfxVariant, ns: , asm: Assembly-CSharp}
+      data:
+        id: 442c719f06724142959aad145dc0015c
+        name: Variant 7
+        clip: {fileID: 8300000, guid: 3cf50c2cc100fd647a87d8083f6a48b4, type: 3}
+        volume: 1
+        pitchRange: {x: 1, y: 1}
+        probability: 1
+    - rid: 5820420320243220588
+      type: {class: SoundLibraryFolder, ns: , asm: Assembly-CSharp}
+      data:
+        id: 8a7c95c1ac1a4f14ac3070f437f0046f
+        name: Swimming
+        children: []
+    - rid: 5820420320243220589
+      type: {class: SfxDefinition, ns: , asm: Assembly-CSharp}
+      data:
+        id: a36dfb30808649f8af03b29c6152f8ed
+        name: WallSlide
+        clip: {fileID: 8300000, guid: 0591ff2e4de316745bd46621736fec30, type: 3}
+        volume: 1
+        loop: 0
+        pitchRange: {x: 1, y: 1}
+        spatialBlend: 1
+        minDistance: 1
+        maxDistance: 25
+        mixerGroup: {fileID: 0}
+        legacyVariantGroup:
+          id: 
+          name: .sfxvariants
+          volume: 1
+          pitchRange: {x: 1, y: 1}
+          spatialBlend: 1
+          minDistance: 1
+          maxDistance: 25
+          mixerGroup: {fileID: 0}
+          loop: 0
+          variants: []
+    - rid: 5820420320243220590
+      type: {class: SfxDefinition, ns: , asm: Assembly-CSharp}
+      data:
+        id: 8ed70bd540f14cc0ba2078c532b1592b
+        name: GrassWallJump
+        clip: {fileID: 8300000, guid: 2a70a3d298a08c446a860c680e3703b4, type: 3}
+        volume: 1
+        loop: 0
+        pitchRange: {x: 1, y: 1}
+        spatialBlend: 1
+        minDistance: 1
+        maxDistance: 25
+        mixerGroup: {fileID: 0}
+        legacyVariantGroup:
+          id: 
+          name: .sfxvariants
+          volume: 1
+          pitchRange: {x: 1, y: 1}
+          spatialBlend: 1
+          minDistance: 1
+          maxDistance: 25
+          mixerGroup: {fileID: 0}
+          loop: 0
+          variants: []
+    - rid: 5820420320243220591
+      type: {class: SfxDefinition, ns: , asm: Assembly-CSharp}
+      data:
+        id: 2cb954a4130b46e28f93754951126861
+        name: MetalWallJump
+        clip: {fileID: 8300000, guid: e9a79248662f58a43876c0719222572c, type: 3}
+        volume: 1
+        loop: 0
+        pitchRange: {x: 1, y: 1}
+        spatialBlend: 1
+        minDistance: 1
+        maxDistance: 25
+        mixerGroup: {fileID: 0}
+        legacyVariantGroup:
+          id: 
+          name: .sfxvariants
+          volume: 1
+          pitchRange: {x: 1, y: 1}
+          spatialBlend: 1
+          minDistance: 1
+          maxDistance: 25
+          mixerGroup: {fileID: 0}
+          loop: 0
+          variants: []

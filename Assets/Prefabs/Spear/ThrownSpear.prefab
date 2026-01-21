@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 2050229557631393979}
   - component: {fileID: 1426059982977288117}
   - component: {fileID: 2451351042512319214}
-  m_Layer: 0
+  m_Layer: 10
   m_Name: ThrownSpear
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -137,7 +137,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5115458662200603428}
   - component: {fileID: 5925017896038260686}
-  m_Layer: 0
+  m_Layer: 10
   m_Name: Sprite
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -226,10 +226,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 5524433723188559525}
     m_Modifications:
-    - target: {fileID: 383912778544089796, guid: 421d44b98343dac43b8770e6a1628a0c, type: 3}
-      propertyPath: overrides.Array.size
-      value: 5
-      objectReference: {fileID: 0}
     - target: {fileID: 1681460753345147192, guid: 421d44b98343dac43b8770e6a1628a0c, type: 3}
       propertyPath: m_PointLightOuterAngle
       value: 360
@@ -297,6 +293,10 @@ PrefabInstance:
     - target: {fileID: 8010943339899886406, guid: 421d44b98343dac43b8770e6a1628a0c, type: 3}
       propertyPath: m_LocalPosition.y
       value: 4.58
+      objectReference: {fileID: 0}
+    - target: {fileID: 8029770990158091893, guid: 421d44b98343dac43b8770e6a1628a0c, type: 3}
+      propertyPath: m_Layer
+      value: 7
       objectReference: {fileID: 0}
     - target: {fileID: 9063052328719159134, guid: 421d44b98343dac43b8770e6a1628a0c, type: 3}
       propertyPath: m_Name

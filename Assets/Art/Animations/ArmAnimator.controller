@@ -741,15 +741,15 @@ AnimatorStateMachine:
   m_AnyStateTransitions: []
   m_EntryTransitions: []
   m_StateMachineTransitions:
-  - first: {fileID: -7632382513290680552}
-    second: []
-  - first: {fileID: -6438912147019897960}
-    second: []
   - first: {fileID: -5090042878905839242}
+    second: []
+  - first: {fileID: 2125426838313702729}
     second: []
   - first: {fileID: -931275128547642918}
     second: []
-  - first: {fileID: 2125426838313702729}
+  - first: {fileID: -6438912147019897960}
+    second: []
+  - first: {fileID: -7632382513290680552}
     second: []
   m_StateMachineBehaviours: []
   m_AnyStatePosition: {x: -30, y: 70, z: 0}
@@ -1596,6 +1596,12 @@ AnimatorController:
     m_Controller: {fileID: 9100000}
   - m_Name: IsFreeSwimming
     m_Type: 4
+    m_DefaultFloat: 0
+    m_DefaultInt: 0
+    m_DefaultBool: 0
+    m_Controller: {fileID: 9100000}
+  - m_Name: VerticalSwimming
+    m_Type: 1
     m_DefaultFloat: 0
     m_DefaultInt: 0
     m_DefaultBool: 0

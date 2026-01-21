@@ -19,7 +19,7 @@ MonoBehaviour:
   isPerforming: 0
   moveAction: Move
   jumpAction: Jump
-  moveSpeed: 5
+  moveSpeed: 7
   groundDecel: 20
   airDecel: 10
   minJumpVelocity: 8
@@ -43,45 +43,44 @@ MonoBehaviour:
   wallSlideSpeed: 2.5
   requireInputTowardWall: 1
   lockHorizontalWhileSliding: 1
+  wallSlideZone: {fileID: 0}
   wallJumpX: 8
   wallJumpY: 11
   wallJumpLockTime: 0.12
+  wallCoyoteTime: 0.15
   groundLayer:
     serializedVersion: 2
     m_Bits: 1792
   groundCheck:
     offset: {x: 0, y: -1}
     scale: {x: 0.8, y: 0.2}
-  feetOverride: {fileID: 0}
-  feetTransformName: 
-  feetOffset: {x: 0, y: 0}
-  jumpParticles: {fileID: 0}
-  landParticles: {fileID: 0}
-  wallSlideParticles: {fileID: 0}
+  particleManager: {fileID: 0}
   wallParticleOffset: {x: 0.3, y: 0.1}
-  minLandingSpeed: 4
-  maxLandingSpeed: 18
-  minLandingParticles: 4
-  maxLandingParticles: 18
   jumpSfx: 
   landSfx: 
   wallJumpSfx: 
   wallSlideLoopSfx: 
   sfxVolume: 1
   loopWallSlideSfx: 1
+  minLandSfxSpeed: 2
+  maxLandSfxSpeed: 18
+  minLandSfxVolume: 0.4
+  maxLandSfxVolume: 1
   enableFootsteps: 1
-  stepDistance: 0.8
+  stepDistance: 3
   minStepSpeed: 0.2
-  footstepSurfaces: []
-  defaultFootstepSfxGroup: 
-  defaultFootstepParticles: {fileID: 0}
-  animatorOverride: {fileID: 0}
+  footstepSubsteps: 1
+  animationManagerOverride: {fileID: 0}
   jumpTrigger: Jump
   wallJumpTrigger: WallJump
   landTrigger: Land
   wallSlideBool: WallSliding
   groundedBool: Grounded
   verticalSpeedFloat: VerticalSpeed
+  horizontalSpeedFloat: HorizontalSpeed
+  facingFloat: Facing
+  absHorizontalSpeedFloat: AbsHorizontalSpeed
+  absVerticalSpeedFloat: AbsVerticalSpeed
   drawDebugGizmos: 1
   groundedColor: {r: 0, g: 1, b: 0, a: 1}
   notGroundedColor: {r: 1, g: 0, b: 0, a: 1}

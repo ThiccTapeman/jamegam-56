@@ -6,6 +6,16 @@ namespace ThiccTapeman.Movement
     [CreateAssetMenu(menuName = "Movement/Wall Slide Jump Ability")]
     public class WallSlideJumpAbility : MovementAbility
     {
+        private enum DebugMoveState
+        {
+            Idle,
+            Walking,
+            Jumping,
+            Falling,
+            WallSlide,
+            SlidingDownWall
+        }
+
         [System.Serializable]
         private class CheckArea
         {
@@ -45,11 +55,11 @@ namespace ThiccTapeman.Movement
         [SerializeField] private CheckArea leftWallCheck;
         [SerializeField] private CheckArea rightWallCheck;
         [SerializeField] private float wallSlideSpeed = 2.5f;
+        [SerializeField] private float wallSlipSpeed = 8f;
         [SerializeField] private bool requireInputTowardWall = true;
         [SerializeField] private bool lockHorizontalWhileSliding = true;
 
         [Header("Wall Slide Zone")]
-        [SerializeField] private bool requireWallSlideZone = true;
         [SerializeField] private WallSlideZoneTracker wallSlideZone;
 
         [Header("Wall Jump")]
@@ -74,6 +84,12 @@ namespace ThiccTapeman.Movement
         [SerializeField] private float sfxVolume = 1f;
         [SerializeField] private bool loopWallSlideSfx = true;
 
+        [Header("Landing Sfx Volume")]
+        [SerializeField] private float minLandSfxSpeed = 2f;
+        [SerializeField] private float maxLandSfxSpeed = 18f;
+        [SerializeField] private float minLandSfxVolume = 0.4f;
+        [SerializeField] private float maxLandSfxVolume = 1f;
+
         [Header("Footsteps")]
         [SerializeField] private bool enableFootsteps = true;
         [SerializeField] private float stepDistance = 0.8f;
@@ -95,6 +111,7 @@ namespace ThiccTapeman.Movement
 
         [Header("Debug")]
         [SerializeField] private bool drawDebugGizmos = true;
+        [SerializeField] private bool drawStateLabel = true;
         [SerializeField] private Color groundedColor = Color.green;
         [SerializeField] private Color notGroundedColor = Color.red;
         [SerializeField] private Color wallColor = Color.yellow;
@@ -123,6 +140,8 @@ namespace ThiccTapeman.Movement
         private Vector2 lastVelocity;
         private int footstepSubstepIndex;
         private float lastFacing = 1f;
+        private string activeWallSlideSfx;
+        private DebugMoveState currentDebugState = DebugMoveState.Idle;
 
         public override void Initialize(InputManager inputManager, Rigidbody2D rb)
         {
@@ -189,7 +208,7 @@ namespace ThiccTapeman.Movement
                     Vector2 facing = GetFacingDirection();
                     particleManager.PlayLand(impactSpeed, GetFeetPosition(), facing);
                 }
-                PlaySfx(landSfx);
+                PlayLandSfx(impactSpeed);
                 SetAnimatorTrigger(landTrigger);
             }
 
@@ -202,24 +221,28 @@ namespace ThiccTapeman.Movement
                 lastWallContactTime = Time.time;
             }
 
-            bool canWallSlide = onWall && !grounded && rb.linearVelocity.y <= 0.01f;
-            if (requireWallSlideZone)
+            bool pressingTowardWall = Mathf.Abs(moveVector.x) > 0.01f && Mathf.Sign(moveVector.x) == Mathf.Sign(wallDir);
+            bool wallContact = onWall && !grounded && rb.linearVelocity.y <= 0.01f;
+            if (requireInputTowardWall)
             {
-                canWallSlide = canWallSlide && wallSlideZone != null && wallSlideZone.IsInWallSlideZone;
+                wallContact &= pressingTowardWall;
             }
-            if (requireInputTowardWall && Mathf.Abs(moveVector.x) > 0.01f)
-            {
-                canWallSlide &= Mathf.Sign(moveVector.x) == Mathf.Sign(wallDir);
-            }
+
+            bool canWallSlide = wallContact && wallSlideZone != null && wallSlideZone.CanWallSlide;
+            bool canWallSlip = wallContact && !canWallSlide;
+            bool isWallSlidingLike = canWallSlide || canWallSlip;
 
             if (Time.time - lastWallJumpTime < wallJumpLockTime)
             {
                 canWallSlide = false;
+                canWallSlip = false;
+                isWallSlidingLike = false;
             }
 
             Vector2 velocity = rb.linearVelocity;
             float targetSpeed = moveVector.x * moveSpeed;
-            bool lockHorizontal = canWallSlide && lockHorizontalWhileSliding;
+            bool lockHorizontal = isWallSlidingLike && lockHorizontalWhileSliding
+                && (Mathf.Abs(moveVector.x) <= 0.01f || Mathf.Sign(moveVector.x) == Mathf.Sign(wallDir));
             if (!lockHorizontal)
             {
                 if (Mathf.Abs(moveVector.x) > 0.01f)
@@ -233,23 +256,25 @@ namespace ThiccTapeman.Movement
                 }
             }
 
+            bool canWallJump = wallSlideZone != null && wallSlideZone.CanWallSlide;
             if (jumpPressed)
             {
                 if (Time.time - lastGroundedTime <= coyoteTime)
                 {
                     DoJump(ref velocity);
                 }
-                else if (Time.time - lastWallContactTime <= wallCoyoteTime && Time.time - lastWallJumpTime >= wallJumpLockTime)
+                else if (canWallJump && Time.time - lastWallContactTime <= wallCoyoteTime && Time.time - lastWallJumpTime >= wallJumpLockTime)
                 {
                     DoWallJump(wallDir, ref velocity);
                 }
             }
 
             ApplyVariableJump(ref velocity);
-            ApplyExtraGravity(ref velocity, canWallSlide);
-            ApplyWallSlide(ref velocity, canWallSlide);
+            ApplyExtraGravity(ref velocity, isWallSlidingLike);
+            ApplyWallSlide(ref velocity, isWallSlidingLike, lockHorizontal, canWallSlide ? wallSlideSpeed : wallSlipSpeed);
             rb.linearVelocity = velocity;
             lastVelocity = velocity;
+            UpdateDebugState(grounded, velocity, canWallSlip);
             UpdateAnimatorState(grounded);
 
             if (enableFootsteps)
@@ -268,7 +293,7 @@ namespace ThiccTapeman.Movement
             {
                 particleManager.PlayJump(velocity.y, GetFeetPosition());
             }
-            PlaySfx(jumpSfx);
+            PlaySfx(particleManager != null ? particleManager.GetJumpSfx(jumpSfx) : jumpSfx);
             SetAnimatorTrigger(jumpTrigger);
         }
 
@@ -286,7 +311,7 @@ namespace ThiccTapeman.Movement
             {
                 particleManager.PlayJump(velocity.y, GetFeetPosition());
             }
-            PlaySfx(wallJumpSfx);
+            PlaySfx(particleManager != null ? particleManager.GetJumpSfx(wallJumpSfx) : wallJumpSfx);
             SetAnimatorTrigger(wallJumpTrigger);
         }
 
@@ -330,7 +355,7 @@ namespace ThiccTapeman.Movement
             }
         }
 
-        private void ApplyWallSlide(ref Vector2 velocity, bool shouldSlide)
+        private void ApplyWallSlide(ref Vector2 velocity, bool shouldSlide, bool lockHorizontal, float slideSpeed)
         {
             isWallSliding = shouldSlide;
             if (!isWallSliding)
@@ -339,8 +364,11 @@ namespace ThiccTapeman.Movement
                 return;
             }
 
-            velocity.y = Mathf.Max(velocity.y, -Mathf.Abs(wallSlideSpeed));
-            if (lockHorizontalWhileSliding)
+            if (slideSpeed > 0f)
+            {
+                velocity.y = Mathf.Max(velocity.y, -Mathf.Abs(slideSpeed));
+            }
+            if (lockHorizontal)
             {
                 velocity.x = 0f;
             }
@@ -356,11 +384,24 @@ namespace ThiccTapeman.Movement
                 particleManager.StartWallSlide(pos);
             }
 
-            if (loopWallSlideSfx && !string.IsNullOrWhiteSpace(wallSlideLoopSfx))
+            if (loopWallSlideSfx)
             {
+                string resolvedSfx = particleManager != null ? particleManager.GetWallSlideLoopSfx(wallSlideLoopSfx) : wallSlideLoopSfx;
+                if (string.IsNullOrWhiteSpace(resolvedSfx))
+                {
+                    StopWallSlideSfx();
+                    return;
+                }
+
+                if (wallSlideSource != null && resolvedSfx != activeWallSlideSfx)
+                {
+                    StopWallSlideSfx();
+                }
+
                 if (wallSlideSource == null && SoundManager.Instance != null)
                 {
-                    wallSlideSource = SoundManager.Instance.PlaySfx(wallSlideLoopSfx, pos, null, sfxVolume, true);
+                    wallSlideSource = SoundManager.Instance.PlaySfx(resolvedSfx, pos, null, sfxVolume, true);
+                    activeWallSlideSfx = resolvedSfx;
                 }
             }
         }
@@ -372,11 +413,7 @@ namespace ThiccTapeman.Movement
                 particleManager.StopWallSlide();
             }
 
-            if (wallSlideSource != null && SoundManager.Instance != null)
-            {
-                SoundManager.Instance.StopSfx(wallSlideSource, 0.1f);
-                wallSlideSource = null;
-            }
+            StopWallSlideSfx();
         }
 
         private bool IsGrounded()
@@ -529,12 +566,41 @@ namespace ThiccTapeman.Movement
             return origin + new Vector3(wallParticleOffset.x * wallDir, wallParticleOffset.y, 0f);
         }
 
+        private void StopWallSlideSfx()
+        {
+            if (wallSlideSource != null && SoundManager.Instance != null)
+            {
+                SoundManager.Instance.StopSfx(wallSlideSource, 0.1f);
+            }
+            wallSlideSource = null;
+            activeWallSlideSfx = null;
+        }
+
 
         private void PlaySfx(string name)
         {
             if (string.IsNullOrWhiteSpace(name)) return;
             if (SoundManager.Instance == null) return;
             SoundManager.Instance.PlaySfx(name, GetFeetPosition(), null, sfxVolume);
+        }
+
+        private void PlaySfx(string name, float volumeScale)
+        {
+            if (string.IsNullOrWhiteSpace(name)) return;
+            if (SoundManager.Instance == null) return;
+            float volume = Mathf.Clamp01(sfxVolume * Mathf.Max(0f, volumeScale));
+            SoundManager.Instance.PlaySfx(name, GetFeetPosition(), null, volume);
+        }
+
+        private void PlayLandSfx(float impactSpeed)
+        {
+            string sfx = particleManager != null ? particleManager.GetLandSfx(landSfx) : landSfx;
+            if (string.IsNullOrWhiteSpace(sfx)) return;
+
+            float maxSpeed = Mathf.Max(minLandSfxSpeed + 0.01f, maxLandSfxSpeed);
+            float t = Mathf.InverseLerp(minLandSfxSpeed, maxSpeed, impactSpeed);
+            float volumeScale = Mathf.Lerp(minLandSfxVolume, maxLandSfxVolume, t);
+            PlaySfx(sfx, volumeScale);
         }
 
         private void SetAnimatorTrigger(string name)
@@ -582,6 +648,29 @@ namespace ThiccTapeman.Movement
             }
         }
 
+        private void UpdateDebugState(bool grounded, Vector2 velocity, bool isWallSlipping)
+        {
+            if (isWallSliding)
+            {
+                currentDebugState = DebugMoveState.WallSlide;
+                return;
+            }
+
+            if (isWallSlipping)
+            {
+                currentDebugState = DebugMoveState.SlidingDownWall;
+                return;
+            }
+
+            if (grounded)
+            {
+                currentDebugState = Mathf.Abs(velocity.x) > 0.01f ? DebugMoveState.Walking : DebugMoveState.Idle;
+                return;
+            }
+
+            currentDebugState = velocity.y > 0.01f ? DebugMoveState.Jumping : DebugMoveState.Falling;
+        }
+
         public override void DrawGizmos()
         {
             if (!drawDebugGizmos || rb == null) return;
@@ -593,6 +682,16 @@ namespace ThiccTapeman.Movement
             Gizmos.color = wallColor;
             if (leftWallCheck != null) leftWallCheck.DrawGizmos(rb.position);
             if (rightWallCheck != null) rightWallCheck.DrawGizmos(rb.position);
+
+#if UNITY_EDITOR
+            if (drawStateLabel)
+            {
+                UnityEditor.Handles.color = Color.white;
+                float labelY = rbCollider != null ? rbCollider.bounds.max.y + 0.2f : rb.position.y + 0.6f;
+                Vector3 labelPos = new Vector3(rb.position.x, labelY, 0f);
+                UnityEditor.Handles.Label(labelPos, $"Move: {currentDebugState}");
+            }
+#endif
         }
     }
 }
