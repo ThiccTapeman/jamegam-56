@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -10,6 +11,10 @@ namespace ThiccTapeman.LevelSystem
     public class LevelManager : MonoBehaviour
     {
         private static LevelManager instance;
+
+        public event Action OnReset;
+        public event Action<Checkpoint> OnCheckpoint;
+        public event Action<string, int> OnDied;
 
         public static LevelManager GetInstance()
         {
@@ -35,6 +40,10 @@ namespace ThiccTapeman.LevelSystem
         public bool applySectionDataOnBuild = true;
 
         private readonly HashSet<string> orderMismatchLogs = new HashSet<string>();
+        private readonly Dictionary<string, int> deathCounts = new Dictionary<string, int>();
+
+        public Checkpoint CurrentCheckpoint { get; private set; }
+        public IReadOnlyDictionary<string, int> DeathCounts => deathCounts;
 
         private void Awake()
         {
@@ -282,6 +291,46 @@ namespace ThiccTapeman.LevelSystem
             }
 
             return null;
+        }
+
+        public void SetCheckpoint(Checkpoint checkpoint)
+        {
+            if (checkpoint == null || checkpoint == CurrentCheckpoint)
+            {
+                return;
+            }
+
+            CurrentCheckpoint = checkpoint;
+            OnCheckpoint?.Invoke(checkpoint);
+        }
+
+        public void Died(string reason)
+        {
+            if (string.IsNullOrWhiteSpace(reason))
+            {
+                reason = "Unknown";
+            }
+
+            int count;
+            if (!deathCounts.TryGetValue(reason, out count))
+            {
+                count = 0;
+            }
+
+            count++;
+            deathCounts[reason] = count;
+            OnDied?.Invoke(reason, count);
+        }
+
+        public int GetDeathCount(string reason)
+        {
+            int count;
+            return deathCounts.TryGetValue(reason, out count) ? count : 0;
+        }
+
+        public void ResetLevel()
+        {
+            OnReset?.Invoke();
         }
 
         private List<LevelSection> GetChildSections()

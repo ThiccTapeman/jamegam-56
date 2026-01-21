@@ -78,11 +78,13 @@ namespace ThiccTapeman.Movement
         [SerializeField] private bool loopSwimSfx = true;
 
         [Header("Animation")]
-        [SerializeField] private Animator animatorOverride;
+        [SerializeField] private AnimationManager animationManagerOverride;
         [SerializeField] private string divingTrigger = "Diving";
         [SerializeField] private string swimmingBool = "IsSwimming";
         [SerializeField] private string freeSwimBool = "IsFreeSwimming";
         [SerializeField] private string absSwimSpeedFloat = "AbsSwimSpeed";
+        [SerializeField] private string absHorizontalSwimSpeedFloat = "AbsHorizontalSwimming";
+        [SerializeField] private string verticalSwimSpeedFloat = "VerticalSwimming";
 
         [Header("Debug")]
         [SerializeField] private bool drawDebugGizmos = true;
@@ -107,7 +109,7 @@ namespace ThiccTapeman.Movement
         private InputItem jumpInput;
         private Rigidbody2D rb;
         private Collider2D rbCollider;
-        private Animator animator;
+        private AnimationManager animationManager;
         private float cachedGravityScale;
         private bool gravityCached;
         private Vector2 moveVector;
@@ -143,7 +145,9 @@ namespace ThiccTapeman.Movement
             if (rb != null)
             {
                 rbCollider = rb.GetComponent<Collider2D>();
-                animator = animatorOverride != null ? animatorOverride : rb.GetComponentInChildren<Animator>();
+                animationManager = animationManagerOverride != null
+                    ? animationManagerOverride
+                    : rb.GetComponentInChildren<AnimationManager>();
                 if (particleManager == null)
                 {
                     particleManager = rb.GetComponentInChildren<PlayerParticleManager>();
@@ -459,15 +463,15 @@ namespace ThiccTapeman.Movement
 
         private void UpdateAnimatorState(bool inWater, Vector2 velocity, bool isFloatingUp)
         {
-            if (animator == null) return;
+            if (animationManager == null) return;
 
             if (!string.IsNullOrWhiteSpace(swimmingBool))
             {
-                animator.SetBool(swimmingBool, inWater);
+                animationManager.SetBool(swimmingBool, inWater);
             }
             if (!string.IsNullOrWhiteSpace(freeSwimBool))
             {
-                animator.SetBool(freeSwimBool, currentState == SwimState.FreeSwim);
+                animationManager.SetBool(freeSwimBool, currentState == SwimState.FreeSwim);
             }
             if (!string.IsNullOrWhiteSpace(absSwimSpeedFloat))
             {
@@ -477,7 +481,26 @@ namespace ThiccTapeman.Movement
                     absY = Mathf.Max(0f, absY - Mathf.Abs(floatUpSpeed));
                 }
                 float absSpeed = new Vector2(Mathf.Abs(velocity.x), absY).magnitude;
-                animator.SetFloat(absSwimSpeedFloat, inWater ? absSpeed : 0f);
+                animationManager.SetFloat(absSwimSpeedFloat, inWater ? absSpeed : 0f);
+            }
+            if (!string.IsNullOrWhiteSpace(absHorizontalSwimSpeedFloat))
+            {
+                animationManager.SetFloat(absHorizontalSwimSpeedFloat, inWater ? Mathf.Abs(velocity.x) : 0f);
+            }
+            if (!string.IsNullOrWhiteSpace(verticalSwimSpeedFloat))
+            {
+                animationManager.SetFloat(verticalSwimSpeedFloat, inWater ? velocity.y : 0f);
+            }
+            if (inWater)
+            {
+                if (Mathf.Abs(moveVector.x) > 0.01f)
+                {
+                    animationManager.SetFacing(Mathf.Sign(moveVector.x));
+                }
+                else if (Mathf.Abs(velocity.x) > 0.01f)
+                {
+                    animationManager.SetFacing(Mathf.Sign(velocity.x));
+                }
             }
         }
 
@@ -512,8 +535,8 @@ namespace ThiccTapeman.Movement
 
         private void TriggerAnimator(string triggerName)
         {
-            if (animator == null || string.IsNullOrWhiteSpace(triggerName)) return;
-            animator.SetTrigger(triggerName);
+            if (animationManager == null || string.IsNullOrWhiteSpace(triggerName)) return;
+            animationManager.SetTrigger(triggerName);
         }
 
         private void UpdateSurfaceBobSfx()

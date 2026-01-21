@@ -1,0 +1,127 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a0dc88ff6fa0f045b8af3efcc81e9e8, type: 3}
+  m_Name: SoundLibrary
+  m_EditorClassIdentifier: Assembly-CSharp::SoundLibrary
+  entries:
+  - rid: 5820420298147102789
+  - rid: 5820420298147102791
+  - rid: 5820420298147102792
+  references:
+    version: 2
+    RefIds:
+    - rid: 5820420298147102789
+      type: {class: SoundLibraryFolder, ns: , asm: Assembly-CSharp}
+      data:
+        id: 2b1a9f854e41415a84269444a7404fb1
+        name: SFX
+        children:
+        - rid: 5820420298147102790
+    - rid: 5820420298147102790
+      type: {class: SoundLibraryFolder, ns: , asm: Assembly-CSharp}
+      data:
+        id: 1863319322d24559aa10ec2cc6a53816
+        name: Player
+        children:
+        - rid: 5820420298147102802
+    - rid: 5820420298147102791
+      type: {class: SoundLibraryFolder, ns: , asm: Assembly-CSharp}
+      data:
+        id: 436e1ae536c84e5fa18420faf35da10e
+        name: Music
+        children: []
+    - rid: 5820420298147102792
+      type: {class: SoundLibraryFolder, ns: , asm: Assembly-CSharp}
+      data:
+        id: 7ddb81dd60664e42b77eaf5c1b271090
+        name: Narration
+        children:
+        - rid: 5820420298147102798
+        - rid: 5820420298147102800
+    - rid: 5820420298147102798
+      type: {class: NarrationGroup, ns: , asm: Assembly-CSharp}
+      data:
+        id: 5dae75a7247f43fea47dd1bdbb3b7d2a
+        name: IntroNarration
+        volume: 1
+        pitchRange: {x: 1, y: 1}
+        spatialBlend: 0
+        minDistance: 1
+        maxDistance: 25
+        mixerGroup: {fileID: 0}
+        entries:
+        - rid: 5820420298147102807
+    - rid: 5820420298147102800
+      type: {class: SfxDefinition, ns: , asm: Assembly-CSharp}
+      data:
+        id: d2b8f7db06624197916e3f52d76de241
+        name: New Sfx
+        clip: {fileID: 0}
+        volume: 1
+        loop: 0
+        pitchRange: {x: 1, y: 1}
+        spatialBlend: 1
+        minDistance: 1
+        maxDistance: 25
+        mixerGroup: {fileID: 0}
+        legacyVariantGroup:
+          id: 
+          name: .sfxvariants
+          volume: 1
+          pitchRange: {x: 1, y: 1}
+          spatialBlend: 1
+          minDistance: 1
+          maxDistance: 25
+          mixerGroup: {fileID: 0}
+          loop: 0
+          variants: []
+    - rid: 5820420298147102802
+      type: {class: SfxVariantGroup, ns: , asm: Assembly-CSharp}
+      data:
+        id: d5693413a2204325a8e9700e0b62abaa
+        name: New Sfx
+        volume: 1
+        pitchRange: {x: 1, y: 1}
+        spatialBlend: 1
+        minDistance: 1
+        maxDistance: 25
+        mixerGroup: {fileID: 0}
+        loop: 0
+        variants:
+        - rid: 5820420298147102803
+        - rid: 5820420298147102804
+    - rid: 5820420298147102803
+      type: {class: SfxVariant, ns: , asm: Assembly-CSharp}
+      data:
+        id: 7b7ec786c1cc47f1a2824b4ea4b425d9
+        name: Variant
+        clip: {fileID: 0}
+        volume: 1
+        pitchRange: {x: 1, y: 1}
+        probability: 1
+    - rid: 5820420298147102804
+      type: {class: SfxVariant, ns: , asm: Assembly-CSharp}
+      data:
+        id: 14367450d79d45fa902efb73c24241d5
+        name: Variant 1
+        clip: {fileID: 0}
+        volume: 1
+        pitchRange: {x: 1, y: 1}
+        probability: 1
+    - rid: 5820420298147102807
+      type: {class: NarrationClip, ns: , asm: Assembly-CSharp}
+      data:
+        id: a604cfd3f1194a6fbeb6dba6d03464ef
+        name: Clip
+        clip: {fileID: 0}
+        volume: 1
+        waitBeforeStart: 0

@@ -1,5 +1,6 @@
 using UnityEngine;
 using ThiccTapeman.Input;
+using ThiccTapeman.Movement;
 
 namespace ThiccTapeman.Combat
 {
@@ -8,8 +9,9 @@ namespace ThiccTapeman.Combat
         [Header("References")]
         [SerializeField] private Transform firePoint;
         [SerializeField] private GameObject spearPrefab;
-        [SerializeField] private GameObject visualSpear; 
+        [SerializeField] private GameObject visualSpear;
         [SerializeField] private LayerMask aimLayerMask;
+        [SerializeField] private bool useVisualSpearObject = false;
 
         [Header("Input")]
         [SerializeField] private string actionMap = "Player";
@@ -34,6 +36,13 @@ namespace ThiccTapeman.Combat
         [SerializeField] private Color trajectoryColor = Color.white;
         [SerializeField] private float trajectoryWidth = 0.05f;
         [SerializeField] private float trajectoryAccuracy = 0.95f;
+
+        [Header("Animation")]
+        [SerializeField] private AnimationManager animationManagerOverride;
+        [SerializeField] private string meleeAttackTrigger = "MeleeAttack";
+        [SerializeField] private string isAimingSpearBool = "IsAimingSpear";
+        [SerializeField] private float minAimAngle = -60f;
+        [SerializeField] private float maxAimAngle = 60f;
 
         [Header("Debug")]
         [SerializeField] private bool enableDebug = true;
@@ -60,6 +69,7 @@ namespace ThiccTapeman.Combat
         private float meleeGizmoTimer;
 
         private Material trajectoryMaterial;
+        private AnimationManager animationManager;
 
         private void Awake()
         {
@@ -70,7 +80,7 @@ namespace ThiccTapeman.Combat
             if (visualSpear == null)
             {
                 visualSpear = GetComponentInChildren<SpriteRenderer>()?.gameObject;
-                
+
                 if (visualSpear == null && enableDebug)
                 {
                     Debug.LogWarning("SpearManager: No visual spear assigned or found. Please assign the visual spear GameObject.");
@@ -79,6 +89,19 @@ namespace ThiccTapeman.Combat
 
             SetupTrajectoryLine();
             SetVisualSpearVisible(true);
+
+            if (animationManagerOverride != null)
+            {
+                animationManager = animationManagerOverride;
+            }
+            else
+            {
+                animationManager = GetComponentInParent<AnimationManager>();
+                if (animationManager == null)
+                {
+                    animationManager = GetComponentInChildren<AnimationManager>();
+                }
+            }
         }
 
         private void SetupTrajectoryLine()
@@ -92,7 +115,7 @@ namespace ThiccTapeman.Combat
 
             trajectoryMaterial = new Material(Shader.Find("Sprites/Default"));
             trajectoryMaterial.color = trajectoryColor;
-            
+
             trajectoryLine.material = trajectoryMaterial;
             trajectoryLine.startWidth = trajectoryWidth;
             trajectoryLine.endWidth = trajectoryWidth;
@@ -105,7 +128,7 @@ namespace ThiccTapeman.Combat
         {
             if (inputManager != null)
                 inputManager.OnLoad -= OnInputLoaded;
-                
+
             if (trajectoryMaterial != null)
                 DestroyImmediate(trajectoryMaterial);
         }
@@ -165,6 +188,7 @@ namespace ThiccTapeman.Combat
             HandleMeleeInput();
             HandleThrowInput();
             UpdateTrajectoryLine();
+            UpdateAimAnimation();
         }
 
         private void UpdateTrajectoryLine()
@@ -178,13 +202,13 @@ namespace ThiccTapeman.Combat
             if (isCharging)
             {
                 trajectoryLine.enabled = true;
-                Vector2 direction = GetAimDirection();
+                Vector2 direction = ClampAimDirection(GetAimDirection());
                 float percent = chargeTime / maxChargeTime;
                 float force = Mathf.Lerp(minThrowForce, maxThrowForce, percent);
-                
+
                 Color currentColor = Color.Lerp(Color.white, Color.red, percent);
                 trajectoryMaterial.color = currentColor;
-                
+
                 // Apply accuracy multiplier to match actual spear physics
                 DrawTrajectory(direction * force * trajectoryAccuracy);
             }
@@ -198,21 +222,21 @@ namespace ThiccTapeman.Combat
         {
             Vector3 startPos = firePoint.position;
             Vector3 currentPos = startPos;
-            Vector2 currentVel = velocity; 
-    
+            Vector2 currentVel = velocity;
+
             // Simulate physics for trajectory points
             for (int i = 0; i < trajectoryPoints; i++)
             {
                 trajectoryLine.SetPosition(i, currentPos);
-        
+
                 currentVel += Physics2D.gravity * trajectoryTimeStep;
-        
-                currentPos += (Vector3)currentVel * trajectoryTimeStep; 
-        
+
+                currentPos += (Vector3)currentVel * trajectoryTimeStep;
+
                 //this isnt working idk why
-                RaycastHit2D hit = Physics2D.Raycast(trajectoryLine.GetPosition(i), currentVel.normalized, 
+                RaycastHit2D hit = Physics2D.Raycast(trajectoryLine.GetPosition(i), currentVel.normalized,
                     currentVel.magnitude * trajectoryTimeStep, ~aimLayerMask);
-        
+
                 if (hit.collider != null)
                 {
                     for (int j = i + 1; j < trajectoryPoints; j++)
@@ -282,7 +306,8 @@ namespace ThiccTapeman.Combat
                 return;
             }
 
-            Vector2 direction = GetAimDirection();
+            TriggerMeleeAnimation();
+            Vector2 direction = ClampAimDirection(GetAimDirection());
             Vector2 center = (Vector2)firePoint.position + direction * meleeRange * 0.6f;
             float radius = meleeRange * 0.5f;
 
@@ -310,7 +335,7 @@ namespace ThiccTapeman.Combat
 
         private void ThrowSpear()
         {
-            Vector2 direction = GetAimDirection();
+            Vector2 direction = ClampAimDirection(GetAimDirection());
             float percent = chargeTime / maxChargeTime;
             float force = Mathf.Lerp(minThrowForce, maxThrowForce, percent);
 
@@ -329,6 +354,39 @@ namespace ThiccTapeman.Combat
             spearThrownTime = Time.time;
         }
 
+        private void UpdateAimAnimation()
+        {
+            if (animationManager == null || string.IsNullOrWhiteSpace(isAimingSpearBool))
+            {
+                return;
+            }
+
+            animationManager.SetBool(isAimingSpearBool, isCharging);
+            animationManager.SetSpearHeldVisible(currentSpear == null);
+
+            if (isCharging)
+            {
+                float percent = maxChargeTime > 0f ? chargeTime / maxChargeTime : 0f;
+                Vector2 aimDir = GetAimDirection(false);
+                aimDir = ClampAimDirection(aimDir);
+                animationManager.SetSpearAim(true, percent, aimDir);
+            }
+            else
+            {
+                animationManager.SetSpearAim(false, 0f, Vector2.right);
+            }
+        }
+
+        private void TriggerMeleeAnimation()
+        {
+            if (animationManager == null || string.IsNullOrWhiteSpace(meleeAttackTrigger))
+            {
+                return;
+            }
+
+            animationManager.SetTrigger(meleeAttackTrigger);
+        }
+
         private void RecallSpear()
         {
             if (currentSpear == null) return;
@@ -344,34 +402,58 @@ namespace ThiccTapeman.Combat
 
         private void SetVisualSpearVisible(bool visible)
         {
+            if (animationManager != null)
+            {
+                animationManager.SetSpearHeldVisible(visible);
+                if (!useVisualSpearObject)
+                {
+                    return;
+                }
+            }
+
             if (visualSpear == null) return;
 
             visualSpear.SetActive(visible);
-            
+
             if (enableDebug)
             {
                 Debug.Log($"Visual spear set to: {(visible ? "visible" : "hidden")}");
             }
         }
 
-        private Vector2 GetAimDirection()
+        private Vector2 GetAimDirection(bool log = true)
         {
             Vector3 mouseWorld = inputManager.GetMouseWorldPosition(aimLayerMask);
-    
-            if (enableDebug) 
+
+            if (enableDebug && log)
             {
                 Debug.Log($"Mouse world pos: {mouseWorld}, Fire point: {firePoint.position}");
             }
 
             Vector2 dir = mouseWorld - firePoint.position;
             dir.Normalize();
-    
-            if (enableDebug)
+
+            if (enableDebug && log)
             {
                 Debug.Log($"Aim direction: {dir}");
             }
-    
+
             return dir;
+        }
+
+        private Vector2 ClampAimDirection(Vector2 direction)
+        {
+            if (direction.sqrMagnitude < 0.0001f)
+            {
+                return direction;
+            }
+
+            float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
+            float center = animationManager != null && animationManager.FacingSign < 0f ? 180f : 0f;
+            float delta = Mathf.DeltaAngle(center, angle);
+            delta = Mathf.Clamp(delta, minAimAngle, maxAimAngle);
+            float rad = (center + delta) * Mathf.Deg2Rad;
+            return new Vector2(Mathf.Cos(rad), Mathf.Sin(rad));
         }
 
         // GIZMOS
@@ -388,7 +470,7 @@ namespace ThiccTapeman.Combat
             {
                 Gizmos.color = Color.red;
                 Gizmos.DrawWireSphere(lastMeleeCenter, lastMeleeRadius);
-                
+
                 Gizmos.color = new Color(1f, 0f, 0f, 0.3f);
                 Gizmos.DrawSphere(lastMeleeCenter, lastMeleeRadius);
             }

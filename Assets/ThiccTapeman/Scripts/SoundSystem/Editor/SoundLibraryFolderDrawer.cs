@@ -98,6 +98,7 @@ public class SoundLibraryFolderDrawer : PropertyDrawer
         menu.AddItem(new GUIContent("Folder"), false, () => AddEntry(listProperty, typeof(SoundLibraryFolder)));
         menu.AddItem(new GUIContent("SFX"), false, () => AddEntry(listProperty, typeof(SfxDefinition)));
         menu.AddItem(new GUIContent("Music"), false, () => AddEntry(listProperty, typeof(MusicDefinition)));
+        menu.AddItem(new GUIContent("Narration"), false, () => AddEntry(listProperty, typeof(NarrationGroup)));
         menu.ShowAsContext();
     }
 

@@ -18,11 +18,17 @@ public class SoundManager : MonoBehaviour
     [SerializeField] private Transform musicRoot;
     [SerializeField, Min(1)] private int musicLayerCount = 3;
 
+    [Header("Narration")]
+    [SerializeField] private int narrationPoolSize = 2;
+    [SerializeField] private Transform narrationRoot;
+
     [Header("Lifecycle")]
     [SerializeField] private bool persistAcrossScenes = true;
 
     private readonly List<AudioSource> sfxPool = new();
     private readonly Dictionary<AudioSource, int> sfxTokens = new();
+    private readonly List<AudioSource> narrationPool = new();
+    private readonly Dictionary<AudioSource, Coroutine> narrationRoutines = new();
     private int sfxNextIndex;
     private AudioSource[] musicSources;
 
@@ -47,6 +53,7 @@ public class SoundManager : MonoBehaviour
 
         EnsureRoots();
         BuildSfxPool();
+        BuildNarrationPool();
         EnsureMusicSources();
     }
 
@@ -68,9 +75,15 @@ public class SoundManager : MonoBehaviour
 
         var sfx = library.GetSfx(sfxName);
         SfxVariantGroup variantGroup = null;
+        SfxVariant forcedVariant = null;
         if (sfx == null)
         {
             variantGroup = library.GetSfxVariantGroup(sfxName);
+            if (variantGroup == null && library.TryGetSfxVariantByPath(sfxName, out var foundGroup, out var foundVariant))
+            {
+                variantGroup = foundGroup;
+                forcedVariant = foundVariant;
+            }
         }
 
         if (sfx == null && variantGroup == null)
@@ -119,7 +132,7 @@ public class SoundManager : MonoBehaviour
         }
         else
         {
-            var chosenVariant = PickVariant(variantGroup);
+            var chosenVariant = forcedVariant ?? PickVariant(variantGroup);
             clip = chosenVariant != null ? chosenVariant.clip : null;
             baseVolume = variantGroup.volume;
             pitchRange = chosenVariant != null ? chosenVariant.pitchRange : variantGroup.pitchRange;
@@ -225,6 +238,57 @@ public class SoundManager : MonoBehaviour
         return source;
     }
 
+    public AudioSource PlayNarration(string narrationName, Vector3 position, Transform follow = null, float volumeMultiplier = 1f)
+    {
+        if (library == null)
+        {
+            Debug.LogWarning("SoundManager: No sound library assigned.");
+            return null;
+        }
+
+        var group = library.GetNarrationGroup(narrationName);
+        NarrationPlayable forcedEntry = null;
+        if (group == null && library.TryGetNarrationEntryByPath(narrationName, out var foundGroup, out var foundEntry))
+        {
+            group = foundGroup;
+            forcedEntry = foundEntry;
+        }
+
+        if (group == null)
+        {
+            Debug.LogWarning($"SoundManager: Missing narration '{narrationName}'.");
+            return null;
+        }
+
+        if (group.entries == null || group.entries.Count == 0)
+        {
+            Debug.LogWarning($"SoundManager: Narration group '{narrationName}' has no clips.");
+            return null;
+        }
+
+        var source = GetNarrationSource();
+        if (source == null)
+        {
+            Debug.LogWarning("SoundManager: No narration sources available.");
+            return null;
+        }
+
+        CancelPendingNarration(source);
+
+        source.transform.position = position;
+        var followComp = source.GetComponent<SoundFollow>();
+        if (followComp != null)
+        {
+            if (follow != null) followComp.SetTarget(follow);
+            else followComp.Clear();
+        }
+
+        int token = BumpToken(source);
+        var routine = StartCoroutine(PlayNarrationSequence(source, token, group, forcedEntry, volumeMultiplier));
+        narrationRoutines[source] = routine;
+        return source;
+    }
+
     public void StopMusicLayer(int layerIndex, float fadeSeconds = 0f)
     {
         if (musicSources == null) return;
@@ -263,6 +327,13 @@ public class SoundManager : MonoBehaviour
             musicRootObj.transform.SetParent(transform);
             musicRoot = musicRootObj.transform;
         }
+
+        if (narrationRoot == null)
+        {
+            var narrationRootObj = new GameObject("Narration");
+            narrationRootObj.transform.SetParent(transform);
+            narrationRoot = narrationRootObj.transform;
+        }
     }
 
     private void BuildSfxPool()
@@ -278,6 +349,23 @@ public class SoundManager : MonoBehaviour
             source.playOnAwake = false;
             obj.AddComponent<SoundFollow>().enabled = false;
             sfxPool.Add(source);
+            sfxTokens[source] = 0;
+        }
+    }
+
+    private void BuildNarrationPool()
+    {
+        if (narrationPool.Count > 0) return;
+
+        int count = Mathf.Max(1, narrationPoolSize);
+        for (int i = 0; i < count; i++)
+        {
+            var obj = new GameObject($"Narration Source {i + 1:00}");
+            obj.transform.SetParent(narrationRoot);
+            var source = obj.AddComponent<AudioSource>();
+            source.playOnAwake = false;
+            obj.AddComponent<SoundFollow>().enabled = false;
+            narrationPool.Add(source);
             sfxTokens[source] = 0;
         }
     }
@@ -328,6 +416,25 @@ public class SoundManager : MonoBehaviour
         return source;
     }
 
+    private AudioSource GetNarrationSource()
+    {
+        for (int i = 0; i < narrationPool.Count; i++)
+        {
+            var source = narrationPool[i];
+            if (source == null) continue;
+            if (source.isPlaying) continue;
+            if (narrationRoutines.ContainsKey(source)) continue;
+            return source;
+        }
+
+        if (narrationPool.Count == 0) return null;
+        var fallback = narrationPool[0];
+        CancelPendingNarration(fallback);
+        fallback.Stop();
+        ClearFollow(fallback);
+        return fallback;
+    }
+
     private void ClearFollow(AudioSource source)
     {
         var followComp = source.GetComponent<SoundFollow>();
@@ -340,6 +447,17 @@ public class SoundManager : MonoBehaviour
     private void CancelPendingFade(AudioSource source)
     {
         if (source == null) return;
+        BumpToken(source);
+    }
+
+    private void CancelPendingNarration(AudioSource source)
+    {
+        if (source == null) return;
+        if (narrationRoutines.TryGetValue(source, out var routine) && routine != null)
+        {
+            StopCoroutine(routine);
+        }
+        narrationRoutines.Remove(source);
         BumpToken(source);
     }
 
@@ -408,6 +526,94 @@ public class SoundManager : MonoBehaviour
         source.outputAudioMixerGroup = mixerGroup;
         source.loop = loop;
         source.Play();
+    }
+
+    private IEnumerator PlayNarrationSequence(AudioSource source, int token, NarrationGroup group, NarrationPlayable forcedEntry, float volumeMultiplier)
+    {
+        if (source == null || group == null) yield break;
+
+        List<SoundLibraryEntry> entries = forcedEntry != null
+            ? new List<SoundLibraryEntry> { forcedEntry }
+            : group.entries;
+        if (entries == null || entries.Count == 0) yield break;
+
+        try
+        {
+            for (int i = 0; i < entries.Count; i++)
+            {
+                if (!IsTokenValid(source, token)) yield break;
+                var entry = entries[i];
+                if (entry == null) continue;
+
+                var playable = GetNarrationPlayable(entry);
+                if (playable == null || playable.clip == null) continue;
+
+                float wait = Mathf.Max(0f, playable.waitBeforeStart);
+                if (wait > 0f)
+                {
+                    yield return new WaitForSeconds(wait);
+                }
+
+                if (!IsTokenValid(source, token)) yield break;
+
+                source.clip = playable.clip;
+                source.volume = Mathf.Clamp01(group.volume * playable.volume * volumeMultiplier);
+                source.pitch = Random.Range(group.pitchRange.x, group.pitchRange.y);
+                source.loop = false;
+                source.spatialBlend = group.spatialBlend;
+                source.minDistance = group.minDistance;
+                source.maxDistance = group.maxDistance;
+                source.outputAudioMixerGroup = group.mixerGroup;
+                source.Play();
+
+                float duration = source.clip.length / Mathf.Max(0.01f, Mathf.Abs(source.pitch));
+                if (duration > 0f)
+                {
+                    yield return new WaitForSeconds(duration);
+                }
+            }
+
+            if (!IsTokenValid(source, token)) yield break;
+            source.Stop();
+            ClearFollow(source);
+        }
+        finally
+        {
+            narrationRoutines.Remove(source);
+        }
+    }
+
+    private static NarrationPlayable GetNarrationPlayable(SoundLibraryEntry entry)
+    {
+        if (entry is NarrationPlayable playable)
+        {
+            return playable;
+        }
+
+        if (entry is NarrationVariantGroup group)
+        {
+            var variant = PickNarrationVariant(group);
+            return variant;
+        }
+
+        return null;
+    }
+
+    private static NarrationVariant PickNarrationVariant(NarrationVariantGroup group)
+    {
+        if (group == null || group.variants == null || group.variants.Count == 0) return null;
+
+        int start = Random.Range(0, group.variants.Count);
+        for (int i = 0; i < group.variants.Count; i++)
+        {
+            var candidate = group.variants[(start + i) % group.variants.Count];
+            if (candidate != null && candidate.clip != null)
+            {
+                return candidate;
+            }
+        }
+
+        return null;
     }
 
     private bool IsTokenValid(AudioSource source, int token)

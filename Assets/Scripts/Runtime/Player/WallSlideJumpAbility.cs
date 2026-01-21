@@ -81,7 +81,7 @@ namespace ThiccTapeman.Movement
         [SerializeField] private int footstepSubsteps = 5;
 
         [Header("Animation")]
-        [SerializeField] private Animator animatorOverride;
+        [SerializeField] private AnimationManager animationManagerOverride;
         [SerializeField] private string jumpTrigger = "Jump";
         [SerializeField] private string wallJumpTrigger = "WallJump";
         [SerializeField] private string landTrigger = "Land";
@@ -103,7 +103,7 @@ namespace ThiccTapeman.Movement
         private InputItem jumpInput;
         private Rigidbody2D rb;
         private Collider2D rbCollider;
-        private Animator animator;
+        private AnimationManager animationManager;
         private Transform feetTransform;
         private AudioSource wallSlideSource;
 
@@ -130,7 +130,9 @@ namespace ThiccTapeman.Movement
             if (rb != null)
             {
                 rbCollider = rb.GetComponent<Collider2D>();
-                animator = animatorOverride != null ? animatorOverride : rb.GetComponentInChildren<Animator>();
+                animationManager = animationManagerOverride != null
+                    ? animationManagerOverride
+                    : rb.GetComponentInChildren<AnimationManager>();
                 if (particleManager == null)
                 {
                     particleManager = rb.GetComponentInChildren<PlayerParticleManager>();
@@ -537,37 +539,37 @@ namespace ThiccTapeman.Movement
 
         private void SetAnimatorTrigger(string name)
         {
-            if (animator == null || string.IsNullOrWhiteSpace(name)) return;
-            animator.SetTrigger(name);
+            if (animationManager == null || string.IsNullOrWhiteSpace(name)) return;
+            animationManager.SetTrigger(name);
         }
 
         private void UpdateAnimatorState(bool grounded)
         {
-            if (animator == null) return;
+            if (animationManager == null) return;
 
             if (!string.IsNullOrWhiteSpace(groundedBool))
             {
-                animator.SetBool(groundedBool, grounded);
+                animationManager.SetBool(groundedBool, grounded);
             }
             if (!string.IsNullOrWhiteSpace(wallSlideBool))
             {
-                animator.SetBool(wallSlideBool, isWallSliding);
+                animationManager.SetBool(wallSlideBool, isWallSliding);
             }
             if (!string.IsNullOrWhiteSpace(verticalSpeedFloat))
             {
-                animator.SetFloat(verticalSpeedFloat, rb.linearVelocity.y);
+                animationManager.SetFloat(verticalSpeedFloat, rb.linearVelocity.y);
             }
             if (!string.IsNullOrWhiteSpace(horizontalSpeedFloat))
             {
-                animator.SetFloat(horizontalSpeedFloat, Mathf.Abs(rb.linearVelocity.x));
+                animationManager.SetFloat(horizontalSpeedFloat, Mathf.Abs(rb.linearVelocity.x));
             }
             if (!string.IsNullOrWhiteSpace(absHorizontalSpeedFloat))
             {
-                animator.SetFloat(absHorizontalSpeedFloat, Mathf.Abs(rb.linearVelocity.x));
+                animationManager.SetFloat(absHorizontalSpeedFloat, Mathf.Abs(rb.linearVelocity.x));
             }
             if (!string.IsNullOrWhiteSpace(absVerticalSpeedFloat))
             {
-                animator.SetFloat(absVerticalSpeedFloat, Mathf.Abs(rb.linearVelocity.y));
+                animationManager.SetFloat(absVerticalSpeedFloat, Mathf.Abs(rb.linearVelocity.y));
             }
             if (!string.IsNullOrWhiteSpace(facingFloat))
             {
@@ -575,7 +577,8 @@ namespace ThiccTapeman.Movement
                     ? Mathf.Sign(moveVector.x)
                     : (Mathf.Abs(lastVelocity.x) > 0.01f ? Mathf.Sign(lastVelocity.x) : lastFacing);
                 lastFacing = newFacing;
-                animator.SetFloat(facingFloat, newFacing);
+                animationManager.SetFloat(facingFloat, newFacing);
+                animationManager.SetFacing(newFacing);
             }
         }
 

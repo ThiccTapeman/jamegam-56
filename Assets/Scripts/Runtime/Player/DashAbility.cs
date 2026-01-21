@@ -47,7 +47,7 @@ namespace ThiccTapeman.Movement
         [SerializeField] private float sfxVolume = 1f;
 
         [Header("Animation")]
-        [SerializeField] private Animator animatorOverride;
+        [SerializeField] private AnimationManager animationManagerOverride;
         [SerializeField] private string dashTrigger = "Dash";
         [SerializeField] private string dashingBool = "Dashing";
         [SerializeField] private string dashSpeedFloat = "DashSpeed";
@@ -61,7 +61,7 @@ namespace ThiccTapeman.Movement
         private InputItem dashInput;
         private Rigidbody2D rb;
         private Collider2D rbCollider;
-        private Animator animator;
+        private AnimationManager animationManager;
         private Transform feetTransform;
 
         private Vector2 moveVector;
@@ -79,7 +79,9 @@ namespace ThiccTapeman.Movement
             if (rb != null)
             {
                 rbCollider = rb.GetComponent<Collider2D>();
-                animator = animatorOverride != null ? animatorOverride : rb.GetComponentInChildren<Animator>();
+                animationManager = animationManagerOverride != null
+                    ? animationManagerOverride
+                    : rb.GetComponentInChildren<AnimationManager>();
                 cachedGravityScale = rb.gravityScale;
                 CacheFeetTransform();
             }
@@ -276,21 +278,21 @@ namespace ThiccTapeman.Movement
 
         private void SetAnimatorTrigger(string name)
         {
-            if (animator == null || string.IsNullOrWhiteSpace(name)) return;
-            animator.SetTrigger(name);
+            if (animationManager == null || string.IsNullOrWhiteSpace(name)) return;
+            animationManager.SetTrigger(name);
         }
 
         private void UpdateAnimatorState()
         {
-            if (animator == null) return;
+            if (animationManager == null) return;
 
             if (!string.IsNullOrWhiteSpace(dashingBool))
             {
-                animator.SetBool(dashingBool, isPerforming);
+                animationManager.SetBool(dashingBool, isPerforming);
             }
             if (!string.IsNullOrWhiteSpace(dashSpeedFloat))
             {
-                animator.SetFloat(dashSpeedFloat, Mathf.Abs(rb.linearVelocity.x));
+                animationManager.SetFloat(dashSpeedFloat, Mathf.Abs(rb.linearVelocity.x));
             }
         }
 

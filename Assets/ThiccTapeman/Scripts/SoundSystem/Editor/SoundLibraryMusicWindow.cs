@@ -27,6 +27,8 @@ public class SoundLibraryMusicWindow : EditorWindow
     private SoundLibraryEntry renamingEntry;
     private SoundLibraryFolder renamingParent;
     private SfxVariantGroup renamingParentVariantGroup;
+    private NarrationGroup renamingParentNarrationGroup;
+    private NarrationVariantGroup renamingParentNarrationVariantGroup;
     private string renameBuffer = string.Empty;
     private bool renameSelectAll;
     private bool showDropLine;
@@ -243,6 +245,7 @@ public class SoundLibraryMusicWindow : EditorWindow
         {
             SearchFilter.Music => entry is MusicDefinition || entry is SoundLibraryFolder,
             SearchFilter.Sfx => entry is SfxDefinition || entry is SfxVariantGroup || entry is SfxVariant || entry is SoundLibraryFolder,
+            SearchFilter.Narration => entry is NarrationGroup || entry is NarrationClip || entry is NarrationVariantGroup || entry is NarrationVariant || entry is SoundLibraryFolder,
             _ => true
         };
     }
@@ -275,6 +278,16 @@ public class SoundLibraryMusicWindow : EditorWindow
         if (entry is SfxVariantGroup group)
         {
             DrawVariantGroupRow(it, group);
+            return;
+        }
+        if (entry is NarrationGroup narrationGroup)
+        {
+            DrawNarrationGroupRow(it, narrationGroup);
+            return;
+        }
+        if (entry is NarrationVariantGroup narrationVariantGroup)
+        {
+            DrawNarrationVariantGroupRow(it, narrationVariantGroup);
             return;
         }
 
@@ -319,6 +332,22 @@ public class SoundLibraryMusicWindow : EditorWindow
                 }
                 EditorGUI.EndDisabledGroup();
             }
+            else if (entry is NarrationPlayable narrationPlayable)
+            {
+                GUIContent typeIcon = GetIcon("d_AudioSource Icon", "AudioSource Icon");
+                GUILayout.Label(typeIcon, GUILayout.Width(16), GUILayout.Height(16));
+                iconRect = GUILayoutUtility.GetLastRect();
+
+                EditorGUI.BeginDisabledGroup(narrationPlayable.clip == null);
+                bool isPlaying = currentPreviewClip == narrationPlayable.clip;
+                GUIContent playIcon = EditorGUIUtility.IconContent(isPlaying ? "d_PauseButton" : "d_PlayButton");
+                if (GUILayout.Button(playIcon, GUILayout.Width(24), GUILayout.Height(18)))
+                {
+                    if (isPlaying) StopPreview(narrationPlayable.clip);
+                    else PlayPreview(narrationPlayable.clip, false);
+                }
+                EditorGUI.EndDisabledGroup();
+            }
 
             nameRect = DrawNameField(entry);
 
@@ -333,12 +362,19 @@ public class SoundLibraryMusicWindow : EditorWindow
                 DrawProbability(variant2);
                 EditorGUILayout.ObjectField(variant2.clip, typeof(AudioClip), false, GUILayout.Width(100));
             }
+            else if (entry is NarrationPlayable narrationPlayable2)
+            {
+                DrawVolume(narrationPlayable2);
+                DrawWaitBeforeStart(narrationPlayable2);
+                EditorGUILayout.ObjectField(narrationPlayable2.clip, typeof(AudioClip), false, GUILayout.Width(100));
+                DrawNarrationReorderButtons(it.parentNarrationGroup, it.entry);
+            }
         }
 
         Rect[] clickTargets = new[] { iconRect, nameRect };
         if (HandleTripleClickRename(nameRect))
         {
-            BeginRename(entry, it.parentFolder, it.parentVariantGroup);
+            BeginRename(entry, it.parentFolder, it.parentVariantGroup, it.parentNarrationGroup, it.parentNarrationVariantGroup);
         }
         if (entry is SoundDefinition def3 && HandleDoubleClickRow(clickTargets))
         {
@@ -348,6 +384,11 @@ public class SoundLibraryMusicWindow : EditorWindow
         else if (entry is SfxVariant defVar && HandleDoubleClickRow(clickTargets))
         {
             if (defVar.clip != null) EditorGUIUtility.PingObject(defVar.clip);
+            else EditorGUIUtility.PingObject(library);
+        }
+        else if (entry is NarrationPlayable narrationClip3 && HandleDoubleClickRow(clickTargets))
+        {
+            if (narrationClip3.clip != null) EditorGUIUtility.PingObject(narrationClip3.clip);
             else EditorGUIUtility.PingObject(library);
         }
         else if (HandleSingleClickRow(clickTargets))
@@ -417,6 +458,60 @@ public class SoundLibraryMusicWindow : EditorWindow
         }
     }
 
+    private void DrawNarrationGroupRow(DrawItem it, NarrationGroup group)
+    {
+        Rect foldoutRect = Rect.zero;
+        Rect nameRect = Rect.zero;
+
+        string folderKey = it.path;
+        int count = group.entries != null ? group.entries.Count : 0;
+        folderView.DrawRow(folderKey, it.depth, count, () =>
+        {
+            Rect rect = DrawNameField(group);
+            DrawNarrationGroupVolume(group);
+            return rect;
+        }, out foldoutRect, out nameRect);
+
+        Rect[] clickTargets = new[] { foldoutRect, nameRect };
+        if (HandleTripleClickRename(nameRect))
+        {
+            BeginRename(group, it.parentFolder, null, it.parentNarrationGroup);
+        }
+        if (HandleSingleClickRow(clickTargets))
+        {
+            Selection.activeObject = library;
+            SoundLibraryEditorSelection.Set(library, group);
+            Repaint();
+        }
+    }
+
+    private void DrawNarrationVariantGroupRow(DrawItem it, NarrationVariantGroup group)
+    {
+        Rect foldoutRect = Rect.zero;
+        Rect nameRect = Rect.zero;
+
+        string folderKey = it.path;
+        int count = group.variants != null ? group.variants.Count : 0;
+        folderView.DrawRow(folderKey, it.depth, count, () =>
+        {
+            Rect rect = DrawNameField(group);
+            DrawNarrationReorderButtons(it.parentNarrationGroup, it.entry);
+            return rect;
+        }, out foldoutRect, out nameRect);
+
+        Rect[] clickTargets = new[] { foldoutRect, nameRect };
+        if (HandleTripleClickRename(nameRect))
+        {
+            BeginRename(group, it.parentFolder);
+        }
+        if (HandleSingleClickRow(clickTargets))
+        {
+            Selection.activeObject = library;
+            SoundLibraryEditorSelection.Set(library, group);
+            Repaint();
+        }
+    }
+
     private static string GetNameLabel(SoundLibraryEntry entry)
     {
         string name = string.IsNullOrEmpty(entry.name) ? "(no name)" : entry.name;
@@ -425,6 +520,10 @@ public class SoundLibraryMusicWindow : EditorWindow
         if (entry is SfxDefinition) return $"{name}.sfx";
         if (entry is SfxVariant) return $"{name}.var";
         if (entry is SfxVariantGroup) return $"{name}.sfxvariants";
+        if (entry is NarrationGroup) return $"{name}.narration";
+        if (entry is NarrationClip) return $"{name}.clip";
+        if (entry is NarrationVariant) return $"{name}.variant";
+        if (entry is NarrationVariantGroup) return $"{name}.narrationvariants";
         return name;
     }
 
@@ -526,6 +625,19 @@ public class SoundLibraryMusicWindow : EditorWindow
         }
     }
 
+    private void DrawVolume(NarrationPlayable clip)
+    {
+        EditorGUI.BeginChangeCheck();
+        Rect rect = GUILayoutUtility.GetRect(80f, EditorGUIUtility.singleLineHeight);
+        float volume = GUI.HorizontalSlider(rect, clip.volume, 0f, 1f);
+        if (EditorGUI.EndChangeCheck())
+        {
+            Undo.RecordObject(library, "Adjust Narration Clip Volume");
+            clip.volume = volume;
+            EditorUtility.SetDirty(library);
+        }
+    }
+
     private void DrawGroupVolume(SfxVariantGroup group)
     {
         EditorGUI.BeginChangeCheck();
@@ -534,6 +646,19 @@ public class SoundLibraryMusicWindow : EditorWindow
         if (EditorGUI.EndChangeCheck())
         {
             Undo.RecordObject(library, "Adjust Variant Group Volume");
+            group.volume = volume;
+            EditorUtility.SetDirty(library);
+        }
+    }
+
+    private void DrawNarrationGroupVolume(NarrationGroup group)
+    {
+        EditorGUI.BeginChangeCheck();
+        Rect rect = GUILayoutUtility.GetRect(80f, EditorGUIUtility.singleLineHeight);
+        float volume = GUI.HorizontalSlider(rect, group.volume, 0f, 1f);
+        if (EditorGUI.EndChangeCheck())
+        {
+            Undo.RecordObject(library, "Adjust Narration Group Volume");
             group.volume = volume;
             EditorUtility.SetDirty(library);
         }
@@ -550,6 +675,45 @@ public class SoundLibraryMusicWindow : EditorWindow
             Undo.RecordObject(library, "Adjust Variant Probability");
             variant.probability = probability;
             EditorUtility.SetDirty(library);
+        }
+    }
+
+    private void DrawWaitBeforeStart(NarrationPlayable clip)
+    {
+        EditorGUI.BeginChangeCheck();
+        EditorGUILayout.LabelField("Wait", GUILayout.Width(32));
+        float wait = EditorGUILayout.FloatField(clip.waitBeforeStart, GUILayout.Width(50));
+        if (EditorGUI.EndChangeCheck())
+        {
+            Undo.RecordObject(library, "Adjust Narration Wait");
+            clip.waitBeforeStart = Mathf.Max(0f, wait);
+            EditorUtility.SetDirty(library);
+        }
+    }
+
+    private void DrawNarrationReorderButtons(NarrationGroup group, SoundLibraryEntry entry)
+    {
+        if (group == null || entry == null || group.entries == null) return;
+        int index = group.entries.IndexOf(entry);
+        if (index < 0) return;
+
+        GUIContent upIcon = GetIconOrText("^", "d_ArrowNavigationUp", "ArrowNavigationUp", "d_UpArrow", "UpArrow");
+        GUIContent downIcon = GetIconOrText("v", "d_ArrowNavigationDown", "ArrowNavigationDown", "d_DownArrow", "DownArrow");
+
+        using (new EditorGUI.DisabledScope(index <= 0))
+        {
+            if (GUILayout.Button(upIcon, GUILayout.Width(18), GUILayout.Height(18)))
+            {
+                MoveNarrationEntry(group, index, index - 1);
+            }
+        }
+
+        using (new EditorGUI.DisabledScope(index >= group.entries.Count - 1))
+        {
+            if (GUILayout.Button(downIcon, GUILayout.Width(18), GUILayout.Height(18)))
+            {
+                MoveNarrationEntry(group, index, index + 1);
+            }
         }
     }
 
@@ -598,6 +762,17 @@ public class SoundLibraryMusicWindow : EditorWindow
         return GUIContent.none;
     }
 
+    private static GUIContent GetIconOrText(string fallback, params string[] names)
+    {
+        var icon = GetIcon(names);
+        if (icon != null && icon.image != null)
+        {
+            return icon;
+        }
+
+        return new GUIContent(fallback);
+    }
+
     private static bool HandleSingleClickRow(IReadOnlyList<Rect> rects)
     {
         Event evt = Event.current;
@@ -616,7 +791,7 @@ public class SoundLibraryMusicWindow : EditorWindow
         if (evt == null) return false;
         if (evt.type != EventType.MouseDown || evt.button != 0 || evt.clickCount != 1) return false;
         if (!IsMouseInAnyRect(evt.mousePosition, rects)) return false;
-        if (entry is SfxVariant) return false;
+        if (entry is SfxVariant || entry is NarrationClip || entry is NarrationVariantGroup || entry is NarrationVariant) return false;
 
         pendingDragEntry = entry;
         pendingDragParent = parentFolder;
@@ -637,12 +812,12 @@ public class SoundLibraryMusicWindow : EditorWindow
 
         if (evt.keyCode == KeyCode.F2)
         {
-            BeginRename(entry, item.parentFolder, item.parentVariantGroup);
+            BeginRename(entry, item.parentFolder, item.parentVariantGroup, item.parentNarrationGroup, item.parentNarrationVariantGroup);
             evt.Use();
         }
         else if (evt.keyCode == KeyCode.Delete || evt.keyCode == KeyCode.Backspace)
         {
-            RemoveEntry(entry, item.parentFolder, item.parentVariantGroup);
+            RemoveEntry(entry, item.parentFolder, item.parentVariantGroup, item.parentNarrationGroup, item.parentNarrationVariantGroup);
             evt.Use();
         }
     }
@@ -687,6 +862,7 @@ public class SoundLibraryMusicWindow : EditorWindow
             var menu = new GenericMenu();
             menu.AddItem(new GUIContent("Music"), false, () => SetSearchToken("t:music"));
             menu.AddItem(new GUIContent("SFX"), false, () => SetSearchToken("t:sfx"));
+            menu.AddItem(new GUIContent("Narration"), false, () => SetSearchToken("t:narration"));
             menu.AddItem(new GUIContent("All"), false, () => SetSearchToken("t:all"));
             menu.ShowAsContext();
         }
@@ -704,6 +880,7 @@ public class SoundLibraryMusicWindow : EditorWindow
         menu.AddItem(new GUIContent("Add/Folder"), false, () => AddNewEntry(targetFolder, EntryKind.Folder));
         menu.AddItem(new GUIContent("Add/SFX"), false, () => AddNewEntry(targetFolder, EntryKind.Sfx));
         menu.AddItem(new GUIContent("Add/Music"), false, () => AddNewEntry(targetFolder, EntryKind.Music));
+        menu.AddItem(new GUIContent("Add/Narration"), false, () => AddNewEntry(targetFolder, EntryKind.Narration));
         if (row.HasValue)
         {
             menu.AddSeparator("");
@@ -715,9 +892,21 @@ public class SoundLibraryMusicWindow : EditorWindow
             {
                 menu.AddItem(new GUIContent("Add/Variant"), false, () => AddVariantToGroup(group));
             }
+            else if (row.Value.item.entry is NarrationGroup narrationGroup)
+            {
+                menu.AddItem(new GUIContent("Add/Clip"), false, () => AddNarrationClipToGroup(narrationGroup));
+            }
+            else if (row.Value.item.entry is NarrationClip narrationClip)
+            {
+                menu.AddItem(new GUIContent("Create/Variant"), false, () => ConvertNarrationClipToVariantGroup(narrationClip, row.Value.item.parentNarrationGroup));
+            }
+            else if (row.Value.item.entry is NarrationVariantGroup narrationVariantGroup)
+            {
+                menu.AddItem(new GUIContent("Add/Variant"), false, () => AddNarrationVariantToGroup(narrationVariantGroup));
+            }
 
-            menu.AddItem(new GUIContent("Remove"), false, () => RemoveEntry(row.Value.item.entry, row.Value.item.parentFolder, row.Value.item.parentVariantGroup));
-            menu.AddItem(new GUIContent("Rename"), false, () => BeginRename(row.Value.item.entry, row.Value.item.parentFolder, row.Value.item.parentVariantGroup));
+            menu.AddItem(new GUIContent("Remove"), false, () => RemoveEntry(row.Value.item.entry, row.Value.item.parentFolder, row.Value.item.parentVariantGroup, row.Value.item.parentNarrationGroup, row.Value.item.parentNarrationVariantGroup));
+            menu.AddItem(new GUIContent("Rename"), false, () => BeginRename(row.Value.item.entry, row.Value.item.parentFolder, row.Value.item.parentVariantGroup, row.Value.item.parentNarrationGroup, row.Value.item.parentNarrationVariantGroup));
             if (row.Value.item.entry is SoundDefinition)
             {
                 menu.AddSeparator("Change Type/");
@@ -870,7 +1059,7 @@ public class SoundLibraryMusicWindow : EditorWindow
 
     private void MoveEntry(SoundLibraryEntry entry, SoundLibraryFolder targetFolder, RowInfo? row)
     {
-        if (entry is SfxVariant) return;
+        if (entry is SfxVariant || entry is NarrationClip || entry is NarrationVariantGroup || entry is NarrationVariant) return;
         var currentList = GetTargetList(pendingDragParent);
         if (currentList == null || entry == null) return;
         if (entry is SoundLibraryFolder folder && IsInvalidFolderMove(folder, targetFolder))
@@ -925,7 +1114,7 @@ public class SoundLibraryMusicWindow : EditorWindow
 
     #region Entry Operations
 
-    private void RemoveEntry(SoundLibraryEntry entry, SoundLibraryFolder parentFolder, SfxVariantGroup parentVariantGroup)
+    private void RemoveEntry(SoundLibraryEntry entry, SoundLibraryFolder parentFolder, SfxVariantGroup parentVariantGroup, NarrationGroup parentNarrationGroup, NarrationVariantGroup parentNarrationVariantGroup)
     {
         if (entry == null) return;
         if (entry is SfxVariant variant)
@@ -934,6 +1123,30 @@ public class SoundLibraryMusicWindow : EditorWindow
             if (list == null) return;
             Undo.RecordObject(library, "Remove Sound Variant");
             list.Remove(variant);
+            EditorUtility.SetDirty(library);
+        }
+        else if (entry is NarrationClip clip)
+        {
+            var list = GetNarrationEntryList(parentNarrationGroup);
+            if (list == null) return;
+            Undo.RecordObject(library, "Remove Narration Clip");
+            list.Remove(clip);
+            EditorUtility.SetDirty(library);
+        }
+        else if (entry is NarrationVariant narrationVariant)
+        {
+            var list = GetNarrationVariantList(parentNarrationVariantGroup);
+            if (list == null) return;
+            Undo.RecordObject(library, "Remove Narration Variant");
+            list.Remove(narrationVariant);
+            EditorUtility.SetDirty(library);
+        }
+        else if (entry is NarrationVariantGroup narrationVariantGroup)
+        {
+            var list = GetNarrationEntryList(parentNarrationGroup);
+            if (list == null) return;
+            Undo.RecordObject(library, "Remove Narration Variant Group");
+            list.Remove(narrationVariantGroup);
             EditorUtility.SetDirty(library);
         }
         else
@@ -951,6 +1164,25 @@ public class SoundLibraryMusicWindow : EditorWindow
         }
 
         Selection.activeObject = library;
+        Repaint();
+    }
+
+    private void MoveNarrationEntry(NarrationGroup group, int fromIndex, int toIndex)
+    {
+        var list = GetNarrationEntryList(group);
+        if (list == null) return;
+        if (fromIndex < 0 || fromIndex >= list.Count) return;
+        if (toIndex < 0 || toIndex >= list.Count) return;
+        if (fromIndex == toIndex) return;
+
+        Undo.RecordObject(library, "Reorder Narration Entry");
+        var clip = list[fromIndex];
+        list.RemoveAt(fromIndex);
+        if (toIndex > fromIndex) toIndex--;
+        list.Insert(toIndex, clip);
+        EditorUtility.SetDirty(library);
+        Selection.activeObject = library;
+        SoundLibraryEditorSelection.Set(library, clip);
         Repaint();
     }
 
@@ -1012,6 +1244,7 @@ public class SoundLibraryMusicWindow : EditorWindow
         {
             EntryKind.Folder => new SoundLibraryFolder(),
             EntryKind.Music => new MusicDefinition(),
+            EntryKind.Narration => new NarrationGroup(),
             _ => new SfxDefinition()
         };
 
@@ -1019,6 +1252,7 @@ public class SoundLibraryMusicWindow : EditorWindow
         {
             EntryKind.Folder => "New Folder",
             EntryKind.Music => "New Music",
+            EntryKind.Narration => "New Narration",
             _ => "New Sfx"
         };
 
@@ -1103,10 +1337,106 @@ public class SoundLibraryMusicWindow : EditorWindow
         Repaint();
     }
 
+    private void AddNarrationClipToGroup(NarrationGroup group)
+    {
+        if (group == null) return;
+        var list = GetNarrationEntryList(group);
+        if (list == null) return;
+
+        var clip = new NarrationClip();
+        clip.name = GetUniqueNarrationClipName(list, "Clip");
+        clip.EnsureId();
+
+        Undo.RecordObject(library, "Add Narration Clip");
+        list.Add(clip);
+        EditorUtility.SetDirty(library);
+        Selection.activeObject = library;
+        SoundLibraryEditorSelection.Set(library, clip);
+        BeginRename(clip, null, null, group);
+        Repaint();
+    }
+
+    private void AddNarrationVariantToGroup(NarrationVariantGroup group)
+    {
+        if (group == null) return;
+        var list = GetNarrationVariantList(group);
+        if (list == null) return;
+
+        var variant = new NarrationVariant();
+        variant.name = GetUniqueNarrationVariantName(list, "Variant");
+        variant.EnsureId();
+
+        Undo.RecordObject(library, "Add Narration Variant");
+        list.Add(variant);
+        EditorUtility.SetDirty(library);
+        Selection.activeObject = library;
+        SoundLibraryEditorSelection.Set(library, variant);
+        BeginRename(variant, null, null, null, group);
+        Repaint();
+    }
+
+    private void ConvertNarrationClipToVariantGroup(NarrationClip clip, NarrationGroup parentGroup)
+    {
+        if (clip == null || parentGroup == null) return;
+        var list = GetNarrationEntryList(parentGroup);
+        if (list == null) return;
+
+        int index = list.IndexOf(clip);
+        if (index < 0) return;
+
+        var group = new NarrationVariantGroup
+        {
+            name = clip.name
+        };
+        group.EnsureId();
+
+        if (clip.clip != null)
+        {
+            var original = new NarrationVariant
+            {
+                name = GetUniqueNarrationVariantName(group.variants, "Original"),
+                clip = clip.clip,
+                volume = clip.volume,
+                waitBeforeStart = clip.waitBeforeStart
+            };
+            original.EnsureId();
+            group.variants.Add(original);
+        }
+
+        var variant = new NarrationVariant();
+        variant.name = GetUniqueNarrationVariantName(group.variants, "Variant");
+        variant.EnsureId();
+        group.variants.Add(variant);
+
+        Undo.RecordObject(library, "Convert Narration Clip To Variants");
+        list[index] = group;
+        EditorUtility.SetDirty(library);
+        Selection.activeObject = library;
+        SoundLibraryEditorSelection.Set(library, variant);
+        BeginRename(variant, null, null, null, group);
+        Repaint();
+    }
+
     private void AddClipEntry(SoundLibraryFolder folder, AudioClip clip, SearchFilter filter)
     {
         var list = GetTargetList(folder);
         if (list == null || clip == null) return;
+
+        if (filter == SearchFilter.Narration)
+        {
+            var group = new NarrationGroup();
+            group.name = GetUniqueName(list, clip.name);
+            group.EnsureId();
+            var narrationClip = new NarrationClip
+            {
+                name = GetUniqueNarrationClipName(group.entries, clip.name),
+                clip = clip
+            };
+            narrationClip.EnsureId();
+            group.entries.Add(narrationClip);
+            list.Add(group);
+            return;
+        }
 
         SoundDefinition entry = filter == SearchFilter.Music ? new MusicDefinition() : new SfxDefinition();
         entry.name = GetUniqueName(list, clip.name);
@@ -1189,6 +1519,28 @@ public class SoundLibraryMusicWindow : EditorWindow
         return group.variants;
     }
 
+    private List<SoundLibraryEntry> GetNarrationEntryList(NarrationGroup group)
+    {
+        if (group == null) return null;
+        if (group.entries == null)
+        {
+            group.entries = new List<SoundLibraryEntry>();
+        }
+
+        return group.entries;
+    }
+
+    private List<NarrationVariant> GetNarrationVariantList(NarrationVariantGroup group)
+    {
+        if (group == null) return null;
+        if (group.variants == null)
+        {
+            group.variants = new List<NarrationVariant>();
+        }
+
+        return group.variants;
+    }
+
     private static string GetUniqueName(List<SoundLibraryEntry> list, string baseName)
     {
         string candidate = baseName;
@@ -1265,6 +1617,58 @@ public class SoundLibraryMusicWindow : EditorWindow
         return false;
     }
 
+    private static string GetUniqueNarrationClipName(List<SoundLibraryEntry> list, string baseName)
+    {
+        string candidate = baseName;
+        int suffix = 1;
+        while (ContainsNarrationClipName(list, candidate))
+        {
+            candidate = $"{baseName} {suffix}";
+            suffix++;
+        }
+
+        return candidate;
+    }
+
+    private static bool ContainsNarrationClipName(List<SoundLibraryEntry> list, string name)
+    {
+        for (int i = 0; i < list.Count; i++)
+        {
+            if (list[i] != null && string.Equals(list[i].name, name, StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static string GetUniqueNarrationVariantName(List<NarrationVariant> list, string baseName)
+    {
+        string candidate = baseName;
+        int suffix = 1;
+        while (ContainsNarrationVariantName(list, candidate))
+        {
+            candidate = $"{baseName} {suffix}";
+            suffix++;
+        }
+
+        return candidate;
+    }
+
+    private static bool ContainsNarrationVariantName(List<NarrationVariant> list, string name)
+    {
+        for (int i = 0; i < list.Count; i++)
+        {
+            if (list[i] != null && string.Equals(list[i].name, name, StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     #endregion
 
     // ----------------------------------------- //
@@ -1273,12 +1677,14 @@ public class SoundLibraryMusicWindow : EditorWindow
 
     #region Rename
 
-    private void BeginRename(SoundLibraryEntry entry, SoundLibraryFolder parentFolder, SfxVariantGroup parentVariantGroup = null)
+    private void BeginRename(SoundLibraryEntry entry, SoundLibraryFolder parentFolder, SfxVariantGroup parentVariantGroup = null, NarrationGroup parentNarrationGroup = null, NarrationVariantGroup parentNarrationVariantGroup = null)
     {
         if (entry == null) return;
         renamingEntry = entry;
         renamingParent = parentFolder;
         renamingParentVariantGroup = parentVariantGroup;
+        renamingParentNarrationGroup = parentNarrationGroup;
+        renamingParentNarrationVariantGroup = parentNarrationVariantGroup;
         renameBuffer = entry.name ?? string.Empty;
         renameSelectAll = true;
         Repaint();
@@ -1310,6 +1716,33 @@ public class SoundLibraryMusicWindow : EditorWindow
             variant.name = unique;
             EditorUtility.SetDirty(library);
         }
+        else if (entry is NarrationClip clip)
+        {
+            var list = GetNarrationEntryList(renamingParentNarrationGroup);
+            if (list == null) return;
+            string unique = GetUniqueNarrationClipName(list, trimmed);
+            Undo.RecordObject(library, "Rename Narration Clip");
+            clip.name = unique;
+            EditorUtility.SetDirty(library);
+        }
+        else if (entry is NarrationVariantGroup narrationVariantGroup)
+        {
+            var list = GetNarrationEntryList(renamingParentNarrationGroup);
+            if (list == null) return;
+            string unique = GetUniqueNarrationClipName(list, trimmed);
+            Undo.RecordObject(library, "Rename Narration Variant Group");
+            narrationVariantGroup.name = unique;
+            EditorUtility.SetDirty(library);
+        }
+        else if (entry is NarrationVariant narrationVariant)
+        {
+            var list = GetNarrationVariantList(renamingParentNarrationVariantGroup);
+            if (list == null) return;
+            string unique = GetUniqueNarrationVariantName(list, trimmed);
+            Undo.RecordObject(library, "Rename Narration Variant");
+            narrationVariant.name = unique;
+            EditorUtility.SetDirty(library);
+        }
         else
         {
             var list = GetTargetList(renamingParent);
@@ -1327,6 +1760,8 @@ public class SoundLibraryMusicWindow : EditorWindow
         renamingEntry = null;
         renamingParent = null;
         renamingParentVariantGroup = null;
+        renamingParentNarrationGroup = null;
+        renamingParentNarrationVariantGroup = null;
         renameBuffer = string.Empty;
         renameSelectAll = false;
         Repaint();
@@ -1343,6 +1778,7 @@ public class SoundLibraryMusicWindow : EditorWindow
         var menu = new GenericMenu();
         menu.AddItem(new GUIContent("Add as Music"), false, () => ApplyDropClips(EntryKind.Music));
         menu.AddItem(new GUIContent("Add as SFX"), false, () => ApplyDropClips(EntryKind.Sfx));
+        menu.AddItem(new GUIContent("Add as Narration"), false, () => ApplyDropClips(EntryKind.Narration));
         menu.AddSeparator("");
         menu.AddItem(new GUIContent("Cancel"), false, ClearPendingDrop);
         menu.ShowAsContext();
@@ -1355,7 +1791,10 @@ public class SoundLibraryMusicWindow : EditorWindow
         Undo.RecordObject(library, "Add Audio Clips");
         for (int i = 0; i < pendingDropClips.Count; i++)
         {
-            AddClipEntry(pendingDropFolder, pendingDropClips[i], kind == EntryKind.Music ? SearchFilter.Music : SearchFilter.Sfx);
+            var filter = kind == EntryKind.Music
+                ? SearchFilter.Music
+                : kind == EntryKind.Narration ? SearchFilter.Narration : SearchFilter.Sfx;
+            AddClipEntry(pendingDropFolder, pendingDropClips[i], filter);
         }
 
         EditorUtility.SetDirty(library);
@@ -1398,6 +1837,7 @@ public class SoundLibraryMusicWindow : EditorWindow
                 string value = part.Substring(2).Trim().ToLowerInvariant();
                 if (value == "music") return SearchFilter.Music;
                 if (value == "sfx") return SearchFilter.Sfx;
+                if (value == "narration") return SearchFilter.Narration;
                 if (value == "all") return SearchFilter.All;
             }
         }
@@ -1425,7 +1865,8 @@ public class SoundLibraryMusicWindow : EditorWindow
     {
         All,
         Music,
-        Sfx
+        Sfx,
+        Narration
     }
 
     #endregion
@@ -1448,6 +1889,8 @@ public class SoundLibraryMusicWindow : EditorWindow
             path = path,
             parentFolder = parentFolder,
             parentVariantGroup = null,
+            parentNarrationGroup = null,
+            parentNarrationVariantGroup = null,
             ancestorFolderIds = ancestorFolderIds
         });
 
@@ -1481,8 +1924,60 @@ public class SoundLibraryMusicWindow : EditorWindow
                     path = varPath,
                     parentFolder = parentFolder,
                     parentVariantGroup = group,
+                    parentNarrationGroup = null,
+                    parentNarrationVariantGroup = null,
                     ancestorFolderIds = variantAncestors
                 });
+            }
+        }
+
+        if (entry is NarrationGroup narrationGroup && narrationGroup.entries != null && narrationGroup.entries.Count > 0)
+        {
+            string groupPath = path;
+            var clipAncestors = ancestorFolderIds == null ? new List<string>() : new List<string>(ancestorFolderIds);
+            clipAncestors.Add(groupPath);
+
+            for (int i = 0; i < narrationGroup.entries.Count; i++)
+            {
+                var clipEntry = narrationGroup.entries[i];
+                if (clipEntry == null) continue;
+                string clipName = string.IsNullOrEmpty(clipEntry.name) ? "(no name)" : clipEntry.name;
+                string clipPath = $"{groupPath}/{clipName}";
+                list.Add(new DrawItem
+                {
+                    entry = clipEntry,
+                    depth = depth + 1,
+                    path = clipPath,
+                    parentFolder = parentFolder,
+                    parentVariantGroup = null,
+                    parentNarrationGroup = narrationGroup,
+                    parentNarrationVariantGroup = null,
+                    ancestorFolderIds = clipAncestors
+                });
+
+                if (clipEntry is NarrationVariantGroup narrationVariantGroup && narrationVariantGroup.variants != null && narrationVariantGroup.variants.Count > 0)
+                {
+                    string variantGroupPath = clipPath;
+                    var variantAncestors = new List<string>(clipAncestors) { variantGroupPath };
+                    for (int j = 0; j < narrationVariantGroup.variants.Count; j++)
+                    {
+                        var variant = narrationVariantGroup.variants[j];
+                        if (variant == null) continue;
+                        string varName = string.IsNullOrEmpty(variant.name) ? "(no name)" : variant.name;
+                        string varPath = $"{variantGroupPath}/{varName}";
+                        list.Add(new DrawItem
+                        {
+                            entry = variant,
+                            depth = depth + 2,
+                            path = varPath,
+                            parentFolder = parentFolder,
+                            parentVariantGroup = null,
+                            parentNarrationGroup = narrationGroup,
+                            parentNarrationVariantGroup = narrationVariantGroup,
+                            ancestorFolderIds = variantAncestors
+                        });
+                    }
+                }
             }
         }
     }
@@ -1497,7 +1992,8 @@ public class SoundLibraryMusicWindow : EditorWindow
     {
         Folder,
         Sfx,
-        Music
+        Music,
+        Narration
     }
 
     private struct RowInfo
@@ -1513,6 +2009,8 @@ public class SoundLibraryMusicWindow : EditorWindow
         public string path;
         public SoundLibraryFolder parentFolder;
         public SfxVariantGroup parentVariantGroup;
+        public NarrationGroup parentNarrationGroup;
+        public NarrationVariantGroup parentNarrationVariantGroup;
         public List<string> ancestorFolderIds;
     }
 
