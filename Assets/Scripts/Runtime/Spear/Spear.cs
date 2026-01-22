@@ -1,4 +1,5 @@
 using UnityEngine;
+using ThiccTapeman.Enemies;
 
 public class Spear : MonoBehaviour
 {
@@ -43,26 +44,26 @@ public class Spear : MonoBehaviour
         if (enableDebug) Debug.Log($"Spear thrown with velocity: {velocity}, initial angle: {angle}");
     }
 
-    void OnCollisionEnter2D(Collision2D collision)
+    void OnTriggerEnter2D(Collider2D other)
     {
         if (hasHit || !isThrown) return;
 
         if (enableDebug) 
         {
-            Debug.Log($"Spear hit: {collision.gameObject.name}, Layer: {collision.gameObject.layer}");
+            Debug.Log($"Spear hit: {other.gameObject.name}, Layer: {other.gameObject.layer}");
             Debug.Log($"StickLayers mask: {stickLayers.value}");
         }
 
-        //Enemy enemy = collision.collider.GetComponent<Enemy>();
-        //if (enemy != null)
-        //{
-        //    enemy.TakeDamage(damage);
-        //}
+        EnemyHealth enemy = other.GetComponentInParent<EnemyHealth>();
+        if (enemy != null)
+        {
+            enemy.TakeDamage(damage);
+        }
 
-        if (((1 << collision.gameObject.layer) & stickLayers) != 0)
+        if (((1 << other.gameObject.layer) & stickLayers) != 0)
         {
             if (enableDebug) Debug.Log("Sticking to object!");
-            Stick(collision);
+            Stick(other);
         }
         else
         {
@@ -70,7 +71,7 @@ public class Spear : MonoBehaviour
         }
     }
 
-    void Stick(Collision2D collision)
+    void Stick(Collider2D other)
     {
         hasHit = true;
 
@@ -78,5 +79,12 @@ public class Spear : MonoBehaviour
         rb.angularVelocity = 0f;
         
         rb.isKinematic = true;
+
+        Rigidbody2D attachedBody = other != null ? other.attachedRigidbody : null;
+
+        if (attachedBody != null)
+        {
+            transform.SetParent(attachedBody.transform, true);
+        }
     }
 }

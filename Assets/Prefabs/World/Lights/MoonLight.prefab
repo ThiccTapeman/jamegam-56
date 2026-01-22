@@ -326,8 +326,10 @@ MonoBehaviour:
   clampFalloffToMaterial: 0
   miterLimit: 2
   pixelateWorldGrid: 0
-  worldPixelSize: 0.1
-  rebuildEveryFrame: 1
+  worldPixelSize: 0.63
+  rebuildEveryFrame: 0
+  rebuildOnLightChange: 1
+  useUpdateManager: 1
   drawDebugGizmos: 0
   autoEnableRenderer: 1
 --- !u!114 &5450611590961014125

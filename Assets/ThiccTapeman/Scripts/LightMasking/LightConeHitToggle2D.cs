@@ -22,8 +22,11 @@ namespace ThiccTapeman.Mask
         private float nextRefreshTime;
         private readonly HashSet<ILightMaskTarget> lastLit = new HashSet<ILightMaskTarget>();
         private readonly HashSet<ILightMaskTarget> lastHit = new HashSet<ILightMaskTarget>();
+        private readonly HashSet<ILightMaskTarget> currentLit = new HashSet<ILightMaskTarget>();
+        private readonly HashSet<ILightMaskTarget> currentHit = new HashSet<ILightMaskTarget>();
         private int lightId;
         private LightTarget[] cachedTargets = System.Array.Empty<LightTarget>();
+        private bool managedByManager;
 
         private struct LightTarget
         {
@@ -45,10 +48,28 @@ namespace ThiccTapeman.Mask
             nextUpdateTime = 0f;
             nextRefreshTime = 0f;
             RefreshTargets();
+
+            if (LightConeHitUpdateManager2D.Instance != null)
+            {
+                LightConeHitUpdateManager2D.Instance.Register(this);
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (LightConeHitUpdateManager2D.Instance != null)
+            {
+                LightConeHitUpdateManager2D.Instance.Unregister(this);
+            }
         }
 
         private void Update()
         {
+            if (managedByManager)
+            {
+                return;
+            }
+
             if (!updateEveryFrame)
             {
                 return;
@@ -59,6 +80,11 @@ namespace ThiccTapeman.Mask
 
         private void FixedUpdate()
         {
+            if (managedByManager)
+            {
+                return;
+            }
+
             if (updateEveryFrame)
             {
                 return;
@@ -134,8 +160,8 @@ namespace ThiccTapeman.Mask
                 RefreshTargets();
             }
 
-            HashSet<ILightMaskTarget> currentLit = new HashSet<ILightMaskTarget>();
-            HashSet<ILightMaskTarget> currentHit = new HashSet<ILightMaskTarget>();
+            currentLit.Clear();
+            currentHit.Clear();
 
             for (int i = 0; i < cachedTargets.Length; i++)
             {
@@ -197,6 +223,11 @@ namespace ThiccTapeman.Mask
             {
                 lastHit.Add(toggle);
             }
+        }
+
+        public void SetManagedUpdate(bool managed)
+        {
+            managedByManager = managed;
         }
 
         private bool IsInsideCone(Vector2 dir, Vector2 forward, float angleDegrees)

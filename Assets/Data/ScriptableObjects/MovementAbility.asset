@@ -22,14 +22,16 @@ MonoBehaviour:
   moveSpeed: 7
   groundDecel: 20
   airDecel: 10
-  minJumpVelocity: 8
-  maxJumpVelocity: 8
-  jumpHoldAcceleration: 15
+  minJumpVelocity: 6
+  maxJumpVelocity: 10
+  jumpHoldAcceleration: 40
   coyoteTime: 0.15
   jumpBufferSeconds: 0.1
   maxJumpHoldTime: 0.2
-  fallGravityMultiplier: 1.75
+  jumpHoldGraceTime: 0.05
+  fallGravityMultiplier: 2.3
   lowJumpGravityMultiplier: 2
+  riseGravityMultiplier: 1.4
   maxFallSpeed: 20
   wallLayer:
     serializedVersion: 2
@@ -41,6 +43,7 @@ MonoBehaviour:
     offset: {x: 0.5, y: 0}
     scale: {x: 0.2, y: 1.75}
   wallSlideSpeed: 2.5
+  wallSlipSpeed: 8
   requireInputTowardWall: 1
   lockHorizontalWhileSliding: 1
   wallSlideZone: {fileID: 0}
@@ -66,6 +69,7 @@ MonoBehaviour:
   maxLandSfxSpeed: 18
   minLandSfxVolume: 0.4
   maxLandSfxVolume: 1
+  minLandSfxInterval: 0.1
   enableFootsteps: 1
   stepDistance: 3
   minStepSpeed: 0.2
@@ -82,6 +86,7 @@ MonoBehaviour:
   absHorizontalSpeedFloat: AbsHorizontalSpeed
   absVerticalSpeedFloat: AbsVerticalSpeed
   drawDebugGizmos: 1
+  drawStateLabel: 1
   groundedColor: {r: 0, g: 1, b: 0, a: 1}
   notGroundedColor: {r: 1, g: 0, b: 0, a: 1}
   wallColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}

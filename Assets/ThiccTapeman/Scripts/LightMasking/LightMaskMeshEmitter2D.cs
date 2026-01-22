@@ -30,6 +30,8 @@ namespace ThiccTapeman.Mask
         public bool pixelateWorldGrid = false;
         [Range(0.01f, 2f)] public float worldPixelSize = 0.1f;
         public bool rebuildEveryFrame = true;
+        public bool rebuildOnLightChange = true;
+        public bool useUpdateManager = true;
         public bool drawDebugGizmos = true;
         public bool autoEnableRenderer = true;
 
@@ -47,6 +49,9 @@ namespace ThiccTapeman.Mask
         private MaterialPropertyBlock propertyBlock;
         private Type light2DType;
         private Type shadowCaster2DType;
+        private bool needsRebuild = true;
+        private LightState lastLightState;
+        private bool managedByManager;
 
         private struct Segment
         {
@@ -60,22 +65,59 @@ namespace ThiccTapeman.Mask
             public Vector2 point;
         }
 
+        private struct LightState
+        {
+            public int lightId;
+            public bool renderMask;
+            public Vector3 position;
+            public Quaternion rotation;
+            public float outerRadius;
+            public float outerAngle;
+            public float intensity;
+            public float falloff;
+            public int shapeHash;
+        }
+
         private void Awake()
         {
             EnsureSetup();
+            needsRebuild = true;
         }
 
         private void OnEnable()
         {
             EnsureSetup();
             ApplySceneVisibility();
+            needsRebuild = true;
+            if (useUpdateManager)
+            {
+                LightMaskMeshUpdateManager2D.GetInstance().Register(this);
+            }
+            else
+            {
+                RebuildIfNeeded();
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (managedByManager && LightMaskMeshUpdateManager2D.Instance != null)
+            {
+                LightMaskMeshUpdateManager2D.Instance.Unregister(this);
+            }
+            managedByManager = false;
         }
 
         private void LateUpdate()
         {
+            if (managedByManager)
+            {
+                return;
+            }
             SyncRendererState();
             if (!rebuildEveryFrame)
             {
+                RebuildIfNeeded();
                 return;
             }
 
@@ -84,21 +126,21 @@ namespace ThiccTapeman.Mask
 
         private void Update()
         {
+            if (managedByManager)
+            {
+                return;
+            }
             SyncRendererState();
         }
 
         private void OnValidate()
         {
-            if (!rebuildEveryFrame)
-            {
-                return;
-            }
-
             if (!Application.isPlaying)
             {
                 EnsureSetup();
                 ApplySceneVisibility();
-                Rebuild();
+                needsRebuild = true;
+                RebuildIfNeeded();
             }
         }
 
@@ -176,6 +218,150 @@ namespace ThiccTapeman.Mask
             CollectSegments();
             BuildVisibilityMesh();
             ApplyMaterialProperties();
+        }
+
+        public void ManagedUpdate()
+        {
+            SyncRendererState();
+            RebuildIfNeeded();
+        }
+
+        public bool NeedsManagedUpdate()
+        {
+            if (!isActiveAndEnabled)
+            {
+                return false;
+            }
+
+            if (rebuildEveryFrame)
+            {
+                return true;
+            }
+
+            if (needsRebuild)
+            {
+                return true;
+            }
+
+            if (!rebuildOnLightChange)
+            {
+                return false;
+            }
+
+            if (sourceLight == null)
+            {
+                return lastLightState.lightId != 0 || lastLightState.renderMask;
+            }
+
+            if (sourceLight.transform.position != lastLightState.position)
+            {
+                return true;
+            }
+
+            if (sourceLight.transform.rotation != lastLightState.rotation)
+            {
+                return true;
+            }
+
+            float outerRadius = GetLightOuterRadius(sourceLight);
+            if (!Mathf.Approximately(outerRadius, lastLightState.outerRadius))
+            {
+                return true;
+            }
+
+            float outerAngle = GetLightOuterAngle(sourceLight);
+            if (!Mathf.Approximately(outerAngle, lastLightState.outerAngle))
+            {
+                return true;
+            }
+
+            float intensity = GetEffectiveIntensity(sourceLight);
+            if (!Mathf.Approximately(intensity, lastLightState.intensity))
+            {
+                return true;
+            }
+
+            float falloff = GetFreeformFalloffSize(sourceLight);
+            if (!Mathf.Approximately(falloff, lastLightState.falloff))
+            {
+                return true;
+            }
+
+            int shapeHash = GetLightShapeHash(sourceLight);
+            if (shapeHash != lastLightState.shapeHash)
+            {
+                return true;
+            }
+
+            return false;
+        }
+
+        public void SetManagedUpdate(bool managed)
+        {
+            managedByManager = managed;
+        }
+
+        public void MarkDirty()
+        {
+            needsRebuild = true;
+        }
+
+        private void RebuildIfNeeded()
+        {
+            if (!rebuildOnLightChange && !needsRebuild)
+            {
+                return;
+            }
+
+            if (rebuildOnLightChange && LightStateChanged())
+            {
+                needsRebuild = true;
+            }
+
+            if (!needsRebuild)
+            {
+                return;
+            }
+
+            needsRebuild = false;
+            Rebuild();
+        }
+
+        private bool LightStateChanged()
+        {
+            if (sourceLight == null)
+            {
+                bool wasRendering = lastLightState.lightId != 0 || lastLightState.renderMask;
+                lastLightState = default;
+                return wasRendering;
+            }
+
+            LightState current = new LightState
+            {
+                lightId = sourceLight.GetInstanceID(),
+                renderMask = ShouldRenderMask(sourceLight),
+                position = sourceLight.transform.position,
+                rotation = sourceLight.transform.rotation,
+                outerRadius = GetLightOuterRadius(sourceLight),
+                outerAngle = GetLightOuterAngle(sourceLight),
+                intensity = GetEffectiveIntensity(sourceLight),
+                falloff = GetFreeformFalloffSize(sourceLight),
+                shapeHash = GetLightShapeHash(sourceLight)
+            };
+
+            bool changed =
+                current.lightId != lastLightState.lightId ||
+                current.renderMask != lastLightState.renderMask ||
+                current.position != lastLightState.position ||
+                current.rotation != lastLightState.rotation ||
+                !Mathf.Approximately(current.outerRadius, lastLightState.outerRadius) ||
+                !Mathf.Approximately(current.outerAngle, lastLightState.outerAngle) ||
+                !Mathf.Approximately(current.intensity, lastLightState.intensity) ||
+                !Mathf.Approximately(current.falloff, lastLightState.falloff) ||
+                current.shapeHash != lastLightState.shapeHash;
+
+            lastLightState = current;
+            return changed;
         }
 
         private void CollectSegments()
@@ -770,6 +956,38 @@ namespace ThiccTapeman.Mask
                        ?? type.GetProperty("lightSprite")
                        ?? type.GetProperty("sprite");
             return prop != null ? prop.GetValue(light) as Sprite : null;
+        }
+
+        private int GetLightShapeHash(Component light)
+        {
+            if (light == null)
+            {
+                return 0;
+            }
+
+            if (IsFreeformLight(light))
+            {
+                Vector3[] path = GetLightShapePath(light);
+                if (path == null || path.Length == 0)
+                {
+                    return 0;
+                }
+
+                int hash = 17;
+                for (int i = 0; i < path.Length; i++)
+                {
+                    hash = hash * 31 + path[i].GetHashCode();
+                }
+                return hash;
+            }
+
+            if (IsSpriteLight(light))
+            {
+                Sprite sprite = GetLightSprite(light);
+                return sprite != null ? sprite.GetInstanceID() : 0;
+            }
+
+            return 0;
         }
 
         private bool TryGetLightBoundaryRadius(Component light, out float radius)

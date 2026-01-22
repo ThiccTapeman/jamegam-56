@@ -44,10 +44,12 @@ namespace ThiccTapeman.Movement
         [SerializeField] private float coyoteTime = 0.15f;
         [SerializeField] private float jumpBufferSeconds = 0.1f;
         [SerializeField] private float maxJumpHoldTime = 0.2f;
+        [SerializeField] private float jumpHoldGraceTime = 0.05f;
 
         [Header("Gravity")]
         [SerializeField] private float fallGravityMultiplier = 2.5f;
         [SerializeField] private float lowJumpGravityMultiplier = 2f;
+        [SerializeField] private float riseGravityMultiplier = 1.4f;
         [SerializeField] private float maxFallSpeed = 20f;
 
         [Header("Wall Slide")]
@@ -89,6 +91,7 @@ namespace ThiccTapeman.Movement
         [SerializeField] private float maxLandSfxSpeed = 18f;
         [SerializeField] private float minLandSfxVolume = 0.4f;
         [SerializeField] private float maxLandSfxVolume = 1f;
+        [SerializeField] private float minLandSfxInterval = 0.1f;
 
         [Header("Footsteps")]
         [SerializeField] private bool enableFootsteps = true;
@@ -125,15 +128,16 @@ namespace ThiccTapeman.Movement
         private AudioSource wallSlideSource;
 
         private Vector2 moveVector;
-        private bool jumpPressed;
         private bool jumpHeld;
         private bool wasGrounded;
         private bool isWallSliding;
         private bool isJumping;
+        private bool hasJumped;
         private float lastGroundedTime;
         private float jumpHoldTimer;
         private float lastWallJumpTime;
         private float lastWallContactTime;
+        private float lastJumpStartTime = -999f;
         private int wallDir;
         private float stepDistanceCounter;
         private Collider2D lastGroundCollider;
@@ -142,6 +146,7 @@ namespace ThiccTapeman.Movement
         private float lastFacing = 1f;
         private string activeWallSlideSfx;
         private DebugMoveState currentDebugState = DebugMoveState.Idle;
+        private float lastLandSfxTime = -999f;
 
         public override void Initialize(InputManager inputManager, Rigidbody2D rb)
         {
@@ -184,7 +189,6 @@ namespace ThiccTapeman.Movement
                 moveVector = moveInput.ReadValue<Vector2>();
             }
 
-            jumpPressed = jumpInput != null && jumpInput.BufferedTriggered(jumpBufferSeconds);
             jumpHeld = jumpInput != null && jumpInput.inputAction != null && jumpInput.inputAction.IsPressed();
         }
 
@@ -193,11 +197,16 @@ namespace ThiccTapeman.Movement
             if (rb == null) return;
 
             bool grounded = IsGrounded();
+            if (grounded && hasJumped && rb.linearVelocity.y > 0.01f)
+            {
+                grounded = false;
+            }
             if (grounded)
             {
                 lastGroundedTime = Time.time;
                 jumpHoldTimer = 0f;
                 isJumping = false;
+                hasJumped = false;
             }
 
             if (!wasGrounded && grounded)
@@ -256,21 +265,28 @@ namespace ThiccTapeman.Movement
                 }
             }
 
-            bool canWallJump = wallSlideZone != null && wallSlideZone.CanWallSlide;
+            bool canGroundJump = !hasJumped && Time.time - lastGroundedTime <= coyoteTime;
+            bool canWallJump = wallSlideZone != null && wallSlideZone.CanWallSlide
+                && Time.time - lastWallContactTime <= wallCoyoteTime
+                && Time.time - lastWallJumpTime >= wallJumpLockTime;
+            bool jumpPressed = (canGroundJump || canWallJump)
+                && jumpInput != null
+                && jumpInput.BufferedTriggered(jumpBufferSeconds);
             if (jumpPressed)
             {
-                if (Time.time - lastGroundedTime <= coyoteTime)
+                if (canGroundJump)
                 {
                     DoJump(ref velocity);
                 }
-                else if (canWallJump && Time.time - lastWallContactTime <= wallCoyoteTime && Time.time - lastWallJumpTime >= wallJumpLockTime)
+                else if (canWallJump)
                 {
                     DoWallJump(wallDir, ref velocity);
                 }
             }
 
-            ApplyVariableJump(ref velocity);
-            ApplyExtraGravity(ref velocity, isWallSlidingLike);
+            bool holdActive = jumpHeld || (Time.time - lastJumpStartTime <= jumpHoldGraceTime);
+            ApplyVariableJump(ref velocity, holdActive);
+            ApplyExtraGravity(ref velocity, isWallSlidingLike, holdActive);
             ApplyWallSlide(ref velocity, isWallSlidingLike, lockHorizontal, canWallSlide ? wallSlideSpeed : wallSlipSpeed);
             rb.linearVelocity = velocity;
             lastVelocity = velocity;
@@ -288,6 +304,8 @@ namespace ThiccTapeman.Movement
             velocity.y = Mathf.Max(velocity.y, minJumpVelocity);
             jumpHoldTimer = 0f;
             isJumping = true;
+            hasJumped = true;
+            lastJumpStartTime = Time.time;
 
             if (particleManager != null)
             {
@@ -306,6 +324,8 @@ namespace ThiccTapeman.Movement
             lastWallJumpTime = Time.time;
             jumpHoldTimer = 0f;
             isJumping = true;
+            hasJumped = true;
+            lastJumpStartTime = Time.time;
 
             if (particleManager != null)
             {
@@ -315,16 +335,16 @@ namespace ThiccTapeman.Movement
             SetAnimatorTrigger(wallJumpTrigger);
         }
 
-        private void ApplyVariableJump(ref Vector2 velocity)
+        private void ApplyVariableJump(ref Vector2 velocity, bool holdActive)
         {
             if (rb == null) return;
 
-            if (!jumpHeld)
+            if (!holdActive)
             {
                 isJumping = false;
             }
 
-            if (isJumping && jumpHeld && velocity.y > 0f && jumpHoldTimer < maxJumpHoldTime)
+            if (isJumping && holdActive && velocity.y > 0f && jumpHoldTimer < maxJumpHoldTime)
             {
                 velocity.y = Mathf.Min(maxJumpVelocity, velocity.y + jumpHoldAcceleration * Time.deltaTime);
                 jumpHoldTimer += Time.deltaTime;
@@ -335,7 +355,7 @@ namespace ThiccTapeman.Movement
             }
         }
 
-        private void ApplyExtraGravity(ref Vector2 velocity, bool isSliding)
+        private void ApplyExtraGravity(ref Vector2 velocity, bool isSliding, bool holdActive)
         {
             if (rb == null || isSliding) return;
 
@@ -344,9 +364,10 @@ namespace ThiccTapeman.Movement
             {
                 velocity.y += gravity * (fallGravityMultiplier - 1f) * Time.deltaTime;
             }
-            else if (velocity.y > 0f && !jumpHeld)
+            else if (velocity.y > 0f)
             {
-                velocity.y += gravity * (lowJumpGravityMultiplier - 1f) * Time.deltaTime;
+                float riseMultiplier = holdActive ? riseGravityMultiplier : lowJumpGravityMultiplier;
+                velocity.y += gravity * (riseMultiplier - 1f) * Time.deltaTime;
             }
 
             if (maxFallSpeed > 0f)
@@ -596,11 +617,13 @@ namespace ThiccTapeman.Movement
         {
             string sfx = particleManager != null ? particleManager.GetLandSfx(landSfx) : landSfx;
             if (string.IsNullOrWhiteSpace(sfx)) return;
+            if (Time.time - lastLandSfxTime < minLandSfxInterval) return;
 
             float maxSpeed = Mathf.Max(minLandSfxSpeed + 0.01f, maxLandSfxSpeed);
             float t = Mathf.InverseLerp(minLandSfxSpeed, maxSpeed, impactSpeed);
             float volumeScale = Mathf.Lerp(minLandSfxVolume, maxLandSfxVolume, t);
             PlaySfx(sfx, volumeScale);
+            lastLandSfxTime = Time.time;
         }
 
         private void SetAnimatorTrigger(string name)

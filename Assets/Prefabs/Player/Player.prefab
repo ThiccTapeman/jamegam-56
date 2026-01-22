@@ -14999,7 +14999,7 @@ GameObject:
   - component: {fileID: 2544518887093062747}
   m_Layer: 10
   m_Name: Player
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -15140,7 +15140,7 @@ MonoBehaviour:
   meleeDamage: 1
   enemyLayer:
     serializedVersion: 2
-    m_Bits: 0
+    m_Bits: 262144
   minThrowForce: 10
   maxThrowForce: 18
   maxChargeTime: 1.5

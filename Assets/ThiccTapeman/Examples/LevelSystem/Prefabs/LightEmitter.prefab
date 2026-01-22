@@ -270,6 +270,8 @@ MonoBehaviour:
   pixelateWorldGrid: 0
   worldPixelSize: 0.1
   rebuildEveryFrame: 1
+  rebuildOnLightChange: 1
+  useUpdateManager: 1
   drawDebugGizmos: 0
   autoEnableRenderer: 1
 --- !u!114 &2664061417232206301
