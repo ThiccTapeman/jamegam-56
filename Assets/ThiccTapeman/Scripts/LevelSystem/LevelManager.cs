@@ -32,6 +32,8 @@ namespace ThiccTapeman.LevelSystem
         public bool unloadOutOfRange = true;
         public bool autoCollectSections = true;
         public bool autoBuildOnAwake = false;
+        public bool buildAsync = false;
+        [Min(1)] public int sectionsPerFrame = 1;
         public List<LevelSection> sections = new List<LevelSection>();
         public List<LevelSectionSO> sectionData = new List<LevelSectionSO>();
         public Vector3 buildOrigin = Vector3.zero;
@@ -57,7 +59,14 @@ namespace ThiccTapeman.LevelSystem
 
             if (autoBuildOnAwake && sectionData != null && sectionData.Count > 0)
             {
-                BuildLevel();
+                if (buildAsync)
+                {
+                    StartCoroutine(BuildLevelRoutine(sectionsPerFrame));
+                }
+                else
+                {
+                    BuildLevel();
+                }
                 return;
             }
 
@@ -176,9 +185,77 @@ namespace ThiccTapeman.LevelSystem
                 float minProj = centerProj - extentProj;
 
                 section.transform.position = buildOrigin + direction * (offset - minProj);
+                section.AlignGroundToWorldY(buildOrigin.y);
                 section.RecalculateBounds();
 
                 offset += extentProj * 2f + sectionSpacing;
+            }
+        }
+
+        public void BuildLevelAsync(int perFrame = 1)
+        {
+            StartCoroutine(BuildLevelRoutine(perFrame));
+        }
+
+        public System.Collections.IEnumerator BuildLevelRoutine(int perFrame = 1)
+        {
+            if (sectionData == null || sectionData.Count == 0)
+            {
+                yield break;
+            }
+
+            perFrame = Mathf.Max(1, perFrame);
+
+            List<LevelSection> childSections = GetChildSections();
+            sections.Clear();
+
+            Vector3 direction = new Vector3(buildDirection.x, buildDirection.y, 0f);
+            if (direction.sqrMagnitude < 0.0001f)
+            {
+                direction = Vector3.right;
+            }
+
+            direction.Normalize();
+            float offset = 0f;
+            int builtThisFrame = 0;
+
+            for (int i = 0; i < sectionData.Count; i++)
+            {
+                LevelSection section = i < childSections.Count
+                    ? childSections[i]
+                    : CreateSection(i);
+                if (section == null)
+                {
+                    continue;
+                }
+
+                section.sectionData = sectionData[i];
+                sections.Add(section);
+
+                if (applySectionDataOnBuild)
+                {
+                    section.ApplyFromData(true);
+                }
+
+                Bounds localBounds = section.GetLocalBounds();
+                float centerProj = Vector3.Dot(direction, localBounds.center);
+                float extentProj = Mathf.Abs(direction.x) * localBounds.extents.x +
+                                   Mathf.Abs(direction.y) * localBounds.extents.y +
+                                   Mathf.Abs(direction.z) * localBounds.extents.z;
+                float minProj = centerProj - extentProj;
+
+                section.transform.position = buildOrigin + direction * (offset - minProj);
+                section.AlignGroundToWorldY(buildOrigin.y);
+                section.RecalculateBounds();
+
+                offset += extentProj * 2f + sectionSpacing;
+
+                builtThisFrame++;
+                if (builtThisFrame >= perFrame)
+                {
+                    builtThisFrame = 0;
+                    yield return null;
+                }
             }
         }
 

@@ -118,6 +118,9 @@ namespace ThiccTapeman.Enemies
         private float lastMoveDir = 1f;
         private bool isDead;
 
+        public EnemyType Type => enemyType;
+        public bool IsAirEnemy => enemyType == EnemyType.AirRanged;
+
         private void Awake()
         {
             rb = GetComponent<Rigidbody2D>();

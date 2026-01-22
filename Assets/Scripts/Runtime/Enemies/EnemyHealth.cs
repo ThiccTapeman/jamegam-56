@@ -24,6 +24,7 @@ namespace ThiccTapeman.Enemies
         public int MaxHealth => maxHealth;
         public int CurrentHealth => currentHealth;
         public bool IsAlive => currentHealth > 0;
+        public HealthChangedEvent OnDamaged => onDamaged;
         public UnityEvent OnDied => onDied;
 
         private void OnEnable()

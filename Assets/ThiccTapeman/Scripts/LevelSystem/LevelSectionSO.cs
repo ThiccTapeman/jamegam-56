@@ -46,6 +46,15 @@ namespace ThiccTapeman.LevelSystem
             public int sortingLayerId;
             public int sortingOrder;
             public List<PrefabProperty> properties = new List<PrefabProperty>();
+            public List<ObjectIdEntry> objectIds = new List<ObjectIdEntry>();
+        }
+
+        [Serializable]
+        public class ObjectIdEntry
+        {
+            public string path;
+            public string indexPath;
+            public string id;
         }
 
         public enum PrefabPropertyType
@@ -57,8 +66,19 @@ namespace ThiccTapeman.LevelSystem
             Object,
             Vector2,
             Vector3,
+            Vector4,
             Color,
-            Enum
+            Quaternion,
+            Vector2Int,
+            Vector3Int,
+            Rect,
+            RectInt,
+            Bounds,
+            BoundsInt,
+            AnimationCurve,
+            Gradient,
+            Enum,
+            UnityEvent
         }
 
         [Serializable]
@@ -67,17 +87,59 @@ namespace ThiccTapeman.LevelSystem
             public string name;
             public string componentTypeName;
             public string componentPath;
+            public string propertyPath;
             public PrefabPropertyType type = PrefabPropertyType.Int;
             public int intValue;
             public float floatValue;
             public bool boolValue;
             public string stringValue;
             public UnityEngine.Object objectValue;
+            public string objectPath;
+            public string objectComponentTypeName;
+            public bool objectPathIsSectionRoot;
+            public string objectId;
+            public int objectComponentIndex = -1;
             public Vector2 vector2Value;
             public Vector3 vector3Value;
+            public Vector4 vector4Value;
             public Color colorValue = Color.white;
+            public Quaternion quaternionValue = Quaternion.identity;
+            public Vector2Int vector2IntValue;
+            public Vector3Int vector3IntValue;
+            public Rect rectValue;
+            public RectInt rectIntValue;
+            public Bounds boundsValue;
+            public BoundsInt boundsIntValue;
+            public AnimationCurve animationCurveValue;
+            public Gradient gradientValue;
             public string enumTypeName;
             public int enumIntValue;
+            public List<UnityEventCall> unityEventCalls = new List<UnityEventCall>();
+        }
+
+        [Serializable]
+        public class UnityEventCall
+        {
+            public string targetPath;
+            public string targetComponentTypeName;
+            public bool targetPathIsSectionRoot;
+            public UnityEngine.Object targetObject;
+            public string targetObjectId;
+            public int targetComponentIndex = -1;
+            public string methodName;
+            public int mode;
+            public int callState;
+            public string objectArgTypeName;
+            public UnityEngine.Object objectArg;
+            public string objectArgPath;
+            public string objectArgComponentTypeName;
+            public bool objectArgPathIsSectionRoot;
+            public string objectArgObjectId;
+            public int objectArgComponentIndex = -1;
+            public int intArg;
+            public float floatArg;
+            public string stringArg;
+            public bool boolArg;
         }
     }
 }

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 
 namespace ThiccTapeman.Movement
 {
@@ -15,6 +16,7 @@ namespace ThiccTapeman.Movement
         [SerializeField] private float flippedLocalX = 0f;
         [Header("Spear Visuals")]
         [SerializeField] private GameObject spearSprite;
+        [SerializeField] private Light2D spearLight;
         [SerializeField] private Transform armRoot;
         [SerializeField] private float aimingSpearLocalX = -1.1f;
         [SerializeField] private float minAimRotation = -60f;
@@ -46,6 +48,7 @@ namespace ThiccTapeman.Movement
             RebuildAnimatorList();
             RebuildSpriteRenderers();
             CacheArmBasePose();
+            CacheSpearLight();
         }
 
         private void OnValidate()
@@ -53,6 +56,7 @@ namespace ThiccTapeman.Movement
             RebuildAnimatorList();
             RebuildSpriteRenderers();
             CacheArmBasePose();
+            CacheSpearLight();
         }
 
         private void LateUpdate()
@@ -146,6 +150,10 @@ namespace ThiccTapeman.Movement
             }
 
             spearSprite.SetActive(visible);
+            if (spearLight != null)
+            {
+                spearLight.enabled = visible;
+            }
         }
 
         public void SetSpearAim(bool aiming, float chargePercent, Vector2 newAimDirection)
@@ -209,6 +217,16 @@ namespace ThiccTapeman.Movement
             Transform spearTransform = spearSprite.transform;
             spearBaseLocalPosition = spearTransform.localPosition;
             spearBaseLocalScale = spearTransform.localScale;
+        }
+
+        private void CacheSpearLight()
+        {
+            if (spearLight != null || spearSprite == null)
+            {
+                return;
+            }
+
+            spearLight = spearSprite.GetComponentInChildren<Light2D>(true);
         }
 
         private void CacheFlipRootData()

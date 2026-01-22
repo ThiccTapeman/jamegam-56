@@ -137,19 +137,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0fdbecabbd85fb742b9eec334f975837, type: 3}
   m_Name: 
   m_EditorClassIdentifier: thicctapeman.unity::ThiccTapeman.LevelSystem.PrefabValueOverrides
-  overrides:
-  - valueName: pointLightInnerAngle
-    target: {fileID: 3140346640906440023}
-  - valueName: pointLightOuterAngle
-    target: {fileID: 3140346640906440023}
-  - valueName: intensity
-    target: {fileID: 3140346640906440023}
-  - valueName: lightType
-    target: {fileID: 3140346640906440023}
-  - valueName: falloffStrength
-    target: {fileID: 3140346640906440023}
-  - valueName: color
-    target: {fileID: 3140346640906440023}
+  includeChildren: 1
 --- !u!1 &8394759631921894480
 GameObject:
   m_ObjectHideFlags: 0

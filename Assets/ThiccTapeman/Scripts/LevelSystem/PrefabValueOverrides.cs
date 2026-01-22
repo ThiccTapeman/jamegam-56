@@ -1,5 +1,3 @@
-using System;
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace ThiccTapeman.LevelSystem
@@ -9,13 +7,6 @@ namespace ThiccTapeman.LevelSystem
     /// </summary>
     public class PrefabValueOverrides : MonoBehaviour
     {
-        [Serializable]
-        public class ValueOverride
-        {
-            public string valueName;
-            public Component target;
-        }
-
-        public List<ValueOverride> overrides = new List<ValueOverride>();
+        public bool includeChildren = true;
     }
 }
