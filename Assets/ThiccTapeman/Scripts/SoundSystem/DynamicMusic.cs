@@ -42,7 +42,6 @@ public class DynamicMusic : MonoBehaviour
     private float darkBaseVolume;
     private float lightBaseVolume;
     private Coroutine introRoutine;
-    private static bool introPlayed;
 
     private void Awake()
     {
@@ -81,9 +80,8 @@ public class DynamicMusic : MonoBehaviour
             return;
         }
 
-        if (!introPlayed && !string.IsNullOrWhiteSpace(introMusicName))
+        if (!string.IsNullOrWhiteSpace(introMusicName))
         {
-            introPlayed = true;
             introRoutine = StartCoroutine(PlayIntroThenStartLoops());
             return;
         }
@@ -158,5 +156,29 @@ public class DynamicMusic : MonoBehaviour
         {
             lightSensor = FindFirstObjectByType<IsInLight>();
         }
+    }
+
+    public void StopMusic()
+    {
+        if (!isStarted) return;
+        isStarted = false;
+
+        if (introRoutine != null)
+        {
+            StopCoroutine(introRoutine);
+            introRoutine = null;
+        }
+
+        if (SoundManager.Instance != null)
+        {
+            SoundManager.Instance.StopMusicLayer(introLayerIndex, fadeSeconds);
+            SoundManager.Instance.StopMusicLayer(darkLayerIndex, fadeSeconds);
+            SoundManager.Instance.StopMusicLayer(lightLayerIndex, fadeSeconds);
+        }
+
+        darkSource = null;
+        lightSource = null;
+        darkBaseVolume = 0f;
+        lightBaseVolume = 0f;
     }
 }
