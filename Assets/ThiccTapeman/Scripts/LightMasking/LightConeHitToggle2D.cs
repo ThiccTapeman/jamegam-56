@@ -100,8 +100,8 @@ namespace ThiccTapeman.Mask
         public void RefreshTargets()
         {
             var gates = Object.FindObjectsByType<LightMaskColliderGate2D>(FindObjectsSortMode.None);
-            var sensors = Object.FindObjectsByType<IsInLight>(FindObjectsSortMode.None);
-            int total = gates.Length + sensors.Length;
+            var sensors = IsInLight.GetActiveSensors();
+            int total = gates.Length + sensors.Count;
             cachedTargets = new LightTarget[total];
 
             int index = 0;
@@ -109,9 +109,14 @@ namespace ThiccTapeman.Mask
             {
                 cachedTargets[index++] = new LightTarget { component = gates[i], target = gates[i] };
             }
-            for (int i = 0; i < sensors.Length; i++)
+            for (int i = 0; i < sensors.Count; i++)
             {
-                cachedTargets[index++] = new LightTarget { component = sensors[i], target = sensors[i] };
+                IsInLight sensor = sensors[i];
+                if (sensor == null)
+                {
+                    continue;
+                }
+                cachedTargets[index++] = new LightTarget { component = sensor, target = sensor };
             }
         }
 

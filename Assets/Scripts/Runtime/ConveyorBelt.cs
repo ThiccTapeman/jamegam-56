@@ -1,21 +1,38 @@
 
 using UnityEngine;
 using System.Collections.Generic;
+using ThiccTapeman.Mask;
 
 public class ConveyorBelt : MonoBehaviour
 {
+    public enum ActivityMode
+    {
+        ActiveInDark,
+        ActiveInLight,
+        AlwaysActive,
+        ActiveWithButton
+    }
+
     [Header("Conveyor Settings")]
     public Vector3 conveyorDirection = Vector3.right;
     public float conveyorSpeed = 25f;
     public float kinematicObjectSpeed = 2f; 
     public LayerMask affectedLayers = -1;
+
+    [Header("Light Sensors")]
+    public List<IsInLight> sensorPool = new List<IsInLight>();
+    public ActivityMode activityMode = ActivityMode.ActiveInLight;
     
     private List<Rigidbody2D> physicsObjects = new List<Rigidbody2D>(); 
     private List<Transform> kinematicObjects = new List<Transform>(); 
+    private readonly List<IsInLight> freeSensors = new List<IsInLight>();
+    private readonly Dictionary<Transform, IsInLight> assignedSensors = new Dictionary<Transform, IsInLight>();
+    private bool buttonActive;
 
     void Start()
     {
         conveyorDirection = conveyorDirection.normalized;
+        RefreshSensorPool();
     }
 
     void FixedUpdate()
@@ -24,8 +41,11 @@ public class ConveyorBelt : MonoBehaviour
         {
             if (rb != null && !rb.isKinematic)
             {
-                Vector2 force2D = new Vector2(conveyorDirection.x, conveyorDirection.y) * conveyorSpeed;
-                rb.AddForce(force2D, ForceMode2D.Force);
+                if (CanMoveObject(rb.transform))
+                {
+                    Vector2 force2D = new Vector2(conveyorDirection.x, conveyorDirection.y) * conveyorSpeed;
+                    rb.AddForce(force2D, ForceMode2D.Force);
+                }
             }
             else if (rb != null && rb.isKinematic)
             {
@@ -48,11 +68,14 @@ public class ConveyorBelt : MonoBehaviour
         {
             if (obj != null)
             {
-                obj.position += movement;
+                if (CanMoveObject(obj))
+                {
+                    obj.position += movement;
+                }
             }
         }
         
-        kinematicObjects.RemoveAll(t => t == null);
+        CleanupNulls();
     }
 
     void OnTriggerEnter2D(Collider2D other)
@@ -85,6 +108,8 @@ public class ConveyorBelt : MonoBehaviour
                     kinematicObjects.Add(other.transform);
                 }
             }
+
+            EnsureSensorAssigned(other.transform);
         }
     }
 
@@ -100,6 +125,185 @@ public class ConveyorBelt : MonoBehaviour
         if (kinematicObjects.Contains(other.transform))
         {
             kinematicObjects.Remove(other.transform);
+        }
+
+        ReleaseSensor(other.transform);
+    }
+
+    private void RefreshSensorPool()
+    {
+        freeSensors.Clear();
+        for (int i = 0; i < sensorPool.Count; i++)
+        {
+            IsInLight sensor = sensorPool[i];
+            if (sensor == null) continue;
+            if (!freeSensors.Contains(sensor))
+            {
+                freeSensors.Add(sensor);
+            }
+            if (sensor.transform.parent != transform)
+            {
+                sensor.transform.SetParent(transform, false);
+            }
+        }
+    }
+
+    private void EnsureSensorAssigned(Transform target)
+    {
+        if (target == null || assignedSensors.ContainsKey(target))
+        {
+            return;
+        }
+
+        if (freeSensors.Count == 0)
+        {
+            return;
+        }
+
+        IsInLight sensor = freeSensors[0];
+        freeSensors.RemoveAt(0);
+        assignedSensors[target] = sensor;
+        sensor.transform.SetParent(target, false);
+        sensor.transform.localPosition = Vector3.zero;
+        sensor.transform.localRotation = Quaternion.identity;
+    }
+
+    private void ReleaseSensor(Transform target)
+    {
+        if (target == null)
+        {
+            return;
+        }
+
+        if (!assignedSensors.TryGetValue(target, out IsInLight sensor))
+        {
+            return;
+        }
+
+        assignedSensors.Remove(target);
+        if (sensor != null)
+        {
+            sensor.transform.SetParent(transform, false);
+            sensor.transform.localPosition = Vector3.zero;
+            sensor.transform.localRotation = Quaternion.identity;
+            if (!freeSensors.Contains(sensor))
+            {
+                freeSensors.Add(sensor);
+            }
+        }
+    }
+
+    private bool CanMoveObject(Transform target)
+    {
+        if (target == null)
+        {
+            return false;
+        }
+
+        if (activityMode == ActivityMode.AlwaysActive)
+        {
+            return true;
+        }
+
+        if (activityMode == ActivityMode.ActiveWithButton)
+        {
+            return buttonActive;
+        }
+
+        if (!assignedSensors.TryGetValue(target, out IsInLight sensor))
+        {
+            EnsureSensorAssigned(target);
+            assignedSensors.TryGetValue(target, out sensor);
+        }
+
+        if (sensor == null)
+        {
+            return false;
+        }
+
+        bool isLit = sensor.IsLit;
+        return activityMode == ActivityMode.ActiveInLight ? isLit : !isLit;
+    }
+
+    public void OnButtonOn()
+    {
+        buttonActive = true;
+    }
+
+    public void OnButtonOff()
+    {
+        buttonActive = false;
+    }
+
+    public bool IsConveyorActive()
+    {
+        if (activityMode == ActivityMode.AlwaysActive)
+        {
+            return true;
+        }
+
+        if (activityMode == ActivityMode.ActiveWithButton)
+        {
+            return buttonActive;
+        }
+
+        bool isLit = GetConveyorLightState();
+        return activityMode == ActivityMode.ActiveInLight ? isLit : !isLit;
+    }
+
+    public bool GetConveyorLightState()
+    {
+        IsInLight sensor = GetAnySensor();
+        return sensor != null && sensor.IsLit;
+    }
+
+    private IsInLight GetAnySensor()
+    {
+        foreach (var entry in assignedSensors)
+        {
+            if (entry.Key == null || entry.Value == null) continue;
+            return entry.Value;
+        }
+
+        for (int i = 0; i < sensorPool.Count; i++)
+        {
+            IsInLight sensor = sensorPool[i];
+            if (sensor != null)
+            {
+                return sensor;
+            }
+        }
+
+        return null;
+    }
+
+    private void CleanupNulls()
+    {
+        for (int i = kinematicObjects.Count - 1; i >= 0; i--)
+        {
+            if (kinematicObjects[i] == null)
+            {
+                kinematicObjects.RemoveAt(i);
+            }
+        }
+
+        for (int i = physicsObjects.Count - 1; i >= 0; i--)
+        {
+            Rigidbody2D rb = physicsObjects[i];
+            if (rb == null)
+            {
+                physicsObjects.RemoveAt(i);
+            }
+        }
+
+        var assignedKeys = new List<Transform>(assignedSensors.Keys);
+        for (int i = 0; i < assignedKeys.Count; i++)
+        {
+            Transform key = assignedKeys[i];
+            if (key == null)
+            {
+                ReleaseSensor(key);
+            }
         }
     }
 }

@@ -33,11 +33,18 @@ namespace ThiccTapeman.Enemies
         [SerializeField] private string deathStateName = "Dead";
         [SerializeField] private bool disableAnimatorOnHide = true;
 
+        [Header("Damage Flash")]
+        [SerializeField] private SpriteRenderer[] flashRenderers;
+        [SerializeField] private Color flashColor = new Color(1f, 0f, 0f, 1f);
+        [SerializeField, Min(0f)] private float flashFadeSeconds = 0.2f;
+
         private Enemy enemy;
         private EnemyHealth health;
         private Rigidbody2D rb;
         private Collider2D cachedCollider;
         private Coroutine hideRoutine;
+        private Coroutine flashRoutine;
+        private Color[] originalFlashColors;
 
         private void Awake()
         {
@@ -45,6 +52,7 @@ namespace ThiccTapeman.Enemies
             rb = GetComponent<Rigidbody2D>();
             cachedCollider = GetComponent<Collider2D>();
             health = GetComponentInChildren<EnemyHealth>();
+            CacheFlashRenderers();
         }
 
         private void OnEnable()
@@ -80,23 +88,14 @@ namespace ThiccTapeman.Enemies
 
             Vector2 velocity = rb.linearVelocity;
             bool moving = Mathf.Abs(velocity.x) > walkSpeedThreshold;
-            bool isAirEnemy = enemy != null && enemy.IsAirEnemy;
-
-            bool grounded = !isAirEnemy && IsGrounded();
-            bool falling = !isAirEnemy && !grounded && velocity.y < fallSpeedThreshold;
-
-            if (!isAirEnemy && !grounded && moving)
-            {
-                falling = false;
-            }
 
             SetBoolIfValid(walkingBool, moving);
-            SetBoolIfValid(fallingBool, falling);
         }
 
         private void HandleDamaged(int current, int max)
         {
             TriggerIfValid(takingDamageTrigger);
+            StartDamageFlash();
         }
 
         private void HandleDied()
@@ -195,6 +194,92 @@ namespace ThiccTapeman.Enemies
             {
                 if (primaryAnimator != null) primaryAnimator.enabled = false;
                 if (secondaryAnimator != null) secondaryAnimator.enabled = false;
+            }
+        }
+
+        private void CacheFlashRenderers()
+        {
+            if (flashRenderers == null || flashRenderers.Length == 0)
+            {
+                flashRenderers = GetComponentsInChildren<SpriteRenderer>(true);
+            }
+
+            if (flashRenderers == null || flashRenderers.Length == 0)
+            {
+                originalFlashColors = null;
+                return;
+            }
+
+            originalFlashColors = new Color[flashRenderers.Length];
+            for (int i = 0; i < flashRenderers.Length; i++)
+            {
+                originalFlashColors[i] = flashRenderers[i] != null ? flashRenderers[i].color : Color.white;
+            }
+        }
+
+        private void StartDamageFlash()
+        {
+            if (flashRenderers == null || flashRenderers.Length == 0)
+            {
+                CacheFlashRenderers();
+            }
+            if (flashRenderers == null || flashRenderers.Length == 0) return;
+
+            if (flashRoutine != null)
+            {
+                StopCoroutine(flashRoutine);
+            }
+            flashRoutine = StartCoroutine(FlashRoutine());
+        }
+
+        private IEnumerator FlashRoutine()
+        {
+            if (originalFlashColors == null || originalFlashColors.Length != flashRenderers.Length)
+            {
+                CacheFlashRenderers();
+            }
+
+            for (int i = 0; i < flashRenderers.Length; i++)
+            {
+                if (flashRenderers[i] != null)
+                {
+                    flashRenderers[i].color = flashColor;
+                }
+            }
+
+            if (flashFadeSeconds <= 0f)
+            {
+                RestoreFlashColors();
+                yield break;
+            }
+
+            float elapsed = 0f;
+            while (elapsed < flashFadeSeconds)
+            {
+                elapsed += Time.deltaTime;
+                float t = Mathf.Clamp01(elapsed / flashFadeSeconds);
+                for (int i = 0; i < flashRenderers.Length; i++)
+                {
+                    var renderer = flashRenderers[i];
+                    if (renderer == null) continue;
+                    Color start = flashColor;
+                    Color end = originalFlashColors != null && i < originalFlashColors.Length ? originalFlashColors[i] : Color.white;
+                    renderer.color = Color.Lerp(start, end, t);
+                }
+                yield return null;
+            }
+
+            RestoreFlashColors();
+        }
+
+        private void RestoreFlashColors()
+        {
+            if (flashRenderers == null || flashRenderers.Length == 0) return;
+            for (int i = 0; i < flashRenderers.Length; i++)
+            {
+                if (flashRenderers[i] == null) continue;
+                Color target = originalFlashColors != null && i < originalFlashColors.Length ? originalFlashColors[i] : Color.white;
+                flashRenderers[i].color = target;
             }
         }
 

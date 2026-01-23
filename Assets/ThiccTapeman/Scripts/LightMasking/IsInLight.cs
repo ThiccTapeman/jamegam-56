@@ -6,6 +6,7 @@ namespace ThiccTapeman.Mask
     [RequireComponent(typeof(Collider2D))]
     public class IsInLight : MonoBehaviour, ILightMaskTarget
     {
+        private static readonly List<IsInLight> ActiveSensors = new List<IsInLight>();
         public Collider2D targetCollider;
 
         private readonly HashSet<int> activeLights = new HashSet<int>();
@@ -19,6 +20,20 @@ namespace ThiccTapeman.Mask
             {
                 targetCollider = GetComponent<Collider2D>();
             }
+            if (!ActiveSensors.Contains(this))
+            {
+                ActiveSensors.Add(this);
+            }
+        }
+
+        private void OnDisable()
+        {
+            ActiveSensors.Remove(this);
+        }
+
+        public static IReadOnlyList<IsInLight> GetActiveSensors()
+        {
+            return ActiveSensors;
         }
 
         public void SetLightState(int lightId, bool inLight)

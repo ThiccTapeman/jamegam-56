@@ -177,7 +177,7 @@ Rigidbody2D:
   m_Interpolate: 0
   m_SleepingMode: 1
   m_CollisionDetection: 0
-  m_Constraints: 0
+  m_Constraints: 4
 --- !u!114 &229899253257355143
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -344,6 +344,11 @@ MonoBehaviour:
   hideDelaySeconds: 0.05
   deathStateName: Dead
   disableAnimatorOnHide: 1
+  flashRenderers:
+  - {fileID: 1160738848191345875}
+  - {fileID: 1598155875977199465}
+  flashColor: {r: 1, g: 0, b: 0, a: 1}
+  flashFadeSeconds: 0.2
 --- !u!1 &6806314887357353057
 GameObject:
   m_ObjectHideFlags: 0

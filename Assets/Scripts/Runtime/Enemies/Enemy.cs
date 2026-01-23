@@ -133,6 +133,11 @@ namespace ThiccTapeman.Enemies
         private void OnEnable()
         {
             EnemyManager.GetInstance().Register(this);
+            isDead = false;
+            if (rbCollider != null)
+            {
+                rbCollider.enabled = true;
+            }
             if (health != null)
             {
                 health.OnDied.AddListener(SetDead);
@@ -739,6 +744,10 @@ namespace ThiccTapeman.Enemies
             isAlerted = false;
             returningToStart = false;
             weakPatternState = WeakPatternState.Approach;
+            if (rbCollider != null)
+            {
+                rbCollider.enabled = false;
+            }
             if (rb != null)
             {
                 rb.linearVelocity = Vector2.zero;

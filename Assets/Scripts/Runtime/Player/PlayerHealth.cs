@@ -24,6 +24,7 @@ namespace ThiccTapeman.Player
         public int MaxHealth => maxHealth;
         public int CurrentHealth => currentHealth;
         public bool IsAlive => currentHealth > 0;
+        public HealthChangedEvent OnDamaged => onDamaged;
 
         private void OnEnable()
         {

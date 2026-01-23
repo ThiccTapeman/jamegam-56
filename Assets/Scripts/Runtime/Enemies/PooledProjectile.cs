@@ -1,4 +1,5 @@
 using UnityEngine;
+using ThiccTapeman.Player;
 
 namespace ThiccTapeman.Enemies
 {
@@ -7,12 +8,14 @@ namespace ThiccTapeman.Enemies
         [SerializeField, Min(0f)] private float lifetimeSeconds = 6f;
         [SerializeField] private bool despawnOnCollision = true;
         [SerializeField] private bool despawnOnTrigger = true;
+        [SerializeField, Min(0)] private int damage = 1;
 
         private ProjectilePool pool;
         private int poolKey;
         private float spawnTime;
         private bool despawned;
         private Rigidbody2D rb;
+        private bool hasDamaged;
 
         public void Initialize(ProjectilePool owner, int key)
         {
@@ -28,6 +31,7 @@ namespace ThiccTapeman.Enemies
         private void OnEnable()
         {
             despawned = false;
+            hasDamaged = false;
             spawnTime = Time.time;
         }
 
@@ -42,14 +46,28 @@ namespace ThiccTapeman.Enemies
 
         private void OnCollisionEnter2D(Collision2D collision)
         {
+            TryDamage(collision.collider);
             if (!despawnOnCollision) return;
             Despawn();
         }
 
         private void OnTriggerEnter2D(Collider2D other)
         {
+            TryDamage(other);
             if (!despawnOnTrigger) return;
             Despawn();
+        }
+
+        private void TryDamage(Collider2D other)
+        {
+            if (hasDamaged || damage <= 0) return;
+            if (other == null) return;
+
+            var playerHealth = other.GetComponentInParent<PlayerHealth>();
+            if (playerHealth == null) return;
+
+            hasDamaged = true;
+            playerHealth.TakeDamage(damage);
         }
 
         private void Despawn()
