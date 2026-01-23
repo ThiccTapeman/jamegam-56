@@ -28,7 +28,7 @@ Material:
     - _EdgeFade: 1
     - _EdgeFadeAngle: 0.1
     - _EdgeFadeWidth: 1.62
-    - _FalloffSteps: 3.4
+    - _FalloffSteps: 7.1
     - _PixelateEdges: 0
     - _PixelateFalloff: 0.76
     - _PixelateSteps: 2
