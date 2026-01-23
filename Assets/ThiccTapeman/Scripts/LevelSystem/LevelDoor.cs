@@ -14,13 +14,13 @@ namespace ThiccTapeman.LevelSystem
         public void OnOpen()
         {
             SetOpened(true);
-            collider.enabled = true;
+            collider.enabled = false;
         }
 
         public void OnClose()
         {
             SetOpened(false);
-            collider.enabled = false;
+            collider.enabled = true;
         }
 
         private void SetOpened(bool value)
