@@ -213,7 +213,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: d5417049facda3743a555f777086e56b, type: 2}
+  - {fileID: 2100000, guid: dca2d47676d9d6448b1472a443714092, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -253,7 +253,7 @@ MonoBehaviour:
   shadowCasterLayerMask:
     serializedVersion: 2
     m_Bits: 4294967295
-  maskMaterial: {fileID: 2100000, guid: d5417049facda3743a555f777086e56b, type: 2}
+  maskMaterial: {fileID: 2100000, guid: dca2d47676d9d6448b1472a443714092, type: 2}
   hardMask: 0
   forceSoftFalloff: 1
   useLightIntensity: 1
@@ -263,7 +263,7 @@ MonoBehaviour:
   falloffExponent: 1
   falloffBoost: 0.65
   overrideFreeformFalloff: 0
-  freeformFalloffSize: 0.25
+  freeformFalloffSize: 0
   useMaterialFalloffOnly: 0
   clampFalloffToMaterial: 0
   miterLimit: 2

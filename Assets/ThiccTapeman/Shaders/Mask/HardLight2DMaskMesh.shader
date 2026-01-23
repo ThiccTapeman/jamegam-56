@@ -83,10 +83,10 @@ Shader "Hidden/ThiccTapeman/HardLight2DMaskMesh"
                 }
                 float2 toPoint = worldPos - _LightPos.xy;
                 float dist = length(toPoint);
-                float mask;
+                float radialMask;
                 if (_HardMask > 0.5)
                 {
-                    mask = dist <= _OuterRadius ? 1.0 : 0.0;
+                    radialMask = dist <= _OuterRadius ? 1.0 : 0.0;
                 }
                 else
                 {
@@ -96,8 +96,11 @@ Shader "Hidden/ThiccTapeman/HardLight2DMaskMesh"
                     float eased = smoothstep(0.0, 1.0, radial);
                     float blended = lerp(radial, eased, saturate(_FalloffIntensity));
                     float exponent = max(_FalloffExponent, 0.001);
-                    mask = pow(blended, exponent) * max(_FalloffBoost, 0.0);
+                    radialMask = pow(blended, exponent) * max(_FalloffBoost, 0.0);
                 }
+
+                float angleMask = 1.0;
+                float angleEdgeMask = 1.0;
                 if (_UseAngle > 0.5)
                 {
                     float2 dir = normalize(toPoint);
@@ -106,29 +109,39 @@ Shader "Hidden/ThiccTapeman/HardLight2DMaskMesh"
                     float halfOuter = radians(_OuterAngle * 0.5);
                     float angDenom = max(halfOuter - halfInner, 0.0001);
                     float angT = saturate((angle - halfInner) / angDenom);
-                    float angular = 1.0 - angT;
-                    mask *= angular;
+                    angleMask = 1.0 - angT;
                     if (_EdgeFade > 0.001)
                     {
                         float edgeAngle = radians(max(_EdgeFadeAngle, 0.1));
                         float angEdge = saturate((halfOuter - angle) / edgeAngle);
-                        mask *= lerp(1.0, angEdge, saturate(_EdgeFade));
+                        angleEdgeMask = lerp(1.0, angEdge, saturate(_EdgeFade));
                     }
                 }
+
+                float radialEdgeMask = 1.0;
                 if (_EdgeFade > 0.001)
                 {
                     float edgeW = max(_EdgeFadeWidth, 0.0001);
                     float radialEdge = saturate((_OuterRadius - dist) / edgeW);
-                    mask *= lerp(1.0, radialEdge, saturate(_EdgeFade));
+                    radialEdgeMask = lerp(1.0, radialEdge, saturate(_EdgeFade));
                 }
+
+                if (_PixelateFalloff > 0.5 && _HardMask < 0.5)
+                {
+                    float steps = max(_FalloffSteps, 2.0);
+                    radialMask = floor(radialMask * steps) / steps;
+                }
+
+                float mask = radialMask * angleMask * angleEdgeMask * radialEdgeMask;
                 if (_PixelateEdges > 0.5)
                 {
                     float steps = max(_PixelateSteps, 2.0);
                     float quant = floor(mask * steps) / steps;
                     mask = lerp(mask, quant, saturate(_PixelateStrength));
                 }
+
                 float falloffAlpha = i.color.a;
-                if (_PixelateFalloff > 0.5)
+                if (_PixelateFalloff > 0.5 && _HardMask > 0.5)
                 {
                     float steps = max(_FalloffSteps, 2.0);
                     falloffAlpha = floor(falloffAlpha * steps) / steps;

@@ -25,15 +25,15 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _EdgeFade: 0
+    - _EdgeFade: 1
     - _EdgeFadeAngle: 0.1
-    - _EdgeFadeWidth: 2.89
-    - _FalloffSteps: 5.5
+    - _EdgeFadeWidth: 1.62
+    - _FalloffSteps: 3.4
     - _PixelateEdges: 0
-    - _PixelateFalloff: 1
+    - _PixelateFalloff: 0.76
     - _PixelateSteps: 2
     - _PixelateStrength: 1
-    - _PixelateWorld: 0
+    - _PixelateWorld: -2.78
     - _WorldPixelSize: 0.01
     m_Colors: []
   m_BuildTextureStacks: []

@@ -54,6 +54,9 @@ MonoBehaviour:
     m_Bits: 264000
   enableDebug: 1
   rotationOffset: -90
+  recallSpeed: 18
+  recallReachDistance: 0.2
+  landedLightFadeTime: 0.25
 --- !u!50 &1426059982977288117
 Rigidbody2D:
   serializedVersion: 5

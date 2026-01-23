@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections;
 
 namespace ThiccTapeman.Enemies
 {
@@ -26,10 +27,17 @@ namespace ThiccTapeman.Enemies
         [SerializeField] private Vector2 groundCheckOffset = new Vector2(0f, -0.1f);
         [SerializeField] private float groundCheckDistance = 0.2f;
 
+        [Header("Death Visuals")]
+        [SerializeField] private bool hideOnDeath = true;
+        [SerializeField] private float hideDelaySeconds = 0f;
+        [SerializeField] private string deathStateName = "Dead";
+        [SerializeField] private bool disableAnimatorOnHide = true;
+
         private Enemy enemy;
         private EnemyHealth health;
         private Rigidbody2D rb;
         private Collider2D cachedCollider;
+        private Coroutine hideRoutine;
 
         private void Awake()
         {
@@ -94,6 +102,14 @@ namespace ThiccTapeman.Enemies
         private void HandleDied()
         {
             SetBoolIfValid(deadBool, true);
+            if (hideOnDeath)
+            {
+                if (hideRoutine != null)
+                {
+                    StopCoroutine(hideRoutine);
+                }
+                hideRoutine = StartCoroutine(HideAfterDeathAnimation());
+            }
         }
 
         private bool IsGrounded()
@@ -157,6 +173,70 @@ namespace ThiccTapeman.Enemies
             if (secondaryAnimator != null)
             {
                 secondaryAnimator.SetTrigger(name);
+            }
+        }
+
+        private IEnumerator HideAfterDeathAnimation()
+        {
+            float primaryDuration = GetDeathAnimationDuration(primaryAnimator);
+            float secondaryDuration = GetDeathAnimationDuration(secondaryAnimator);
+            float waitSeconds = Mathf.Max(primaryDuration, secondaryDuration);
+            if (waitSeconds > 0f)
+            {
+                yield return new WaitForSeconds(waitSeconds);
+            }
+            if (hideDelaySeconds > 0f)
+            {
+                yield return new WaitForSeconds(hideDelaySeconds);
+            }
+
+            SetRenderersVisible(false);
+            if (disableAnimatorOnHide)
+            {
+                if (primaryAnimator != null) primaryAnimator.enabled = false;
+                if (secondaryAnimator != null) secondaryAnimator.enabled = false;
+            }
+        }
+
+        private float GetDeathAnimationDuration(Animator animator)
+        {
+            if (animator == null)
+            {
+                return 0f;
+            }
+
+            var controller = animator.runtimeAnimatorController;
+            if (controller != null && controller.animationClips != null)
+            {
+                float clipLength = 0f;
+                for (int i = 0; i < controller.animationClips.Length; i++)
+                {
+                    AnimationClip clip = controller.animationClips[i];
+                    if (clip == null) continue;
+                    if (string.IsNullOrWhiteSpace(deathStateName)) continue;
+                    if (clip.name == deathStateName || clip.name.Contains(deathStateName))
+                    {
+                        clipLength = Mathf.Max(clipLength, clip.length);
+                    }
+                }
+                if (clipLength > 0f)
+                {
+                    return clipLength;
+                }
+            }
+
+            AnimatorStateInfo state = animator.IsInTransition(0)
+                ? animator.GetNextAnimatorStateInfo(0)
+                : animator.GetCurrentAnimatorStateInfo(0);
+            return state.length > 0f ? state.length : 0f;
+        }
+
+        private void SetRenderersVisible(bool visible)
+        {
+            var renderers = GetComponentsInChildren<Renderer>(true);
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                renderers[i].enabled = visible;
             }
         }
     }

@@ -405,6 +405,10 @@ MonoBehaviour:
     m_Bits: 1792
   groundCheckOffset: {x: 0, y: -0.9}
   groundCheckDistance: 0.2
+  hideOnDeath: 1
+  hideDelaySeconds: 0.4
+  deathStateName: Dead
+  disableAnimatorOnHide: 1
 --- !u!1 &8477384443258672231
 GameObject:
   m_ObjectHideFlags: 0
