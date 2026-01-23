@@ -162,10 +162,10 @@ namespace ThiccTapeman.Combat
 
             if (Time.time - startTime < startupDelay) return;
 
-            // Auto-recall spear after timeout ONLY if it's not stuck
+            // Auto-recall spear after timeout ONLY if it's not stuck or already returning
             if (currentSpear != null && Time.time - spearThrownTime > spearReturnTime)
             {
-                if (currentSpearScript != null && !currentSpearScript.IsStuck)
+                if (currentSpearScript != null && !currentSpearScript.IsStuck && !currentSpearScript.IsReturning)
                 {
                     if (enableDebug) Debug.Log("Auto-recalling spear after timeout (not stuck)");
                     RecallSpear();
@@ -223,6 +223,7 @@ namespace ThiccTapeman.Combat
             Vector3 startPos = firePoint.position;
             Vector3 currentPos = startPos;
             Vector2 currentVel = velocity;
+            const int subcastsPerStep = 4;
 
             // Simulate physics for trajectory points
             for (int i = 0; i < trajectoryPoints; i++)
@@ -231,20 +232,38 @@ namespace ThiccTapeman.Combat
 
                 currentVel += Physics2D.gravity * trajectoryTimeStep;
 
-                currentPos += (Vector3)currentVel * trajectoryTimeStep;
+                Vector3 step = (Vector3)currentVel * trajectoryTimeStep;
+                Vector3 stepStart = currentPos;
+                Vector3 stepEnd = currentPos + step;
 
-                //this isnt working idk why
-                RaycastHit2D hit = Physics2D.Raycast(trajectoryLine.GetPosition(i), currentVel.normalized,
-                    currentVel.magnitude * trajectoryTimeStep, ~aimLayerMask);
-
-                if (hit.collider != null)
+                bool hitSomething = false;
+                for (int s = 1; s <= subcastsPerStep; s++)
                 {
-                    for (int j = i + 1; j < trajectoryPoints; j++)
+                    float t0 = (s - 1) / (float)subcastsPerStep;
+                    float t1 = s / (float)subcastsPerStep;
+                    Vector3 segStart = Vector3.Lerp(stepStart, stepEnd, t0);
+                    Vector3 segEnd = Vector3.Lerp(stepStart, stepEnd, t1);
+                    Vector2 segDir = (segEnd - segStart);
+                    float segDist = segDir.magnitude;
+                    if (segDist <= 0.0001f) continue;
+
+                    RaycastHit2D hit = Physics2D.Raycast(segStart, segDir.normalized, segDist, ~aimLayerMask);
+                    if (hit.collider != null)
                     {
-                        trajectoryLine.SetPosition(j, hit.point);
+                        int startFill = Mathf.Min(i + 1, trajectoryPoints - 1);
+                        for (int j = startFill; j < trajectoryPoints; j++)
+                        {
+                            trajectoryLine.SetPosition(j, hit.point);
+                        }
+                        currentPos = hit.point;
+                        hitSomething = true;
+                        break;
                     }
-                    break;
                 }
+
+                if (hitSomething) break;
+
+                currentPos = stepEnd;
             }
         }
 
@@ -268,6 +287,10 @@ namespace ThiccTapeman.Combat
                     {
                         if (enableDebug) Debug.Log("Recalling stuck spear");
                         RecallSpear();
+                    }
+                    else if (currentSpearScript != null && currentSpearScript.IsReturning)
+                    {
+                        if (enableDebug) Debug.Log("Spear already returning");
                     }
                     else if (enableDebug)
                     {
@@ -350,6 +373,10 @@ namespace ThiccTapeman.Combat
             );
 
             currentSpearScript = currentSpear.GetComponent<Spear>();
+            if (currentSpearScript != null)
+            {
+                currentSpearScript.OnReturned = HandleSpearReturned;
+            }
             currentSpearScript.Throw(direction * force);
             spearThrownTime = Time.time;
         }
@@ -393,11 +420,35 @@ namespace ThiccTapeman.Combat
 
             if (enableDebug) Debug.Log("Recalling spear");
 
-            SetVisualSpearVisible(true);
+            SetVisualSpearVisible(false);
 
-            Destroy(currentSpear);
-            currentSpear = null;
-            currentSpearScript = null;
+            if (currentSpearScript != null && !currentSpearScript.IsReturning)
+            {
+                currentSpearScript.BeginRecall(firePoint);
+            }
+            else if (currentSpearScript == null)
+            {
+                Destroy(currentSpear);
+                currentSpear = null;
+                currentSpearScript = null;
+                SetVisualSpearVisible(true);
+            }
+        }
+
+        private void HandleSpearReturned(Spear spear)
+        {
+            if (spear == null) return;
+
+            if (enableDebug) Debug.Log("Spear returned to player");
+
+            if (currentSpear == spear.gameObject)
+            {
+                Destroy(currentSpear);
+                currentSpear = null;
+                currentSpearScript = null;
+            }
+
+            SetVisualSpearVisible(true);
         }
 
         private void SetVisualSpearVisible(bool visible)
