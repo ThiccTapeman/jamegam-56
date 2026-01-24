@@ -24,10 +24,10 @@ namespace ThiccTapeman.Combat
         [SerializeField] private LayerMask enemyLayer;
 
         [Header("Throwing")]
-        [SerializeField] private float minThrowForce = 6f;
-        [SerializeField] private float maxThrowForce = 18f;
+        [SerializeField] private float minThrowForce = 20f;
+        [SerializeField] private float maxThrowForce = 30f;
         [SerializeField] private float maxChargeTime = 1.25f;
-        [SerializeField] private float spearReturnTime = 10f; //failsafe
+        [SerializeField] private float spearReturnTime = 50f; //failsafe
 
         [Header("Trajectory Indicator")]
         [SerializeField] private LineRenderer trajectoryLine;
