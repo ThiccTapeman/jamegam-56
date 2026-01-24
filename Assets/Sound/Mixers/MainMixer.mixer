@@ -81,12 +81,14 @@ AudioMixerController:
   m_SuspendThreshold: -80
   m_EnableSuspend: 1
   m_UpdateMode: 0
-  m_ExposedParameters: []
+  m_ExposedParameters:
+  - guid: f8e96bf2c5de1a54ba7548b279bede7f
+    name: UnderwaterLowpass
   m_AudioMixerGroupViews:
   - guids:
     - 88db022bb480a0844a5fa98dae28b6ef
-    - cd90775ad8c664a48a68ad7b7a8d6f0d
     - 64e6a81337005174aa4d3421b9fe4b70
+    - cd90775ad8c664a48a68ad7b7a8d6f0d
     - cc251efff33cddb4f942004317cf4481
     - e6dc883a31e8a4f4c92759174fed7f30
     name: View
@@ -139,7 +141,10 @@ AudioMixerSnapshotController:
   m_AudioMixer: {fileID: 24100000}
   m_SnapshotID: 0994e85a4f3aab74b9afa547ebb30e15
   m_FloatValues:
+    f8e96bf2c5de1a54ba7548b279bede7f: 4880
+    d47411e678727cb49bf7842e79c89a7c: 1
     a90efe0b8bdfecc49a199ff5bcd9d079: 22000
+    86c353ac8322f914a83893bb9195e364: 0
   m_TransitionOverrides: {}
 --- !u!244 &1410322976708239701
 AudioMixerEffectController:

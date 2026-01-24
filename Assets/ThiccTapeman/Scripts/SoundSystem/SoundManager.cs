@@ -13,14 +13,17 @@ public class SoundManager : MonoBehaviour
     [Header("SFX")]
     [SerializeField] private int sfxPoolSize = 24;
     [SerializeField] private Transform sfxRoot;
+    [SerializeField] private AudioMixerGroup defaultSfxMixer;
 
     [Header("Music")]
     [SerializeField] private Transform musicRoot;
     [SerializeField, Min(1)] private int musicLayerCount = 3;
+    [SerializeField] private AudioMixerGroup defaultMusicMixer;
 
     [Header("Narration")]
     [SerializeField] private int narrationPoolSize = 2;
     [SerializeField] private Transform narrationRoot;
+    [SerializeField] private AudioMixerGroup defaultNarrationMixer;
 
     [Header("Lifecycle")]
     [SerializeField] private bool persistAcrossScenes = true;
@@ -161,7 +164,7 @@ public class SoundManager : MonoBehaviour
         source.spatialBlend = spatialBlend;
         source.minDistance = minDistance;
         source.maxDistance = maxDistance;
-        source.outputAudioMixerGroup = mixerGroup;
+        source.outputAudioMixerGroup = mixerGroup != null ? mixerGroup : defaultSfxMixer;
         source.Play();
         return source;
     }
@@ -224,7 +227,7 @@ public class SoundManager : MonoBehaviour
         source.pitch = Random.Range(music.pitchRange.x, music.pitchRange.y);
         source.loop = loopOverride ?? music.loop;
         source.spatialBlend = 0f;
-        source.outputAudioMixerGroup = music.mixerGroup;
+        source.outputAudioMixerGroup = music.mixerGroup != null ? music.mixerGroup : defaultMusicMixer;
         if (music.introClip != null && music.loopClip != null)
         {
             source.loop = false;
@@ -634,7 +637,7 @@ public class SoundManager : MonoBehaviour
                 source.spatialBlend = group.spatialBlend;
                 source.minDistance = group.minDistance;
                 source.maxDistance = group.maxDistance;
-                source.outputAudioMixerGroup = group.mixerGroup;
+                source.outputAudioMixerGroup = group.mixerGroup != null ? group.mixerGroup : defaultNarrationMixer;
                 source.Play();
 
                 float duration = source.clip.length / Mathf.Max(0.01f, Mathf.Abs(source.pitch));

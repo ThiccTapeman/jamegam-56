@@ -15606,8 +15606,8 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 2048
   particleManager: {fileID: 1403199708924108511}
-  lowpassMixerGroup: {fileID: 5230264487981459580, guid: 37f5b9e5142dc1e46aa210bff0cef3a8, type: 2}
-  lowpassParam: LowpassCutoff
+  lowpassMixerGroup: {fileID: 24300002, guid: 37f5b9e5142dc1e46aa210bff0cef3a8, type: 2}
+  lowpassParam: UnderwaterLowpass
   inWaterCutoff: 800
   outOfWaterCutoff: 22000
   filterFadeSeconds: 0.2
