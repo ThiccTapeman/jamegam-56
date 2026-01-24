@@ -14,7 +14,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: thicctapeman.unity::ThiccTapeman.LevelSystem.LevelSectionSO
   sectionId: 
   localBounds:
-    m_Center: {x: 0, y: 0, z: 0}
-    m_Extent: {x: 0, y: 0, z: 0}
-  tilemapLayers: []
+    m_Center: {x: -23.9641, y: -21.30294, z: 0.5}
+    m_Extent: {x: 0, y: 0, z: 0.5}
+  tilemapLayers:
+  - name: Tilemaps
+    origin: {x: 0, y: 0, z: 0}
+    size: {x: 0, y: 0, z: 1}
+    tiles: []
+    localPosition: {x: 0, y: 0, z: 0}
+    localEulerAngles: {x: -0, y: 0, z: 0}
+    localScale: {x: 1, y: 1, z: 1}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    tileAnchor: {x: 0.5, y: 0.5, z: 0}
+    unityLayer: 0
+    sortingLayerId: 0
+    sortingOrder: 0
+    hasTilemapCollider: 0
   prefabPlacements: []
