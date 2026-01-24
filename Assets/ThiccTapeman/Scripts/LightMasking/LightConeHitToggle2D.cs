@@ -57,6 +57,7 @@ namespace ThiccTapeman.Mask
 
         private void OnDisable()
         {
+            ClearLit();
             if (LightConeHitUpdateManager2D.Instance != null)
             {
                 LightConeHitUpdateManager2D.Instance.Unregister(this);

@@ -59,6 +59,16 @@ namespace ThiccTapeman.Enemies
         [SerializeField] private float weakAttackInterval = 0.8f;
         [SerializeField] private float returnPointReachDistance = 0.3f;
 
+        [Header("Melee")]
+        [SerializeField] private bool useMeleeAttack = true;
+        [SerializeField] private bool allowMeleeForRanged = true;
+        [SerializeField] private int meleeDamage = 1;
+        [SerializeField] private float meleeRange = 1f;
+        [SerializeField] private float meleeCooldown = 0.8f;
+        [SerializeField] private Vector2 meleeOffset = new Vector2(0.5f, 0f);
+        [SerializeField] private LayerMask meleeTargets;
+        [SerializeField] private bool damageEnemies = false;
+
         [Header("Patrol")]
         [SerializeField] private Curve patrolCurve = new();
         [SerializeField] private bool patrolWorldSpace = true;
@@ -115,6 +125,7 @@ namespace ThiccTapeman.Enemies
         private float lastAlertTime = -999f;
         private float lastJumpTime = -999f;
         private float lastWeakAttackTime = -999f;
+        private float lastMeleeTime = -999f;
         private float lastMoveDir = 1f;
         private bool isDead;
 
@@ -267,6 +278,15 @@ namespace ThiccTapeman.Enemies
                 else
                 {
                     UpdateWeakPattern(dist, dirToTarget, ref moveDir, ref targetSpeed);
+                }
+
+                if (useMeleeAttack && enemyType != EnemyType.AirRanged)
+                {
+                    bool canMelee = enemyType == EnemyType.Weak || (enemyType == EnemyType.Ranged && allowMeleeForRanged);
+                    if (canMelee && dist <= meleeRange)
+                    {
+                        TryMeleeAttack();
+                    }
                 }
             }
             else if (patrolPoints.Count > 0)
@@ -612,6 +632,51 @@ namespace ThiccTapeman.Enemies
             }
 
             projectile.linearVelocity = velocity;
+        }
+
+        private void TryMeleeAttack()
+        {
+            if (Time.time - lastMeleeTime < Mathf.Max(0f, meleeCooldown)) return;
+            if (meleeDamage <= 0) return;
+
+            Vector2 origin = rbCollider != null ? rbCollider.bounds.center : (Vector2)transform.position;
+            float facing = Mathf.Abs(lastMoveDir) > 0.01f ? Mathf.Sign(lastMoveDir) : 1f;
+            Vector2 offset = new Vector2(meleeOffset.x * facing, meleeOffset.y);
+            Vector2 center = origin + offset;
+
+            Collider2D[] hits = Physics2D.OverlapCircleAll(center, Mathf.Max(0f, meleeRange), meleeTargets);
+            if (hits == null || hits.Length == 0) return;
+
+            bool hitSomething = false;
+            for (int i = 0; i < hits.Length; i++)
+            {
+                Collider2D hit = hits[i];
+                if (hit == null) continue;
+                if (rbCollider != null && hit == rbCollider) continue;
+
+                var playerHealth = hit.GetComponentInParent<ThiccTapeman.Player.PlayerHealth>();
+                if (playerHealth != null)
+                {
+                    playerHealth.TakeDamage(meleeDamage);
+                    hitSomething = true;
+                    continue;
+                }
+
+                if (damageEnemies)
+                {
+                    var enemyHealth = hit.GetComponentInParent<EnemyHealth>();
+                    if (enemyHealth != null && enemyHealth != health)
+                    {
+                        enemyHealth.TakeDamage(meleeDamage);
+                        hitSomething = true;
+                    }
+                }
+            }
+
+            if (hitSomething)
+            {
+                lastMeleeTime = Time.time;
+            }
         }
 
         private static bool TryGetBallisticVelocity(Vector2 origin, Vector2 targetPos, float speed, float gravity, bool highArc, out Vector2 velocity)

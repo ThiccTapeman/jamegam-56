@@ -13,6 +13,8 @@ namespace ThiccTapeman.Player
         [SerializeField] private int currentHealth;
         [SerializeField] private bool initializeOnEnable = true;
         [SerializeField, Min(0f)] private float invulnerableSeconds = 0.2f;
+        [SerializeField, Min(0f)] private float regenDelaySeconds = 2f;
+        [SerializeField, Min(0f)] private float regenPerSecond = 0.5f;
 
         [Header("Events")]
         [SerializeField] private HealthChangedEvent onDamaged;
@@ -20,11 +22,15 @@ namespace ThiccTapeman.Player
         [SerializeField] private UnityEvent onDied;
 
         private float invulnerableUntil;
+        private float lastDamageTime;
+        private float regenAccumulator;
 
         public int MaxHealth => maxHealth;
         public int CurrentHealth => currentHealth;
         public bool IsAlive => currentHealth > 0;
         public HealthChangedEvent OnDamaged => onDamaged;
+        public HealthChangedEvent OnHealed => onHealed;
+        public UnityEvent OnDied => onDied;
 
         private void OnEnable()
         {
@@ -32,6 +38,7 @@ namespace ThiccTapeman.Player
             {
                 currentHealth = Mathf.Max(1, maxHealth);
             }
+            regenAccumulator = 0f;
         }
 
         public void SetMaxHealth(int newMax, bool resetCurrent = false)
@@ -55,6 +62,8 @@ namespace ThiccTapeman.Player
 
             currentHealth = Mathf.Max(0, currentHealth - amount);
             invulnerableUntil = Time.time + Mathf.Max(0f, invulnerableSeconds);
+            lastDamageTime = Time.time;
+            regenAccumulator = 0f;
             onDamaged?.Invoke(currentHealth, maxHealth);
 
             if (currentHealth <= 0)
@@ -74,6 +83,21 @@ namespace ThiccTapeman.Player
             {
                 onHealed?.Invoke(currentHealth, maxHealth);
             }
+        }
+
+        private void Update()
+        {
+            if (currentHealth <= 0) return;
+            if (currentHealth >= maxHealth) return;
+            if (regenPerSecond <= 0f) return;
+            if (Time.time - lastDamageTime < regenDelaySeconds) return;
+
+            regenAccumulator += regenPerSecond * Time.deltaTime;
+            if (regenAccumulator < 1f) return;
+
+            int toHeal = Mathf.FloorToInt(regenAccumulator);
+            regenAccumulator -= toHeal;
+            Heal(toHeal);
         }
     }
 }

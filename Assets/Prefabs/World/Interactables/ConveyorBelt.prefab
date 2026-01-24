@@ -84,7 +84,7 @@ SpriteRenderer:
   m_MaskInteraction: 0
   m_Sprite: {fileID: 1878222221020914684, guid: e965828f571b9b54a96156e554bf991e, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_FlipX: 0
+  m_FlipX: 1
   m_FlipY: 0
   m_DrawMode: 2
   m_Size: {x: 3, y: 1}
@@ -165,11 +165,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ConveyorBelt
   conveyorDirection: {x: 1, y: 0, z: 0}
-  conveyorSpeed: 25
+  conveyorSpeed: 2
   kinematicObjectSpeed: 2
   affectedLayers:
     serializedVersion: 2
-    m_Bits: 262152
+    m_Bits: 263176
   sensorPool:
   - {fileID: 258634812061040600}
   - {fileID: 1598733483103464359}
@@ -192,6 +192,8 @@ MonoBehaviour:
   lightAnimator: {fileID: 8869960201341861469}
   darkAnimator: {fileID: 1487304894798928063}
   conveyor: {fileID: 8638850035855485072}
+  spriteRenderers: []
+  invertSpriteFlip: 1
 --- !u!114 &7910368222917360956
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -249,7 +251,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 3, y: 1}
+  m_Size: {x: 10, y: 1}
   m_EdgeRadius: 0
 --- !u!61 &7626314714368835102
 BoxCollider2D:
@@ -295,7 +297,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 3.5, y: 0.5}
+  m_Size: {x: 10.5, y: 0.5}
   m_EdgeRadius: 0
 --- !u!1 &2740566421932052045
 GameObject:
@@ -507,7 +509,7 @@ SpriteRenderer:
   m_MaskInteraction: 0
   m_Sprite: {fileID: -4089617109682944830, guid: 8fdff2ec06bb7104a80c971cea4d7c26, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_FlipX: 0
+  m_FlipX: 1
   m_FlipY: 0
   m_DrawMode: 2
   m_Size: {x: 3, y: 1}

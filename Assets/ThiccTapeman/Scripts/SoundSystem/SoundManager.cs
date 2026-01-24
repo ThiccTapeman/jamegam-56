@@ -29,6 +29,7 @@ public class SoundManager : MonoBehaviour
     private readonly Dictionary<AudioSource, int> sfxTokens = new();
     private readonly List<AudioSource> narrationPool = new();
     private readonly Dictionary<AudioSource, Coroutine> narrationRoutines = new();
+    private readonly Dictionary<string, int> mixerParamTokens = new();
     private int sfxNextIndex;
     private AudioSource[] musicSources;
 
@@ -312,6 +313,45 @@ public class SoundManager : MonoBehaviour
         StartCoroutine(FadeMusicVolume(source, token, targetVolume, fadeSeconds));
     }
 
+    public void FadeMixerFilter(AudioMixerGroup group, string exposedParam, float targetValue, float fadeSeconds)
+    {
+        if (group == null)
+        {
+            Debug.LogWarning("SoundManager: Missing mixer group for fade.");
+            return;
+        }
+
+        FadeMixerFilter(group.audioMixer, exposedParam, targetValue, fadeSeconds);
+    }
+
+    public void FadeMixerFilter(AudioMixer mixer, string exposedParam, float targetValue, float fadeSeconds)
+    {
+        if (mixer == null)
+        {
+            Debug.LogWarning("SoundManager: Missing mixer for fade.");
+            return;
+        }
+        if (string.IsNullOrWhiteSpace(exposedParam))
+        {
+            Debug.LogWarning("SoundManager: Missing exposed param name for fade.");
+            return;
+        }
+
+        if (!mixer.GetFloat(exposedParam, out float startValue))
+        {
+            startValue = targetValue;
+        }
+
+        int token = BumpMixerToken(mixer, exposedParam);
+        if (fadeSeconds <= 0f)
+        {
+            mixer.SetFloat(exposedParam, targetValue);
+            return;
+        }
+
+        StartCoroutine(FadeMixerParam(mixer, exposedParam, token, startValue, targetValue, fadeSeconds));
+    }
+
     private void EnsureRoots()
     {
         if (sfxRoot == null)
@@ -473,6 +513,19 @@ public class SoundManager : MonoBehaviour
         return token;
     }
 
+    private int BumpMixerToken(AudioMixer mixer, string param)
+    {
+        if (mixer == null) return 0;
+        string key = GetMixerTokenKey(mixer, param);
+        if (!mixerParamTokens.TryGetValue(key, out int token))
+        {
+            token = 0;
+        }
+        token++;
+        mixerParamTokens[key] = token;
+        return token;
+    }
+
     private IEnumerator FadeOutSfx(AudioSource source, int token, float duration)
     {
         if (source == null) yield break;
@@ -508,6 +561,24 @@ public class SoundManager : MonoBehaviour
 
         if (!IsTokenValid(source, token)) yield break;
         source.volume = targetVolume;
+    }
+
+    private IEnumerator FadeMixerParam(AudioMixer mixer, string param, int token, float start, float target, float duration)
+    {
+        if (mixer == null) yield break;
+        float elapsed = 0f;
+        while (elapsed < duration)
+        {
+            if (!IsMixerTokenValid(mixer, param, token)) yield break;
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / duration);
+            float value = Mathf.Lerp(start, target, t);
+            mixer.SetFloat(param, value);
+            yield return null;
+        }
+
+        if (!IsMixerTokenValid(mixer, param, token)) yield break;
+        mixer.SetFloat(param, target);
     }
 
     private IEnumerator PlayMusicIntroThenLoop(AudioSource source, int token, AudioClip loopClip, float pitch, float volume, AudioMixerGroup mixerGroup, bool loop)
@@ -619,6 +690,18 @@ public class SoundManager : MonoBehaviour
     private bool IsTokenValid(AudioSource source, int token)
     {
         return source != null && sfxTokens.TryGetValue(source, out var current) && current == token;
+    }
+
+    private bool IsMixerTokenValid(AudioMixer mixer, string param, int token)
+    {
+        if (mixer == null) return false;
+        string key = GetMixerTokenKey(mixer, param);
+        return mixerParamTokens.TryGetValue(key, out int current) && current == token;
+    }
+
+    private string GetMixerTokenKey(AudioMixer mixer, string param)
+    {
+        return $"{mixer.GetInstanceID()}:{param}";
     }
 
     private static SfxVariant PickVariant(SfxVariantGroup group)

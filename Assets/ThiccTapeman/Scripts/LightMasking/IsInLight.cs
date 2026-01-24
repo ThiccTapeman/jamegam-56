@@ -29,6 +29,8 @@ namespace ThiccTapeman.Mask
         private void OnDisable()
         {
             ActiveSensors.Remove(this);
+            activeLights.Clear();
+            isLitDebug = false;
         }
 
         public static IReadOnlyList<IsInLight> GetActiveSensors()
@@ -48,6 +50,12 @@ namespace ThiccTapeman.Mask
             }
 
             isLitDebug = IsLit;
+        }
+
+        public void ClearLightState()
+        {
+            activeLights.Clear();
+            isLitDebug = false;
         }
     }
 }

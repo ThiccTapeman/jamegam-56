@@ -50,8 +50,10 @@ MonoBehaviour:
   onByDefault: 0
   isToggle: 1
   onWhileObjectOnTop: 0
-  useWithSpear: 1
+  useWithSpear: 0
   spearTag: Spear
+  useWithBox: 0
+  boxTag: Box
   useWithPlayer: 1
   playerTag: Player
   targetRenderers:

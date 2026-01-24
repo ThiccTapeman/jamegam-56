@@ -15,6 +15,8 @@ namespace ThiccTapeman.LevelSystem
         [Header("Interactions")]
         [SerializeField] private bool useWithSpear = false;
         [SerializeField] private string spearTag = "Spear";
+        [SerializeField] private bool useWithBox = false;
+        [SerializeField] private string boxTag = "Box";
         [SerializeField] private bool useWithPlayer = true;
         [SerializeField] private string playerTag = "Player";
 
@@ -99,7 +101,7 @@ namespace ThiccTapeman.LevelSystem
         {
             if (onWhileObjectOnTop)
             {
-                if (!IsSpear(target) && !IsPlayer(target))
+                if (!IsSpear(target) && !IsBox(target) && !IsPlayer(target))
                 {
                     return;
                 }
@@ -115,7 +117,17 @@ namespace ThiccTapeman.LevelSystem
             if (IsSpear(target))
             {
                 int id = GetPresserId(collider);
-                if (spearPressers.Add(id))
+                if (spearPressers.Add(id) && spearPressers.Count == 1)
+                {
+                    Toggle();
+                }
+                return;
+            }
+
+            if (IsBox(target))
+            {
+                int id = GetPresserId(collider);
+                if (spearPressers.Add(id) && spearPressers.Count == 1)
                 {
                     Toggle();
                 }
@@ -130,7 +142,7 @@ namespace ThiccTapeman.LevelSystem
             int playerId = GetPresserId(collider);
             if (isToggle)
             {
-                if (togglePressers.Add(playerId))
+                if (togglePressers.Add(playerId) && togglePressers.Count == 1)
                 {
                     Toggle();
                 }
@@ -147,7 +159,7 @@ namespace ThiccTapeman.LevelSystem
         {
             if (onWhileObjectOnTop)
             {
-                if (!IsSpear(target) && !IsPlayer(target))
+                if (!IsSpear(target) && !IsBox(target) && !IsPlayer(target))
                 {
                     return;
                 }
@@ -161,6 +173,16 @@ namespace ThiccTapeman.LevelSystem
             }
 
             if (IsSpear(target))
+            {
+                int id = GetPresserId(collider);
+                if (spearPressers.Remove(id))
+                {
+                    Toggle();
+                }
+                return;
+            }
+
+            if (IsBox(target))
             {
                 int id = GetPresserId(collider);
                 if (spearPressers.Remove(id))
@@ -191,6 +213,11 @@ namespace ThiccTapeman.LevelSystem
         private bool IsSpear(GameObject target)
         {
             return useWithSpear && !string.IsNullOrWhiteSpace(spearTag) && target.CompareTag(spearTag);
+        }
+
+        private bool IsBox(GameObject target)
+        {
+            return useWithBox && !string.IsNullOrWhiteSpace(boxTag) && target.CompareTag(boxTag);
         }
 
         private bool IsPlayer(GameObject target)

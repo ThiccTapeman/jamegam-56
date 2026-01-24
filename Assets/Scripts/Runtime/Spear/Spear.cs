@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 using ThiccTapeman.Enemies;
+using ThiccTapeman.Combat;
 
 public class Spear : MonoBehaviour
 {
@@ -126,6 +127,10 @@ public class Spear : MonoBehaviour
         if (enemy != null)
         {
             enemy.TakeDamage(damage);
+            if (!enemy.IsAlive)
+            {
+                RequestRecallFromManager();
+            }
         }
 
         if (((1 << other.gameObject.layer) & stickLayers) != 0)
@@ -156,6 +161,15 @@ public class Spear : MonoBehaviour
         }
 
         EnableLightOnLand();
+    }
+
+    private void RequestRecallFromManager()
+    {
+        SpearManager manager = FindFirstObjectByType<SpearManager>();
+        if (manager != null)
+        {
+            manager.RecallIfCurrent(this);
+        }
     }
 
     private void UpdateRecall()

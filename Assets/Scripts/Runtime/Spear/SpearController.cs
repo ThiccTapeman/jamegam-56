@@ -435,6 +435,14 @@ namespace ThiccTapeman.Combat
             }
         }
 
+        public void RecallIfCurrent(Spear spear)
+        {
+            if (spear == null) return;
+            if (currentSpearScript != spear) return;
+            if (currentSpearScript != null && currentSpearScript.IsReturning) return;
+            RecallSpear();
+        }
+
         private void HandleSpearReturned(Spear spear)
         {
             if (spear == null) return;

@@ -44,8 +44,11 @@ namespace ThiccTapeman.LevelSystem
         private readonly HashSet<string> orderMismatchLogs = new HashSet<string>();
         private readonly Dictionary<string, int> deathCounts = new Dictionary<string, int>();
 
+        private int checkpointSectionIndex = -1;
+
         public Checkpoint CurrentCheckpoint { get; private set; }
         public IReadOnlyDictionary<string, int> DeathCounts => deathCounts;
+        public int CheckpointSectionIndex => checkpointSectionIndex;
 
         private void Awake()
         {
@@ -378,6 +381,11 @@ namespace ThiccTapeman.LevelSystem
             }
 
             CurrentCheckpoint = checkpoint;
+            int index = GetSectionIndexAtPosition(checkpoint.transform.position);
+            if (index >= 0)
+            {
+                checkpointSectionIndex = Mathf.Max(checkpointSectionIndex, index);
+            }
             OnCheckpoint?.Invoke(checkpoint);
         }
 
@@ -408,6 +416,22 @@ namespace ThiccTapeman.LevelSystem
         public void ResetLevel()
         {
             OnReset?.Invoke();
+        }
+
+        public bool ShouldSkipEnemySpawn(LevelSection section)
+        {
+            if (section == null) return false;
+            if (checkpointSectionIndex < 0) return false;
+            int index = sections.IndexOf(section);
+            return index >= 0 && index < checkpointSectionIndex;
+        }
+
+        private int GetSectionIndexAtPosition(Vector3 position)
+        {
+            if (sections == null || sections.Count == 0) return -1;
+            LevelSection section = GetSectionAtPosition(position);
+            if (section == null) return -1;
+            return sections.IndexOf(section);
         }
 
         private List<LevelSection> GetChildSections()

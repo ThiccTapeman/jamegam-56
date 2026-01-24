@@ -41,6 +41,19 @@ namespace ThiccTapeman.Movement
             inputManager.OnLoad += OnInputLoad;
         }
 
+        public T GetAbility<T>() where T : MovementAbility
+        {
+            if (abilities == null) return null;
+            for (int i = 0; i < abilities.Length; i++)
+            {
+                if (abilities[i] is T typed)
+                {
+                    return typed;
+                }
+            }
+            return null;
+        }
+
         private void OnInputLoad()
         {
             inputHasLoaded = true;

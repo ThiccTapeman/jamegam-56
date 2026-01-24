@@ -1,11 +1,15 @@
 using ThiccTapeman.Input;
 using UnityEngine;
+using UnityEngine.Events;
 
 namespace ThiccTapeman.Movement
 {
     [CreateAssetMenu(menuName = "Movement/Swim Movement Ability")]
     public class SwimMovementAbility : MovementAbility
     {
+        [System.Serializable]
+        public class UnderwaterTimeChangedEvent : UnityEvent<float, float> { }
+
         [System.Serializable]
         private class CheckArea
         {
@@ -41,6 +45,7 @@ namespace ThiccTapeman.Movement
         [Header("Surface Jump")]
         [SerializeField] private float surfaceJumpVelocity = 8f;
         [SerializeField] private float surfaceJumpGraceTime = 0.15f;
+        [SerializeField] private bool clampToSurface = true;
 
         [Header("Dive")]
         [SerializeField] private float diveDistance = 3f;
@@ -60,12 +65,18 @@ namespace ThiccTapeman.Movement
         [SerializeField] private AnimationCurve strokeSpeedCurve = AnimationCurve.EaseInOut(0f, 0.5f, 1f, 1f);
         [SerializeField] private float minStrokeInput = 0.15f;
 
+        [Header("Speed Limits")]
+        [SerializeField] private bool clampVerticalSpeed = true;
+        [SerializeField] private float maxUpwardSpeed = 6f;
+        [SerializeField] private float maxDownwardSpeed = 12f;
+
         [Header("Checks")]
         [SerializeField] private CheckArea waterCheck;
 
         [Header("Particles")]
         [SerializeField] private PlayerParticleManager particleManager;
         [SerializeField] private Vector2 bubbleOffset = new Vector2(0f, 0.2f);
+        private ThiccTapeman.Player.PlayerHealth playerHealth;
 
         [Header("Audio")]
         [SerializeField] private string diveSfx;
@@ -94,6 +105,13 @@ namespace ThiccTapeman.Movement
         [SerializeField] private Color targetSurfaceColor = new Color(1f, 0.8f, 0.2f, 0.8f);
         [SerializeField] private Color bobTargetColor = new Color(1f, 0.4f, 0.6f, 0.8f);
         [SerializeField] private bool drawStateLabel = true;
+
+        [Header("Underwater Time")]
+        [SerializeField, Min(0f)] private float maxUnderwaterSeconds = 6f;
+        [SerializeField, Min(0f)] private float underwaterRechargeSeconds = 2f;
+        [SerializeField] private UnderwaterTimeChangedEvent onUnderwaterTimeChanged;
+        [SerializeField, Min(0f)] private float drownDamageInterval = 1f;
+        [SerializeField, Min(0)] private int drownDamage = 1;
 
         private enum SwimState
         {
@@ -138,6 +156,21 @@ namespace ThiccTapeman.Movement
         private AudioSource freeSwimLoopSource;
         private float surfaceBobSfxTimer;
         private float lastSurfaceBobVy;
+        private float timeLeftUnderWater;
+        private bool isUnderwater;
+        private bool isInWater;
+        private float drownTimer;
+
+        public float TimeLeftUnderWater => timeLeftUnderWater;
+        public UnderwaterTimeChangedEvent OnUnderwaterTimeChanged => onUnderwaterTimeChanged;
+        public float MaxUnderwaterSeconds => maxUnderwaterSeconds;
+        public bool IsUnderwater => isUnderwater;
+        public bool IsInWater => isInWater;
+
+        public override void Awake()
+        {
+            timeLeftUnderWater = Mathf.Max(0f, maxUnderwaterSeconds);
+        }
 
         public override void Initialize(InputManager inputManager, Rigidbody2D rb)
         {
@@ -156,6 +189,7 @@ namespace ThiccTapeman.Movement
                         particleManager = rb.GetComponent<PlayerParticleManager>();
                     }
                 }
+                playerHealth = rb.GetComponentInParent<ThiccTapeman.Player.PlayerHealth>();
             }
             if (inputManager != null)
             {
@@ -181,6 +215,10 @@ namespace ThiccTapeman.Movement
 
             if (!inWater)
             {
+                UpdateUnderwaterTime(false);
+                isUnderwater = false;
+                isInWater = false;
+                drownTimer = 0f;
                 RestoreGravity();
                 wasInWater = false;
                 isDiving = false;
@@ -200,6 +238,7 @@ namespace ThiccTapeman.Movement
             }
 
             CacheAndDisableGravity();
+            isInWater = true;
 
             if (!hasSurfaceCache || !wasInWater)
             {
@@ -220,6 +259,7 @@ namespace ThiccTapeman.Movement
             float distToSurface = Mathf.Abs(signedDist);
             bool inSurfaceZone = distToSurface <= surfaceSnapDistance || surfaceHoldTimer > 0f;
             bool inFreeSwimZone = !isDiving && !isSinking && !inSurfaceZone;
+            bool underwaterNow = inWater && distToSurface > surfaceSnapDistance;
 
             if (!wasInWater)
             {
@@ -312,6 +352,10 @@ namespace ThiccTapeman.Movement
                 velocity.x = Mathf.MoveTowards(velocity.x, targetX, surfaceStickSpeed * Time.deltaTime);
                 float desiredVy = (desiredSurface - rb.position.y) * surfaceStickSpeed;
                 velocity.y = Mathf.MoveTowards(velocity.y, desiredVy, surfaceStickSpeed * Time.deltaTime);
+                if (clampToSurface)
+                {
+                    rb.position = new Vector2(rb.position.x, Mathf.Min(rb.position.y, targetSurface));
+                }
                 currentState = SwimState.Surface;
                 surfaceHoldTimer = Mathf.Max(0f, surfaceHoldTimer - Time.deltaTime);
                 lastSurfaceBobVy = desiredVy;
@@ -349,12 +393,21 @@ namespace ThiccTapeman.Movement
 
             float dragMultiplier = inFreeSwimZone ? freeSwimDragMultiplier : 1f;
             velocity = ApplyWaterDrag(velocity, dragMultiplier);
+            if (clampVerticalSpeed)
+            {
+                float upLimit = Mathf.Max(0f, maxUpwardSpeed);
+                float downLimit = Mathf.Max(0f, maxDownwardSpeed);
+                velocity.y = Mathf.Clamp(velocity.y, -downLimit, upLimit);
+            }
             rb.linearVelocity = velocity;
             lastVelocity = velocity;
             bool isFloatingUp = currentState == SwimState.FreeSwim && moveVector.magnitude < minStrokeInput;
             UpdateAnimatorState(true, velocity, isFloatingUp);
             UpdateSurfaceBobSfx();
             UpdateSwimSfx();
+            isUnderwater = underwaterNow;
+            UpdateUnderwaterTime(isUnderwater);
+            ApplyDrownDamage();
 
             if (particleManager != null)
             {
@@ -533,6 +586,60 @@ namespace ThiccTapeman.Movement
             lastState = currentState;
         }
 
+        private void UpdateUnderwaterTime(bool underwater)
+        {
+            float previous = timeLeftUnderWater;
+
+            if (maxUnderwaterSeconds <= 0f)
+            {
+                timeLeftUnderWater = 0f;
+            }
+            else if (underwater)
+            {
+                timeLeftUnderWater = Mathf.Max(0f, timeLeftUnderWater - Time.deltaTime);
+            }
+            else
+            {
+                if (underwaterRechargeSeconds <= 0f)
+                {
+                    timeLeftUnderWater = maxUnderwaterSeconds;
+                }
+                else
+                {
+                    float rate = maxUnderwaterSeconds / underwaterRechargeSeconds;
+                    timeLeftUnderWater = Mathf.Min(maxUnderwaterSeconds, timeLeftUnderWater + rate * Time.deltaTime);
+                }
+            }
+
+            if (!Mathf.Approximately(previous, timeLeftUnderWater))
+            {
+                onUnderwaterTimeChanged?.Invoke(timeLeftUnderWater, maxUnderwaterSeconds);
+            }
+        }
+
+        private void ApplyDrownDamage()
+        {
+            if (!isUnderwater) 
+            {
+                drownTimer = 0f;
+                return;
+            }
+            if (timeLeftUnderWater > 0f) return;
+            if (drownDamage <= 0) return;
+            if (drownDamageInterval <= 0f) return;
+
+            if (playerHealth == null)
+            {
+                playerHealth = rb != null ? rb.GetComponentInParent<ThiccTapeman.Player.PlayerHealth>() : null;
+            }
+            if (playerHealth == null) return;
+
+            drownTimer += Time.deltaTime;
+            if (drownTimer < drownDamageInterval) return;
+            drownTimer = 0f;
+            playerHealth.TakeDamage(drownDamage);
+        }
+
         private void TriggerAnimator(string triggerName)
         {
             if (animationManager == null || string.IsNullOrWhiteSpace(triggerName)) return;
@@ -609,7 +716,7 @@ namespace ThiccTapeman.Movement
                 {
                     UnityEditor.Handles.color = Color.white;
                     Vector3 labelPos = new Vector3(rb.position.x, surface + 0.5f, 0f);
-                    UnityEditor.Handles.Label(labelPos, $"Swim: {currentState}");
+                    UnityEditor.Handles.Label(labelPos, $"Swim: {currentState} | InWater: {isInWater} | Underwater: {isUnderwater}");
                 }
 #endif
             }

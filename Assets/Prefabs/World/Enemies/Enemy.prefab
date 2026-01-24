@@ -201,7 +201,7 @@ MonoBehaviour:
   alertRadius: 5
   alertMemorySeconds: 2
   alertIntervalSeconds: 0.5
-  fleeWhenLowHealth: 0
+  fleeWhenLowHealth: 1
   fleeHealthThreshold: 1
   moveSpeed: 2
   chaseSpeed: 3
@@ -209,6 +209,16 @@ MonoBehaviour:
   weakBackoffDistance: 1
   weakAttackInterval: 0.8
   returnPointReachDistance: 0.3
+  useMeleeAttack: 1
+  allowMeleeForRanged: 0
+  meleeDamage: 1
+  meleeRange: 2
+  meleeCooldown: 0.2
+  meleeOffset: {x: 0.5, y: 0}
+  meleeTargets:
+    serializedVersion: 2
+    m_Bits: 8
+  damageEnemies: 0
   patrolCurve:
     show: 0
     closed: 0

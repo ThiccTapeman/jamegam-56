@@ -43,8 +43,14 @@ public class ConveyorBelt : MonoBehaviour
             {
                 if (CanMoveObject(rb.transform))
                 {
-                    Vector2 force2D = new Vector2(conveyorDirection.x, conveyorDirection.y) * conveyorSpeed;
-                    rb.AddForce(force2D, ForceMode2D.Force);
+                    Vector2 dir = new Vector2(conveyorDirection.x, conveyorDirection.y);
+                    if (dir.sqrMagnitude < 0.0001f) continue;
+                    dir.Normalize();
+                    Vector2 current = rb.linearVelocity;
+                    Vector2 along = Vector2.Dot(current, dir) * dir;
+                    Vector2 perp = current - along;
+                    Vector2 target = perp + dir * conveyorSpeed;
+                    rb.linearVelocity = target;
                 }
             }
             else if (rb != null && rb.isKinematic)
@@ -163,9 +169,10 @@ public class ConveyorBelt : MonoBehaviour
         IsInLight sensor = freeSensors[0];
         freeSensors.RemoveAt(0);
         assignedSensors[target] = sensor;
-        sensor.transform.SetParent(target, false);
-        sensor.transform.localPosition = Vector3.zero;
+        sensor.transform.SetParent(transform, false);
         sensor.transform.localRotation = Quaternion.identity;
+        sensor.gameObject.SetActive(true);
+        UpdateSensorPosition(target, sensor);
     }
 
     private void ReleaseSensor(Transform target)
@@ -183,9 +190,11 @@ public class ConveyorBelt : MonoBehaviour
         assignedSensors.Remove(target);
         if (sensor != null)
         {
+            sensor.ClearLightState();
             sensor.transform.SetParent(transform, false);
             sensor.transform.localPosition = Vector3.zero;
             sensor.transform.localRotation = Quaternion.identity;
+            sensor.gameObject.SetActive(false);
             if (!freeSensors.Contains(sensor))
             {
                 freeSensors.Add(sensor);
@@ -216,10 +225,13 @@ public class ConveyorBelt : MonoBehaviour
             assignedSensors.TryGetValue(target, out sensor);
         }
 
-        if (sensor == null)
+        if (sensor == null || !sensor.isActiveAndEnabled)
         {
+            ReleaseSensor(target);
             return false;
         }
+
+        UpdateSensorPosition(target, sensor);
 
         bool isLit = sensor.IsLit;
         return activityMode == ActivityMode.ActiveInLight ? isLit : !isLit;
@@ -259,16 +271,29 @@ public class ConveyorBelt : MonoBehaviour
 
     private IsInLight GetAnySensor()
     {
-        foreach (var entry in assignedSensors)
+        var assignedKeys = new List<Transform>(assignedSensors.Keys);
+        for (int i = 0; i < assignedKeys.Count; i++)
         {
-            if (entry.Key == null || entry.Value == null) continue;
-            return entry.Value;
+            Transform key = assignedKeys[i];
+            if (key == null || !assignedSensors.TryGetValue(key, out IsInLight sensor) || sensor == null)
+            {
+                assignedSensors.Remove(key);
+                continue;
+            }
+
+            if (!sensor.isActiveAndEnabled)
+            {
+                assignedSensors.Remove(key);
+                continue;
+            }
+
+            return sensor;
         }
 
         for (int i = 0; i < sensorPool.Count; i++)
         {
             IsInLight sensor = sensorPool[i];
-            if (sensor != null)
+            if (sensor != null && sensor.isActiveAndEnabled)
             {
                 return sensor;
             }
@@ -300,10 +325,67 @@ public class ConveyorBelt : MonoBehaviour
         for (int i = 0; i < assignedKeys.Count; i++)
         {
             Transform key = assignedKeys[i];
-            if (key == null)
+            IsInLight sensor = null;
+            bool hasSensor = key != null && assignedSensors.TryGetValue(key, out sensor);
+
+            if (key == null || !hasSensor || sensor == null)
             {
-                ReleaseSensor(key);
+                if (hasSensor && sensor != null)
+                {
+                    sensor.ClearLightState();
+                    sensor.transform.SetParent(transform, false);
+                    sensor.transform.localPosition = Vector3.zero;
+                    sensor.transform.localRotation = Quaternion.identity;
+                    sensor.gameObject.SetActive(false);
+                    if (!freeSensors.Contains(sensor))
+                    {
+                        freeSensors.Add(sensor);
+                    }
+                }
+                assignedSensors.Remove(key);
             }
         }
+
+        for (int i = freeSensors.Count - 1; i >= 0; i--)
+        {
+            if (freeSensors[i] == null)
+            {
+                freeSensors.RemoveAt(i);
+            }
+        }
+    }
+
+    private void UpdateSensorPosition(Transform target, IsInLight sensor)
+    {
+        if (target == null || sensor == null) return;
+
+        Vector3 targetPos = target.position;
+        Collider2D targetCollider = target.GetComponent<Collider2D>();
+        if (targetCollider == null)
+        {
+            targetCollider = target.GetComponentInChildren<Collider2D>();
+        }
+
+        float colliderX = targetPos.x;
+        float colliderY = targetPos.y;
+        if (targetCollider != null)
+        {
+            Vector3 center = targetCollider.bounds.center;
+            colliderX = center.x;
+            colliderY = center.y;
+        }
+
+        bool horizontal = Mathf.Abs(conveyorDirection.x) >= Mathf.Abs(conveyorDirection.y);
+        Vector3 desiredWorld;
+        if (horizontal)
+        {
+            desiredWorld = new Vector3(targetPos.x, colliderY, targetPos.z);
+        }
+        else
+        {
+            desiredWorld = new Vector3(colliderX, targetPos.y, targetPos.z);
+        }
+
+        sensor.transform.position = desiredWorld;
     }
 }

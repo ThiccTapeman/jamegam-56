@@ -53,6 +53,7 @@ namespace ThiccTapeman.Enemies
 
         private void OnTriggerEnter2D(Collider2D other)
         {
+            Debug.Log("PooledProjectile OnTriggerEnter2D");
             TryDamage(other);
             if (!despawnOnTrigger) return;
             Despawn();

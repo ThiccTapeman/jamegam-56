@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.Tilemaps;
+using ThiccTapeman.Enemies;
 using Object = UnityEngine.Object;
 #if UNITY_EDITOR
 using UnityEditor;
@@ -231,10 +232,20 @@ namespace ThiccTapeman.LevelSystem
             }
 
             pendingPlacements.Clear();
+            bool skipEnemySpawns = false;
+            LevelManager levelManager = LevelManager.GetInstance();
+            if (levelManager != null)
+            {
+                skipEnemySpawns = levelManager.ShouldSkipEnemySpawn(this);
+            }
             for (int i = 0; i < sectionData.prefabPlacements.Count; i++)
             {
                 LevelSectionSO.PrefabPlacement placement = sectionData.prefabPlacements[i];
                 if (placement.prefab == null)
+                {
+                    continue;
+                }
+                if (skipEnemySpawns && placement.prefab.GetComponentInChildren<Enemy>(true) != null)
                 {
                     continue;
                 }
