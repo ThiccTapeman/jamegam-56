@@ -1,4 +1,6 @@
 using UnityEngine;
+using System.Collections.Generic;
+using ThiccTapeman.Enemies;
 using ThiccTapeman.Input;
 using ThiccTapeman.Movement;
 
@@ -28,6 +30,10 @@ namespace ThiccTapeman.Combat
         [SerializeField] private float maxThrowForce = 30f;
         [SerializeField] private float maxChargeTime = 1.25f;
         [SerializeField] private float spearReturnTime = 50f; //failsafe
+        
+        [Header("Audio")]
+        [SerializeField] private string throwSfxName;
+        [SerializeField, Min(0f)] private float throwSfxVolume = 1f;
 
         [Header("Trajectory Indicator")]
         [SerializeField] private LineRenderer trajectoryLine;
@@ -346,14 +352,19 @@ namespace ThiccTapeman.Combat
 
             if (enableDebug) Debug.Log($"Melee attack hit {hits.Length} targets");
 
-            //foreach (Collider2D hit in hits)
-            //{
-            //    Enemy enemy = hit.GetComponent<Enemy>();
-            //    if (enemy != null)
-            //    {
-            //        enemy.TakeDamage(meleeDamage);
-            //    }
-            //}
+            if (hits == null || hits.Length == 0) return;
+
+            HashSet<EnemyHealth> damaged = new HashSet<EnemyHealth>();
+            for (int i = 0; i < hits.Length; i++)
+            {
+                Collider2D hit = hits[i];
+                if (hit == null) continue;
+
+                EnemyHealth enemyHealth = hit.GetComponentInParent<EnemyHealth>();
+                if (enemyHealth == null || !damaged.Add(enemyHealth)) continue;
+
+                enemyHealth.TakeDamage(meleeDamage);
+            }
         }
 
         private void ThrowSpear()
@@ -365,6 +376,7 @@ namespace ThiccTapeman.Combat
             if (enableDebug) Debug.Log($"Throwing spear: direction={direction}, force={force:F1}, charge%={percent:F2}");
 
             SetVisualSpearVisible(false);
+            PlaySfx(throwSfxName, throwSfxVolume);
 
             currentSpear = Instantiate(
                 spearPrefab,
@@ -379,6 +391,13 @@ namespace ThiccTapeman.Combat
             }
             currentSpearScript.Throw(direction * force);
             spearThrownTime = Time.time;
+        }
+
+        private void PlaySfx(string sfxName, float volume)
+        {
+            if (string.IsNullOrWhiteSpace(sfxName)) return;
+            if (SoundManager.Instance == null) return;
+            SoundManager.Instance.PlaySfx(sfxName, firePoint.position, null, Mathf.Max(0f, volume));
         }
 
         private void UpdateAimAnimation()

@@ -12,6 +12,9 @@ namespace ThiccTapeman.Player
         [SerializeField] private bool useLevelManagerSingleton = true;
         [SerializeField] private int respawnHealth = 5;
         [SerializeField] private string fallbackDeathReason = "Unknown";
+        [SerializeField] private bool restartMusicOnDeath = true;
+        [SerializeField] private string deathSfxName;
+        [SerializeField, Min(0f)] private float deathSfxVolume = 1f;
 
         private Vector3 sceneLoadPosition;
         private Quaternion sceneLoadRotation;
@@ -74,6 +77,12 @@ namespace ThiccTapeman.Player
                 levelManager.Died(reason);
             }
 
+            if (restartMusicOnDeath)
+            {
+                DynamicMusic.GetInstance()?.RestartAfterDeath();
+            }
+
+            PlayDeathSfx();
             RespawnPlayer();
 
             if (levelManager != null)
@@ -123,6 +132,13 @@ namespace ThiccTapeman.Player
                 body3D.linearVelocity = Vector3.zero;
                 body3D.angularVelocity = Vector3.zero;
             }
+        }
+
+        private void PlayDeathSfx()
+        {
+            if (string.IsNullOrWhiteSpace(deathSfxName)) return;
+            if (SoundManager.Instance == null) return;
+            SoundManager.Instance.PlaySfx(deathSfxName, transform.position, transform, Mathf.Max(0f, deathSfxVolume));
         }
     }
 }

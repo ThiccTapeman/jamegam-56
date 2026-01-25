@@ -107,6 +107,8 @@ namespace ThiccTapeman.LevelSystem
                     continue;
                 }
 
+                tilemap.CompressBounds();
+
                 if (tilemapRoot == null && prefabRoot != null && tilemap.transform.IsChildOf(prefabRoot))
                 {
                     continue;
@@ -309,6 +311,7 @@ namespace ThiccTapeman.LevelSystem
                     continue;
                 }
 
+                tilemap.CompressBounds();
                 Bounds localBounds = tilemap.localBounds;
                 Bounds world = TransformBounds(tilemap.transform, localBounds);
                 float area = world.size.x * world.size.y;
@@ -1817,6 +1820,11 @@ namespace ThiccTapeman.LevelSystem
 
         public Bounds GetLocalBounds()
         {
+            if (IsLoaded())
+            {
+                return ToLocalBounds(CalculateSceneBounds());
+            }
+
             if (sectionData != null && sectionData.localBounds.size != Vector3.zero)
             {
                 return sectionData.localBounds;

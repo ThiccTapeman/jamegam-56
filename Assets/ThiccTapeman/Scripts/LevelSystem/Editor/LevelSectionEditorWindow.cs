@@ -223,7 +223,7 @@ namespace ThiccTapeman.LevelSystem.Editor
                 GameObject go = new GameObject($"Preview_{i}_{data.name}");
                 go.hideFlags = HideFlags.DontSave | HideFlags.HideInHierarchy;
                 go.transform.SetParent(previewRoot.transform, false);
-                go.transform.position = positions[i] + shift;
+                go.transform.localPosition = positions[i] + shift;
 
                 LevelSection section = go.AddComponent<LevelSection>();
                 section.sectionData = data;

@@ -57,6 +57,8 @@ MonoBehaviour:
   recallSpeed: 18
   recallReachDistance: 0.2
   landedLightFadeTime: 0.25
+  landSfxName: 
+  landSfxVolume: 1
 --- !u!50 &1426059982977288117
 Rigidbody2D:
   serializedVersion: 5

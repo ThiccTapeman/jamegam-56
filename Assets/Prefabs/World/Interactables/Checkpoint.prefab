@@ -138,6 +138,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ThiccTapeman.LevelSystem.Checkpoint
   playerTag: Player
+  checkpointSfxName: Checkpoint
+  checkpointSfxVolume: 1
+  followPlayer: 0
+  playOnlyOnFirstSet: 1
 --- !u!61 &8352005707454897526
 BoxCollider2D:
   m_ObjectHideFlags: 0

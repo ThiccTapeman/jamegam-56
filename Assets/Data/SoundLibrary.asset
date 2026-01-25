@@ -27,6 +27,8 @@ MonoBehaviour:
         children:
         - rid: 5820420298147102790
         - rid: 5820420366273085554
+        - rid: 5820420411690319950
+        - rid: 5820420411690319951
     - rid: 5820420298147102790
       type: {class: SoundLibraryFolder, ns: , asm: Assembly-CSharp}
       data:
@@ -36,6 +38,7 @@ MonoBehaviour:
         - rid: 5820420320243220549
         - rid: 5820420320243220588
         - rid: 5820420366273085555
+        - rid: 5820420411690319947
     - rid: 5820420298147102791
       type: {class: SoundLibraryFolder, ns: , asm: Assembly-CSharp}
       data:
@@ -846,7 +849,13 @@ MonoBehaviour:
       data:
         id: 48386617174344afabeb1d332987017e
         name: Enemy
-        children: []
+        children:
+        - rid: 5820420411690319941
+        - rid: 5820420411690319942
+        - rid: 5820420411690319943
+        - rid: 5820420411690319944
+        - rid: 5820420411690319945
+        - rid: 5820420411690319949
     - rid: 5820420366273085555
       type: {class: SfxDefinition, ns: , asm: Assembly-CSharp}
       data:
@@ -1024,3 +1033,226 @@ MonoBehaviour:
         loopClip: {fileID: 0}
         pitchRange: {x: 1, y: 1}
         mixerGroup: {fileID: 0}
+    - rid: 5820420411690319941
+      type: {class: SfxDefinition, ns: , asm: Assembly-CSharp}
+      data:
+        id: aaea8cd866c7480a94eebde6de2d52fa
+        name: WalkingDark
+        clip: {fileID: 8300000, guid: 3e53618a4fa6beb48953aabe4015cf8c, type: 3}
+        volume: 1
+        loop: 0
+        pitchRange: {x: 1, y: 1}
+        spatialBlend: 1
+        minDistance: 1
+        maxDistance: 25
+        mixerGroup: {fileID: 0}
+        legacyVariantGroup:
+          id: 
+          name: .sfxvariants
+          volume: 1
+          pitchRange: {x: 1, y: 1}
+          spatialBlend: 1
+          minDistance: 1
+          maxDistance: 25
+          mixerGroup: {fileID: 0}
+          loop: 0
+          variants: []
+    - rid: 5820420411690319942
+      type: {class: SfxDefinition, ns: , asm: Assembly-CSharp}
+      data:
+        id: db962836eca14b1ea209c1e58b290219
+        name: WalkingLight
+        clip: {fileID: 8300000, guid: 7c769bb4ce488a24bba154942b8bcfc0, type: 3}
+        volume: 1
+        loop: 0
+        pitchRange: {x: 1, y: 1}
+        spatialBlend: 1
+        minDistance: 1
+        maxDistance: 25
+        mixerGroup: {fileID: 0}
+        legacyVariantGroup:
+          id: 
+          name: .sfxvariants
+          volume: 1
+          pitchRange: {x: 1, y: 1}
+          spatialBlend: 1
+          minDistance: 1
+          maxDistance: 25
+          mixerGroup: {fileID: 0}
+          loop: 0
+          variants: []
+    - rid: 5820420411690319943
+      type: {class: SfxDefinition, ns: , asm: Assembly-CSharp}
+      data:
+        id: e7012691b3a044b68c7fefa915475772
+        name: PropellerLight
+        clip: {fileID: 8300000, guid: be95b85d0cbea454eb31ecf8a9b9bb8e, type: 3}
+        volume: 1
+        loop: 0
+        pitchRange: {x: 1, y: 1}
+        spatialBlend: 1
+        minDistance: 1
+        maxDistance: 25
+        mixerGroup: {fileID: 0}
+        legacyVariantGroup:
+          id: 
+          name: .sfxvariants
+          volume: 1
+          pitchRange: {x: 1, y: 1}
+          spatialBlend: 1
+          minDistance: 1
+          maxDistance: 25
+          mixerGroup: {fileID: 0}
+          loop: 0
+          variants: []
+    - rid: 5820420411690319944
+      type: {class: SfxDefinition, ns: , asm: Assembly-CSharp}
+      data:
+        id: b172f6be9d8d40099498bd04c4e2a24e
+        name: PropellerDark
+        clip: {fileID: 8300000, guid: de7983fd824ae9543afa69cb4ceae3e1, type: 3}
+        volume: 1
+        loop: 0
+        pitchRange: {x: 1, y: 1}
+        spatialBlend: 1
+        minDistance: 1
+        maxDistance: 25
+        mixerGroup: {fileID: 0}
+        legacyVariantGroup:
+          id: 
+          name: .sfxvariants
+          volume: 1
+          pitchRange: {x: 1, y: 1}
+          spatialBlend: 1
+          minDistance: 1
+          maxDistance: 25
+          mixerGroup: {fileID: 0}
+          loop: 0
+          variants: []
+    - rid: 5820420411690319945
+      type: {class: SfxDefinition, ns: , asm: Assembly-CSharp}
+      data:
+        id: 756fd4df40134510891da6b790e31ab1
+        name: KillLight
+        clip: {fileID: 8300000, guid: 1f68166e877c1ea41b7e00275679f28a, type: 3}
+        volume: 1
+        loop: 0
+        pitchRange: {x: 1, y: 1}
+        spatialBlend: 1
+        minDistance: 1
+        maxDistance: 25
+        mixerGroup: {fileID: 0}
+        legacyVariantGroup:
+          id: 
+          name: .sfxvariants
+          volume: 1
+          pitchRange: {x: 1, y: 1}
+          spatialBlend: 1
+          minDistance: 1
+          maxDistance: 25
+          mixerGroup: {fileID: 0}
+          loop: 0
+          variants: []
+    - rid: 5820420411690319947
+      type: {class: SoundLibraryFolder, ns: , asm: Assembly-CSharp}
+      data:
+        id: d5ad852874ff4b0bbfbc73eee8415fac
+        name: Spear
+        children:
+        - rid: 5820420411690319948
+    - rid: 5820420411690319948
+      type: {class: SfxDefinition, ns: , asm: Assembly-CSharp}
+      data:
+        id: bb0936d97aa14df6afd1a7994266887e
+        name: SpearThrow
+        clip: {fileID: 0}
+        volume: 1
+        loop: 0
+        pitchRange: {x: 1, y: 1}
+        spatialBlend: 1
+        minDistance: 1
+        maxDistance: 25
+        mixerGroup: {fileID: 0}
+        legacyVariantGroup:
+          id: 
+          name: .sfxvariants
+          volume: 1
+          pitchRange: {x: 1, y: 1}
+          spatialBlend: 1
+          minDistance: 1
+          maxDistance: 25
+          mixerGroup: {fileID: 0}
+          loop: 0
+          variants: []
+    - rid: 5820420411690319949
+      type: {class: SfxDefinition, ns: , asm: Assembly-CSharp}
+      data:
+        id: b1aa525d3869491ba8ffa5e761065a57
+        name: KillDark
+        clip: {fileID: 8300000, guid: 95f271b47c5814c4287c11a18a826edc, type: 3}
+        volume: 1
+        loop: 0
+        pitchRange: {x: 1, y: 1}
+        spatialBlend: 1
+        minDistance: 1
+        maxDistance: 25
+        mixerGroup: {fileID: 0}
+        legacyVariantGroup:
+          id: 
+          name: .sfxvariants
+          volume: 1
+          pitchRange: {x: 1, y: 1}
+          spatialBlend: 1
+          minDistance: 1
+          maxDistance: 25
+          mixerGroup: {fileID: 0}
+          loop: 0
+          variants: []
+    - rid: 5820420411690319950
+      type: {class: SfxDefinition, ns: , asm: Assembly-CSharp}
+      data:
+        id: 9aa8b9b402244a1992da08faa07bc8bc
+        name: Checkpoint
+        clip: {fileID: 8300000, guid: 8d531258feee59e488583504e78f27dd, type: 3}
+        volume: 1
+        loop: 0
+        pitchRange: {x: 1, y: 1}
+        spatialBlend: 1
+        minDistance: 1
+        maxDistance: 25
+        mixerGroup: {fileID: 0}
+        legacyVariantGroup:
+          id: 
+          name: .sfxvariants
+          volume: 1
+          pitchRange: {x: 1, y: 1}
+          spatialBlend: 1
+          minDistance: 1
+          maxDistance: 25
+          mixerGroup: {fileID: 0}
+          loop: 0
+          variants: []
+    - rid: 5820420411690319951
+      type: {class: SfxDefinition, ns: , asm: Assembly-CSharp}
+      data:
+        id: 6b29f0d32cf5404c83fddc7c8f9371f8
+        name: Click
+        clip: {fileID: 8300000, guid: b3be9e7941015dd4c8871fb20de808dc, type: 3}
+        volume: 1
+        loop: 0
+        pitchRange: {x: 1, y: 1}
+        spatialBlend: 1
+        minDistance: 1
+        maxDistance: 25
+        mixerGroup: {fileID: 0}
+        legacyVariantGroup:
+          id: 
+          name: .sfxvariants
+          volume: 1
+          pitchRange: {x: 1, y: 1}
+          spatialBlend: 1
+          minDistance: 1
+          maxDistance: 25
+          mixerGroup: {fileID: 0}
+          loop: 0
+          variants: []

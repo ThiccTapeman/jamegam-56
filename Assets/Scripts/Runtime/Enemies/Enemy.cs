@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using ThiccTapeman;
+using ThiccTapeman.LevelSystem;
 
 namespace ThiccTapeman.Enemies
 {
@@ -103,6 +104,15 @@ namespace ThiccTapeman.Enemies
         [SerializeField] private float airMoveSpeed = 3f;
         [SerializeField] private float airRangeBuffer = 0.5f;
 
+        [Header("Audio")]
+        [SerializeField] private string moveLoopSfxName;
+        [SerializeField] private string moveLoopSfxLightName;
+        [SerializeField] private string moveLoopSfxDarkName;
+        [SerializeField, Min(0f)] private float moveLoopSfxVolume = 1f;
+        [SerializeField] private float moveLoopSpeedThreshold = 0.05f;
+        [SerializeField] private ThiccTapeman.Mask.IsInLight lightSensor;
+        [SerializeField] private bool autoFindLightSensor = true;
+
         [Header("Debug")]
         [SerializeField] private bool drawStateLabel = true;
         [SerializeField] private Color viewColor = new Color(1f, 0.5f, 0f, 0.3f);
@@ -129,6 +139,9 @@ namespace ThiccTapeman.Enemies
         private float lastMeleeTime = -999f;
         private float lastMoveDir = 1f;
         private bool isDead;
+        private AudioSource moveLoopSource;
+        private Quaternion spawnRotation;
+        private LevelManager levelManager;
 
         public EnemyType Type => enemyType;
         public bool IsAirEnemy => enemyType == EnemyType.AirRanged;
@@ -142,12 +155,29 @@ namespace ThiccTapeman.Enemies
             health = GetComponentInChildren<EnemyHealth>();
             RefreshPatrolPath();
             spawnPosition = transform.position;
+            spawnRotation = transform.rotation;
         }
 
         private void OnEnable()
         {
             EnemyManager.GetInstance().Register(this);
             isDead = false;
+            if (levelManager == null)
+            {
+                levelManager = LevelManager.GetInstance();
+            }
+            if (levelManager != null)
+            {
+                levelManager.OnReset += HandleLevelReset;
+            }
+            if (lightSensor == null && autoFindLightSensor)
+            {
+                lightSensor = GetComponentInChildren<ThiccTapeman.Mask.IsInLight>();
+                if (lightSensor == null)
+                {
+                    lightSensor = GetComponentInParent<ThiccTapeman.Mask.IsInLight>();
+                }
+            }
             if (rbCollider != null)
             {
                 rbCollider.enabled = true;
@@ -168,6 +198,11 @@ namespace ThiccTapeman.Enemies
             {
                 health.OnDied.RemoveListener(SetDead);
             }
+            if (levelManager != null)
+            {
+                levelManager.OnReset -= HandleLevelReset;
+            }
+            StopMoveLoop();
         }
 
         private void Update()
@@ -210,6 +245,7 @@ namespace ThiccTapeman.Enemies
             bool shouldFlee = ShouldFlee(hasTarget);
             UpdateMovement(canSeePlayer, shouldFlee);
             UpdateState(canSeePlayer, shouldFlee);
+            UpdateMoveLoopSfx();
         }
 
         public void ReceiveAlert(Transform newTarget)
@@ -822,6 +858,7 @@ namespace ThiccTapeman.Enemies
                 rb.angularVelocity = 0f;
                 rb.constraints = RigidbodyConstraints2D.FreezeAll;
             }
+            StopMoveLoop();
         }
 
         private bool IsDeadOrDying()
@@ -844,6 +881,113 @@ namespace ThiccTapeman.Enemies
             }
 
             return false;
+        }
+
+        private void HandleLevelReset()
+        {
+            transform.SetPositionAndRotation(spawnPosition, spawnRotation);
+            if (rb != null)
+            {
+                rb.linearVelocity = Vector2.zero;
+                rb.angularVelocity = 0f;
+                rb.constraints = RigidbodyConstraints2D.FreezeRotation;
+            }
+            if (rbCollider != null)
+            {
+                rbCollider.enabled = true;
+            }
+            isDead = false;
+            isAlerted = false;
+            returningToStart = false;
+            weakPatternState = WeakPatternState.Approach;
+            lastSeenTime = 0f;
+            lastFireTime = 0f;
+            lastAlertTime = -999f;
+            lastJumpTime = -999f;
+            lastWeakAttackTime = -999f;
+            lastMeleeTime = -999f;
+            if (health != null)
+            {
+                health.SetMaxHealth(health.MaxHealth, true);
+            }
+            StopMoveLoop();
+        }
+
+        private void UpdateMoveLoopSfx()
+        {
+            string sfxName = ResolveLightBasedMoveSfx();
+            if (SoundManager.Instance == null || string.IsNullOrWhiteSpace(sfxName))
+            {
+                StopMoveLoop();
+                return;
+            }
+
+            if (enemyType == EnemyType.AirRanged)
+            {
+                StartMoveLoop(sfxName);
+                return;
+            }
+
+            if (rb == null)
+            {
+                StopMoveLoop();
+                return;
+            }
+
+            float speed = rb.linearVelocity.magnitude;
+            if (speed >= Mathf.Max(0f, moveLoopSpeedThreshold))
+            {
+                StartMoveLoop(sfxName);
+            }
+            else
+            {
+                StopMoveLoop();
+            }
+        }
+
+        private void StartMoveLoop(string sfxName)
+        {
+            if (moveLoopSource != null) return;
+            moveLoopSource = SoundManager.Instance.PlaySfx(
+                sfxName,
+                transform.position,
+                transform,
+                Mathf.Max(0f, moveLoopSfxVolume),
+                true
+            );
+        }
+
+        private void StopMoveLoop()
+        {
+            if (moveLoopSource == null || SoundManager.Instance == null) return;
+            SoundManager.Instance.StopSfx(moveLoopSource, 0.1f);
+            moveLoopSource = null;
+        }
+
+        private string ResolveLightBasedMoveSfx()
+        {
+            if (!string.IsNullOrWhiteSpace(moveLoopSfxName))
+            {
+                return moveLoopSfxName;
+            }
+
+            bool lit = lightSensor != null && lightSensor.IsLit;
+            if (lit && !string.IsNullOrWhiteSpace(moveLoopSfxLightName))
+            {
+                return moveLoopSfxLightName;
+            }
+
+            if (!lit && !string.IsNullOrWhiteSpace(moveLoopSfxDarkName))
+            {
+                return moveLoopSfxDarkName;
+            }
+
+            if (!string.IsNullOrWhiteSpace(moveLoopSfxLightName))
+            {
+                return moveLoopSfxLightName;
+            }
+
+            return moveLoopSfxDarkName;
         }
     }
 }

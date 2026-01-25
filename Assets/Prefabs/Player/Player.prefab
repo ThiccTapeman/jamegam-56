@@ -15817,7 +15817,7 @@ MonoBehaviour:
   actionMap: Player
   meleeAction: SpearMelee
   throwAction: SpearThrow
-  meleeRange: 1.2
+  meleeRange: 3
   meleeDamage: 1
   enemyLayer:
     serializedVersion: 2
@@ -15826,6 +15826,8 @@ MonoBehaviour:
   maxThrowForce: 18
   maxChargeTime: 1.5
   spearReturnTime: 10
+  throwSfxName: 
+  throwSfxVolume: 1
   trajectoryLine: {fileID: 0}
   trajectoryPoints: 30
   trajectoryTimeStep: 0.1
@@ -16007,6 +16009,7 @@ MonoBehaviour:
   invulnerableSeconds: 0.2
   regenDelaySeconds: 2
   regenPerSecond: 0.5
+  defaultDamageReason: Unknown
   onDamaged:
     m_PersistentCalls:
       m_Calls: []
@@ -16043,6 +16046,11 @@ MonoBehaviour:
   playerHealth: {fileID: 3269956006605363666}
   levelManager: {fileID: 0}
   useLevelManagerSingleton: 1
+  respawnHealth: 5
+  fallbackDeathReason: Unknown
+  restartMusicOnDeath: 1
+  deathSfxName: Click
+  deathSfxVolume: 1
 --- !u!1 &5429094249477754647
 GameObject:
   m_ObjectHideFlags: 0
