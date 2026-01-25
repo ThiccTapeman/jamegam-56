@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ThiccTapeman.LevelSystem.LevelSectionSO
   sectionId: Section3
   localBounds:
-    m_Center: {x: 11, y: 18.5, z: 0.5}
-    m_Extent: {x: 58, y: 19.5, z: 0.5}
+    m_Center: {x: 13.5, y: 9, z: 0.5}
+    m_Extent: {x: 47.5, y: 15, z: 0.5}
   tilemapLayers:
   - name: DarkWorld
     origin: {x: -34, y: -5, z: 0}
@@ -11371,30 +11371,6 @@ MonoBehaviour:
     sortingOrder: -275
     hasTilemapCollider: 0
   prefabPlacements:
-  - prefab: {fileID: 8069653490382992254, guid: 21815b44b3033e343ae634c3a54103a1, type: 3}
-    position: {x: -0.736058, y: 6.4550514, z: 0}
-    rotation: {x: -0, y: -0, z: -0, w: 1}
-    scale: {x: 1, y: 1, z: 1}
-    unityLayer: 18
-    sortingLayerId: 0
-    sortingOrder: 0
-    properties: []
-    objectIds:
-    - path: 
-      indexPath: 
-      id: 0dfd0930-9ddb-41f9-bd3d-4f6d4866a30d
-    - path: FirePoint
-      indexPath: 0
-      id: bd240593-e779-4342-9abb-df7bb64c36b1
-    - path: Visuals
-      indexPath: 1
-      id: 90dd5a5a-47e6-499f-9a72-eb75fad3857e
-    - path: Visuals/Foreground
-      indexPath: 1/0
-      id: b2c62137-9bdf-46b2-9c37-bd3d9fde7945
-    - path: Visuals/Background
-      indexPath: 1/1
-      id: 5f57d1ae-f2c9-4cf0-b035-9e17b9e81fbb
   - prefab: {fileID: 8171980670638520919, guid: fc809c49f30bf534fa3406d12a367b25, type: 3}
     position: {x: 15.56, y: 6.35, z: 0}
     rotation: {x: 0, y: 0, z: 1, w: 0}
@@ -11583,6 +11559,30 @@ MonoBehaviour:
     - path: 
       indexPath: 
       id: bebcdde1-c6d8-4e5a-a66b-0c1b1d81883b
+  - prefab: {fileID: 8069653490382992254, guid: 21815b44b3033e343ae634c3a54103a1, type: 3}
+    position: {x: -0.59240633, y: 7.4789104, z: 0}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    scale: {x: 1, y: 1, z: 1}
+    unityLayer: 18
+    sortingLayerId: 0
+    sortingOrder: 0
+    properties: []
+    objectIds:
+    - path: 
+      indexPath: 
+      id: 097e0046-3d0c-41fc-8863-d3a958ac964a
+    - path: FirePoint
+      indexPath: 0
+      id: 5e409a35-a206-4d52-bce4-d9aeb87de46d
+    - path: Visuals
+      indexPath: 1
+      id: 128270ff-f5bc-4c3b-8deb-8458bd0aa4d2
+    - path: Visuals/Foreground
+      indexPath: 1/0
+      id: 8e7402fd-6e80-45de-a78f-67d20f968526
+    - path: Visuals/Background
+      indexPath: 1/1
+      id: fd48dc6f-89e2-418e-9047-69694049d378
   - prefab: {fileID: 3695960261581813217, guid: 4bdfed6ad2f674741a75ad7ae4b48d9a, type: 3}
     position: {x: 28.35, y: -0.38, z: 4.97}
     rotation: {x: -0, y: -0, z: -0, w: 1}

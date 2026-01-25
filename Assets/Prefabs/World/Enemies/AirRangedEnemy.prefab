@@ -299,9 +299,9 @@ MonoBehaviour:
   groundCheckDistance: 0.2
   firePoint: {fileID: 5432314733971397373}
   projectilePrefab: {fileID: 828805568198622669, guid: 18d1ae2a42cbb2f40b12b708111a7747, type: 3}
-  attackRange: 8
-  fireCooldown: 1.2
-  projectileSpeed: 12
+  attackRange: 8.06
+  fireCooldown: 2.02
+  projectileSpeed: 14.86
   preferHighArc: 0
   avoidEdges: 1
   edgeCheckOffset: {x: 0.5, y: 0.1}
