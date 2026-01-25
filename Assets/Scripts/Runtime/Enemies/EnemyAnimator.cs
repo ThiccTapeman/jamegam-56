@@ -38,6 +38,10 @@ namespace ThiccTapeman.Enemies
         [SerializeField] private Color flashColor = new Color(1f, 0f, 0f, 1f);
         [SerializeField, Min(0f)] private float flashFadeSeconds = 0.2f;
 
+        [Header("Facing")]
+        [SerializeField] private bool flipSpritesWithFacing = true;
+        [SerializeField] private Transform flipRoot;
+
         private Enemy enemy;
         private EnemyHealth health;
         private Rigidbody2D rb;
@@ -45,6 +49,9 @@ namespace ThiccTapeman.Enemies
         private Coroutine hideRoutine;
         private Coroutine flashRoutine;
         private Color[] originalFlashColors;
+        private Vector3 flipRootBaseLocalPosition;
+        private float flipCenterLocalX;
+        private bool hasFlipCenter;
 
         private void Awake()
         {
@@ -53,6 +60,7 @@ namespace ThiccTapeman.Enemies
             cachedCollider = GetComponent<Collider2D>();
             health = GetComponentInChildren<EnemyHealth>();
             CacheFlashRenderers();
+            CacheFlipRootData();
         }
 
         private void OnEnable()
@@ -90,6 +98,32 @@ namespace ThiccTapeman.Enemies
             bool moving = Mathf.Abs(velocity.x) > walkSpeedThreshold;
 
             SetBoolIfValid(walkingBool, moving);
+            
+            // Always face the player
+            if (flipSpritesWithFacing && enemy != null)
+            {
+                Transform target = enemy.Target;
+                
+                // If no target, try to find player
+                if (target == null)
+                {
+                    GameObject player = GameObject.FindGameObjectWithTag("Player");
+                    if (player != null)
+                    {
+                        target = player.transform;
+                    }
+                }
+                
+                if (target != null)
+                {
+                    float dx = target.position.x - transform.position.x;
+                    float facing = Mathf.Sign(dx);
+                    if (Mathf.Abs(facing) > 0.01f)
+                    {
+                        UpdateFacing(facing);
+                    }
+                }
+            }
         }
 
         private void HandleDamaged(int current, int max)
@@ -323,6 +357,81 @@ namespace ThiccTapeman.Enemies
             {
                 renderers[i].enabled = visible;
             }
+        }
+
+        private void UpdateFacing(float direction)
+        {
+            if (!flipSpritesWithFacing) return;
+
+            bool flipX = direction > 0f; // Inverted: flip when player is to the right
+            
+            if (flipRoot != null)
+            {
+                Vector3 scale = flipRoot.localScale;
+                float absX = Mathf.Abs(scale.x);
+                scale.x = flipX ? -absX : absX;
+                flipRoot.localScale = scale;
+                
+                if (hasFlipCenter)
+                {
+                    Vector3 pos = flipRootBaseLocalPosition;
+                    if (flipX)
+                    {
+                        pos.x += 2f * flipCenterLocalX;
+                    }
+                    flipRoot.localPosition = pos;
+                }
+                return;
+            }
+
+            // Fallback: flip sprite renderers directly
+            var renderers = GetComponentsInChildren<SpriteRenderer>(true);
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                if (renderers[i] != null)
+                {
+                    renderers[i].flipX = flipX;
+                }
+            }
+        }
+
+        private void CacheFlipRootData()
+        {
+            hasFlipCenter = false;
+            if (flipRoot == null)
+            {
+                return;
+            }
+
+            flipRootBaseLocalPosition = flipRoot.localPosition;
+
+            bool hasBounds = false;
+            Bounds bounds = new Bounds();
+            var renderers = GetComponentsInChildren<SpriteRenderer>(true);
+            
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                var renderer = renderers[i];
+                if (renderer == null) continue;
+                if (!renderer.transform.IsChildOf(flipRoot)) continue;
+                
+                if (!hasBounds)
+                {
+                    bounds = renderer.bounds;
+                    hasBounds = true;
+                    continue;
+                }
+                bounds.Encapsulate(renderer.bounds);
+            }
+
+            if (!hasBounds)
+            {
+                return;
+            }
+
+            Vector3 centerLocal = flipRoot.InverseTransformPoint(bounds.center);
+            flipCenterLocalX = centerLocal.x;
+            hasFlipCenter = true;
         }
     }
 }

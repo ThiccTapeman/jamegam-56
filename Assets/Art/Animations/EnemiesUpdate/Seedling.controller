@@ -46,7 +46,7 @@ AnimatorState:
   m_MirrorParameterActive: 0
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
-  m_Motion: {fileID: 4348485665485846014, guid: 0c5282df8569702428c36988e05943cd, type: 3}
+  m_Motion: {fileID: 4348485665485846014, guid: d50af02db9303ee44a63dc31f6ffc89e, type: 3}
   m_Tag: 
   m_SpeedParameter: 
   m_MirrorParameter: 
@@ -58,7 +58,7 @@ AnimatorController:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Drone
+  m_Name: Seedling
   serializedVersion: 5
   m_AnimatorParameters:
   - m_Name: Dead
@@ -151,7 +151,7 @@ AnimatorState:
   m_MirrorParameterActive: 0
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
-  m_Motion: {fileID: -3100369314251171874, guid: 0c5282df8569702428c36988e05943cd, type: 3}
+  m_Motion: {fileID: -3100369314251171874, guid: d50af02db9303ee44a63dc31f6ffc89e, type: 3}
   m_Tag: 
   m_SpeedParameter: 
   m_MirrorParameter: 

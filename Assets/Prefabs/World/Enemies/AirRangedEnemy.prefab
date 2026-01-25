@@ -299,9 +299,9 @@ MonoBehaviour:
   groundCheckDistance: 0.2
   firePoint: {fileID: 5432314733971397373}
   projectilePrefab: {fileID: 828805568198622669, guid: 18d1ae2a42cbb2f40b12b708111a7747, type: 3}
-  attackRange: 8
-  fireCooldown: 1.2
-  projectileSpeed: 12
+  attackRange: 8.06
+  fireCooldown: 2.02
+  projectileSpeed: 14.86
   preferHighArc: 0
   avoidEdges: 1
   edgeCheckOffset: {x: 0.5, y: 0.1}
@@ -506,12 +506,12 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 8112911453506646426, guid: 0c5282df8569702428c36988e05943cd, type: 3}
+  m_Sprite: {fileID: 4306805909667009694, guid: 6211f819e6d1968499b4f7210baf3948, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 1, y: 1}
+  m_Size: {x: 1.5625, y: 1.5}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
