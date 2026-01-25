@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c55aebc11978c2d498ee570ed0d2a933, type: 3}
   m_Name: Section5
   m_EditorClassIdentifier: Assembly-CSharp::ThiccTapeman.LevelSystem.LevelSectionSO
-  sectionId: Section4
+  sectionId: Section5
   localBounds:
     m_Center: {x: 13, y: 7.5, z: 0.5}
     m_Extent: {x: 48, y: 16.5, z: 0.5}
@@ -13292,8 +13292,8 @@ MonoBehaviour:
         width: 0
         height: 0
       boundsValue:
-        m_Center: {x: -1.0872498, y: -10.936451, z: 0}
-        m_Extent: {x: 11.76315, y: 16.80225, z: 0}
+        m_Center: {x: 5.4152, y: -10.1945505, z: 0}
+        m_Extent: {x: 5.2716, y: 17.545551, z: 0}
       boundsIntValue:
         m_Position: {x: 0, y: 0, z: 0}
         m_Size: {x: 0, y: 0, z: 0}
@@ -13353,7 +13353,7 @@ MonoBehaviour:
       objectId: 
       objectComponentIndex: -1
       vector2Value: {x: 0, y: 0}
-      vector3Value: {x: -1.0872498, y: -10.936451, z: 0}
+      vector3Value: {x: 5.4152, y: -10.1945505, z: 0}
       vector4Value: {x: 0, y: 0, z: 0, w: 0}
       colorValue: {r: 1, g: 1, b: 1, a: 1}
       quaternionValue: {x: 0, y: 0, z: 0, w: 1}
@@ -13422,7 +13422,7 @@ MonoBehaviour:
       propertyPath: m_LocalBounds.m_Center.x
       type: 1
       intValue: 0
-      floatValue: -1.0872498
+      floatValue: 5.4152
       boolValue: 0
       stringValue: 
       objectValue: {fileID: 0}
@@ -13501,7 +13501,7 @@ MonoBehaviour:
       propertyPath: m_LocalBounds.m_Center.y
       type: 1
       intValue: 0
-      floatValue: -10.936451
+      floatValue: -10.1945505
       boolValue: 0
       stringValue: 
       objectValue: {fileID: 0}
@@ -13590,7 +13590,7 @@ MonoBehaviour:
       objectId: 
       objectComponentIndex: -1
       vector2Value: {x: 0, y: 0}
-      vector3Value: {x: 11.76315, y: 16.80225, z: 0}
+      vector3Value: {x: 5.2716, y: 17.545551, z: 0}
       vector4Value: {x: 0, y: 0, z: 0, w: 0}
       colorValue: {r: 1, g: 1, b: 1, a: 1}
       quaternionValue: {x: 0, y: 0, z: 0, w: 1}
@@ -13659,7 +13659,7 @@ MonoBehaviour:
       propertyPath: m_LocalBounds.m_Extent.x
       type: 1
       intValue: 0
-      floatValue: 11.76315
+      floatValue: 5.2716
       boolValue: 0
       stringValue: 
       objectValue: {fileID: 0}
@@ -13738,7 +13738,7 @@ MonoBehaviour:
       propertyPath: m_LocalBounds.m_Extent.y
       type: 1
       intValue: 0
-      floatValue: 16.80225
+      floatValue: 17.545551
       boolValue: 0
       stringValue: 
       objectValue: {fileID: 0}
@@ -14380,7 +14380,7 @@ MonoBehaviour:
       objectId: 
       objectComponentIndex: -1
       vector2Value: {x: 0, y: 0}
-      vector3Value: {x: 6.986, y: 4.8550205, z: 0}
+      vector3Value: {x: 9.677891, y: 6.340207, z: 0}
       vector4Value: {x: 0, y: 0, z: 0, w: 0}
       colorValue: {r: 1, g: 1, b: 1, a: 1}
       quaternionValue: {x: 0, y: 0, z: 0, w: 1}
@@ -14449,7 +14449,7 @@ MonoBehaviour:
       propertyPath: m_ShapePath.Array.data[2].x
       type: 1
       intValue: 0
-      floatValue: 6.986
+      floatValue: 9.677891
       boolValue: 0
       stringValue: 
       objectValue: {fileID: 0}
@@ -14528,7 +14528,7 @@ MonoBehaviour:
       propertyPath: m_ShapePath.Array.data[2].y
       type: 1
       intValue: 0
-      floatValue: 4.8550205
+      floatValue: 6.340207
       boolValue: 0
       stringValue: 
       objectValue: {fileID: 0}
@@ -14617,7 +14617,7 @@ MonoBehaviour:
       objectId: 
       objectComponentIndex: -1
       vector2Value: {x: 0, y: 0}
-      vector3Value: {x: -11.841027, y: 4.778893, z: 0}
+      vector3Value: {x: 1.1543207, y: 6.3104854, z: 0}
       vector4Value: {x: 0, y: 0, z: 0, w: 0}
       colorValue: {r: 1, g: 1, b: 1, a: 1}
       quaternionValue: {x: 0, y: 0, z: 0, w: 1}
@@ -14686,7 +14686,7 @@ MonoBehaviour:
       propertyPath: m_ShapePath.Array.data[3].x
       type: 1
       intValue: 0
-      floatValue: -11.841027
+      floatValue: 1.1543207
       boolValue: 0
       stringValue: 
       objectValue: {fileID: 0}
@@ -14765,7 +14765,7 @@ MonoBehaviour:
       propertyPath: m_ShapePath.Array.data[3].y
       type: 1
       intValue: 0
-      floatValue: 4.778893
+      floatValue: 6.3104854
       boolValue: 0
       stringValue: 
       objectValue: {fileID: 0}
