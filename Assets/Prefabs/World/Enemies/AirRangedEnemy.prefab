@@ -207,7 +207,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8069653490382992254}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 11.31, y: 17.62, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -299,9 +299,9 @@ MonoBehaviour:
   groundCheckDistance: 0.2
   firePoint: {fileID: 5432314733971397373}
   projectilePrefab: {fileID: 828805568198622669, guid: 18d1ae2a42cbb2f40b12b708111a7747, type: 3}
-  attackRange: 8
-  fireCooldown: 1.2
-  projectileSpeed: 12
+  attackRange: 8.06
+  fireCooldown: 2.02
+  projectileSpeed: 14.86
   preferHighArc: 0
   avoidEdges: 1
   edgeCheckOffset: {x: 0.5, y: 0.1}
@@ -353,7 +353,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0}
+  m_Offset: {x: -0.026915133, y: 1.4295301}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0, y: 0}
@@ -363,7 +363,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 1.4, y: 1.4}
+  m_Size: {x: 1.4657944, y: 1.7708416}
   m_EdgeRadius: 0
 --- !u!114 &2656394986858934417
 MonoBehaviour:
@@ -506,12 +506,12 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 8112911453506646426, guid: 0c5282df8569702428c36988e05943cd, type: 3}
+  m_Sprite: {fileID: 4306805909667009694, guid: 6211f819e6d1968499b4f7210baf3948, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 1, y: 1}
+  m_Size: {x: 1.5625, y: 1.5}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1

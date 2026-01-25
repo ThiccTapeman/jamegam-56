@@ -151,8 +151,8 @@ ScriptedImporter:
   spriteSheetImportData:
   - name: Reeds_0
     originalName: 
-    pivot: {x: 0.5, y: 0.5}
-    alignment: 0
+    pivot: {x: 0.5102797, y: 0.13848186}
+    alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
     rect:
@@ -172,8 +172,8 @@ ScriptedImporter:
     uvTransform: {x: 0, y: 0}
   - name: Reeds_1
     originalName: 
-    pivot: {x: 0.5, y: 0.5}
-    alignment: 0
+    pivot: {x: 0.49314642, y: 0.1016447}
+    alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
     rect:
@@ -202,7 +202,7 @@ ScriptedImporter:
       x: 48
       y: 0
       width: 16
-      height: 64
+      height: 48
     spriteID: 902e39a3ccd254a439e66dc2c7e5227e
     spriteBone: []
     spriteOutline: []
@@ -214,8 +214,8 @@ ScriptedImporter:
     uvTransform: {x: 0, y: 0}
   - name: Reeds_3
     originalName: 
-    pivot: {x: 0.5, y: 0.5}
-    alignment: 0
+    pivot: {x: 0.50342655, y: 0.20787281}
+    alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
     rect:
@@ -223,7 +223,7 @@ ScriptedImporter:
       x: 31
       y: 0
       width: 16
-      height: 64
+      height: 48
     spriteID: 95f9e698444378041bf7f1e093014617
     spriteBone: []
     spriteOutline: []

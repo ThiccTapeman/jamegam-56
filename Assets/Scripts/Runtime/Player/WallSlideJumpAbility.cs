@@ -662,9 +662,21 @@ namespace ThiccTapeman.Movement
             }
             if (!string.IsNullOrWhiteSpace(facingFloat))
             {
-                float newFacing = Mathf.Abs(moveVector.x) > 0.01f
-                    ? Mathf.Sign(moveVector.x)
-                    : (Mathf.Abs(lastVelocity.x) > 0.01f ? Mathf.Sign(lastVelocity.x) : lastFacing);
+                float newFacing;
+                
+                // When wall sliding, face away from the wall (opposite direction)
+                if (isWallSliding && wallDir != 0)
+                {
+                    newFacing = -wallDir; // Face away from wall
+                }
+                else
+                {
+                    // Normal facing based on movement input/velocity
+                    newFacing = Mathf.Abs(moveVector.x) > 0.01f
+                        ? Mathf.Sign(moveVector.x)
+                        : (Mathf.Abs(lastVelocity.x) > 0.01f ? Mathf.Sign(lastVelocity.x) : lastFacing);
+                }
+                
                 lastFacing = newFacing;
                 animationManager.SetFloat(facingFloat, newFacing);
                 animationManager.SetFacing(newFacing);

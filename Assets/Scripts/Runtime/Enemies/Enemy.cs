@@ -131,6 +131,8 @@ namespace ThiccTapeman.Enemies
 
         public EnemyType Type => enemyType;
         public bool IsAirEnemy => enemyType == EnemyType.AirRanged;
+        public float LastMoveDir => lastMoveDir;
+        public Transform Target => target;
 
         private void Awake()
         {
