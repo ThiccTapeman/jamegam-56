@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ThiccTapeman.LevelSystem.LevelSectionSO
   sectionId: Section2
   localBounds:
-    m_Center: {x: 12, y: 9.5, z: 0.5}
-    m_Extent: {x: 46, y: 14.5, z: 0.5}
+    m_Center: {x: 9.5, y: 9, z: 0.5}
+    m_Extent: {x: 43.5, y: 15, z: 0.5}
   tilemapLayers:
   - name: DarkWorld
     origin: {x: -34, y: -5, z: 0}
@@ -9193,8 +9193,8 @@ MonoBehaviour:
     sortingOrder: 0
     hasTilemapCollider: 1
   - name: LightWorldProps
-    origin: {x: -23, y: 0, z: 0}
-    size: {x: 72, y: 14, z: 1}
+    origin: {x: -24, y: 0, z: 0}
+    size: {x: 75, y: 14, z: 1}
     tiles:
     - {fileID: 0}
     - {fileID: 0}
@@ -9208,10 +9208,12 @@ MonoBehaviour:
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
+    - {fileID: 11400000, guid: 441ff1569244c2a43b9172995eb035ba, type: 2}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
+    - {fileID: 11400000, guid: 4b7bef3690d9f8d4691a254912dd94ef, type: 2}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
@@ -9292,6 +9294,8 @@ MonoBehaviour:
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
+    - {fileID: 11400000, guid: 3d759352df280f84ab5543777cdf6125, type: 2}
+    - {fileID: 11400000, guid: 3d759352df280f84ab5543777cdf6125, type: 2}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
@@ -9347,6 +9351,7 @@ MonoBehaviour:
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
+    - {fileID: 11400000, guid: 3d759352df280f84ab5543777cdf6125, type: 2}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
@@ -9441,6 +9446,7 @@ MonoBehaviour:
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
+    - {fileID: 11400000, guid: 01193f8dbdddde04e837afceeaee7741, type: 2}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
@@ -9456,6 +9462,7 @@ MonoBehaviour:
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
+    - {fileID: 11400000, guid: 3d759352df280f84ab5543777cdf6125, type: 2}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
@@ -9469,21 +9476,26 @@ MonoBehaviour:
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
+    - {fileID: 11400000, guid: 3d759352df280f84ab5543777cdf6125, type: 2}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
+    - {fileID: 11400000, guid: 4b7bef3690d9f8d4691a254912dd94ef, type: 2}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
+    - {fileID: 11400000, guid: 4b7bef3690d9f8d4691a254912dd94ef, type: 2}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
+    - {fileID: 11400000, guid: 4b7bef3690d9f8d4691a254912dd94ef, type: 2}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
+    - {fileID: 11400000, guid: 4b7bef3690d9f8d4691a254912dd94ef, type: 2}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
@@ -9559,6 +9571,7 @@ MonoBehaviour:
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
+    - {fileID: 11400000, guid: 083b81334449aaa47b22de55e8a3d385, type: 2}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
@@ -9690,6 +9703,7 @@ MonoBehaviour:
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
+    - {fileID: 11400000, guid: cd070834b08106d4f8b9374738297a78, type: 2}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
@@ -9812,6 +9826,7 @@ MonoBehaviour:
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
+    - {fileID: 11400000, guid: 441ff1569244c2a43b9172995eb035ba, type: 2}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
@@ -9825,6 +9840,7 @@ MonoBehaviour:
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
+    - {fileID: 11400000, guid: b20c65279da0d2b428648999f2f923dc, type: 2}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
@@ -9860,6 +9876,32 @@ MonoBehaviour:
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 11400000, guid: 083b81334449aaa47b22de55e8a3d385, type: 2}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}

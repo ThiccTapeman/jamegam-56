@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ThiccTapeman.LevelSystem.LevelSectionSO
   sectionId: Section3
   localBounds:
-    m_Center: {x: 13.5, y: 9, z: 0.5}
-    m_Extent: {x: 47.5, y: 15, z: 0.5}
+    m_Center: {x: 3.5, y: 21, z: 0.5}
+    m_Extent: {x: 45.5, y: 21, z: 0.5}
   tilemapLayers:
   - name: DarkWorld
     origin: {x: -34, y: -5, z: 0}
@@ -7501,12 +7501,12 @@ MonoBehaviour:
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
-    - {fileID: 11400000, guid: 1f9bd18c195c73b48bd48106e14c107a, type: 2}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
+    - {fileID: 0}
     - {fileID: 11400000, guid: 1f9bd18c195c73b48bd48106e14c107a, type: 2}
     - {fileID: 11400000, guid: 1f9bd18c195c73b48bd48106e14c107a, type: 2}
     - {fileID: 11400000, guid: 1f9bd18c195c73b48bd48106e14c107a, type: 2}
@@ -7596,12 +7596,12 @@ MonoBehaviour:
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
-    - {fileID: 11400000, guid: 1f9bd18c195c73b48bd48106e14c107a, type: 2}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
+    - {fileID: 0}
     - {fileID: 11400000, guid: 1f9bd18c195c73b48bd48106e14c107a, type: 2}
     - {fileID: 11400000, guid: 1f9bd18c195c73b48bd48106e14c107a, type: 2}
     - {fileID: 11400000, guid: 1f9bd18c195c73b48bd48106e14c107a, type: 2}
@@ -7671,7 +7671,6 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 1f9bd18c195c73b48bd48106e14c107a, type: 2}
     - {fileID: 11400000, guid: 1f9bd18c195c73b48bd48106e14c107a, type: 2}
     - {fileID: 11400000, guid: 1f9bd18c195c73b48bd48106e14c107a, type: 2}
-    - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
@@ -7692,7 +7691,8 @@ MonoBehaviour:
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 11400000, guid: 1f9bd18c195c73b48bd48106e14c107a, type: 2}
-    - {fileID: 0}
+    - {fileID: 11400000, guid: 1f9bd18c195c73b48bd48106e14c107a, type: 2}
+    - {fileID: 11400000, guid: 1f9bd18c195c73b48bd48106e14c107a, type: 2}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
@@ -7764,8 +7764,6 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 1f9bd18c195c73b48bd48106e14c107a, type: 2}
     - {fileID: 11400000, guid: 1f9bd18c195c73b48bd48106e14c107a, type: 2}
     - {fileID: 11400000, guid: 1f9bd18c195c73b48bd48106e14c107a, type: 2}
-    - {fileID: 0}
-    - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
@@ -7787,7 +7785,9 @@ MonoBehaviour:
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
-    - {fileID: 0}
+    - {fileID: 11400000, guid: 1f9bd18c195c73b48bd48106e14c107a, type: 2}
+    - {fileID: 11400000, guid: 1f9bd18c195c73b48bd48106e14c107a, type: 2}
+    - {fileID: 11400000, guid: 1f9bd18c195c73b48bd48106e14c107a, type: 2}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
@@ -9665,8 +9665,8 @@ MonoBehaviour:
     sortingOrder: 0
     hasTilemapCollider: 1
   - name: LightWorldProps
-    origin: {x: -23, y: 0, z: 0}
-    size: {x: 72, y: 14, z: 1}
+    origin: {x: -27, y: 0, z: 0}
+    size: {x: 76, y: 14, z: 1}
     tiles:
     - {fileID: 0}
     - {fileID: 0}
@@ -9683,8 +9683,13 @@ MonoBehaviour:
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
+    - {fileID: 11400000, guid: 3d759352df280f84ab5543777cdf6125, type: 2}
+    - {fileID: 11400000, guid: 441ff1569244c2a43b9172995eb035ba, type: 2}
+    - {fileID: 11400000, guid: f1eca97b5d507284893cee536f76d1d6, type: 2}
+    - {fileID: 11400000, guid: 3d759352df280f84ab5543777cdf6125, type: 2}
     - {fileID: 0}
     - {fileID: 0}
+    - {fileID: 11400000, guid: 441ff1569244c2a43b9172995eb035ba, type: 2}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
@@ -9759,12 +9764,15 @@ MonoBehaviour:
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
+    - {fileID: 11400000, guid: ca52374db153311468159b8261d31cba, type: 2}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
+    - {fileID: 11400000, guid: 441ff1569244c2a43b9172995eb035ba, type: 2}
+    - {fileID: 11400000, guid: 3d759352df280f84ab5543777cdf6125, type: 2}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
@@ -9896,6 +9904,7 @@ MonoBehaviour:
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
+    - {fileID: 11400000, guid: b1ac7f69ce15d2748b60705156de94c3, type: 2}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
@@ -9965,12 +9974,15 @@ MonoBehaviour:
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
+    - {fileID: 11400000, guid: 3d759352df280f84ab5543777cdf6125, type: 2}
     - {fileID: 0}
     - {fileID: 0}
+    - {fileID: 11400000, guid: 01193f8dbdddde04e837afceeaee7741, type: 2}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
+    - {fileID: 11400000, guid: cd070834b08106d4f8b9374738297a78, type: 2}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
@@ -10060,6 +10072,7 @@ MonoBehaviour:
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
+    - {fileID: 11400000, guid: 3d759352df280f84ab5543777cdf6125, type: 2}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
@@ -10296,6 +10309,7 @@ MonoBehaviour:
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
+    - {fileID: 11400000, guid: 3d759352df280f84ab5543777cdf6125, type: 2}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
@@ -10338,6 +10352,7 @@ MonoBehaviour:
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
+    - {fileID: 11400000, guid: cd070834b08106d4f8b9374738297a78, type: 2}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
@@ -10372,6 +10387,7 @@ MonoBehaviour:
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
+    - {fileID: 11400000, guid: 083b81334449aaa47b22de55e8a3d385, type: 2}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
@@ -10396,12 +10412,15 @@ MonoBehaviour:
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
+    - {fileID: 11400000, guid: 441ff1569244c2a43b9172995eb035ba, type: 2}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
+    - {fileID: 11400000, guid: cd070834b08106d4f8b9374738297a78, type: 2}
+    - {fileID: 11400000, guid: 441ff1569244c2a43b9172995eb035ba, type: 2}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
@@ -10433,6 +10452,43 @@ MonoBehaviour:
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 11400000, guid: 083b81334449aaa47b22de55e8a3d385, type: 2}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
