@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ThiccTapeman.LevelSystem.LevelSectionSO
   sectionId: Section3
   localBounds:
-    m_Center: {x: 3.5, y: 21, z: 0.5}
-    m_Extent: {x: 45.5, y: 21, z: 0.5}
+    m_Center: {x: 9.5, y: 17, z: 0.5}
+    m_Extent: {x: 51.5, y: 22, z: 0.5}
   tilemapLayers:
   - name: DarkWorld
     origin: {x: -34, y: -5, z: 0}
@@ -1353,103 +1353,9 @@ MonoBehaviour:
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
-    - {fileID: 11400000, guid: 4cf526c116e3b16ada932c6aa3281c74, type: 2}
-    - {fileID: 11400000, guid: 4cf526c116e3b16ada932c6aa3281c74, type: 2}
-    - {fileID: 11400000, guid: 4cf526c116e3b16ada932c6aa3281c74, type: 2}
-    - {fileID: 11400000, guid: 4cf526c116e3b16ada932c6aa3281c74, type: 2}
-    - {fileID: 11400000, guid: 4cf526c116e3b16ada932c6aa3281c74, type: 2}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 11400000, guid: 4cf526c116e3b16ada932c6aa3281c74, type: 2}
-    - {fileID: 11400000, guid: 4cf526c116e3b16ada932c6aa3281c74, type: 2}
     - {fileID: 11400000, guid: 4cf526c116e3b16ada932c6aa3281c74, type: 2}
     - {fileID: 11400000, guid: 4cf526c116e3b16ada932c6aa3281c74, type: 2}
     - {fileID: 0}
@@ -1543,10 +1449,6 @@ MonoBehaviour:
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
-    - {fileID: 11400000, guid: 4cf526c116e3b16ada932c6aa3281c74, type: 2}
-    - {fileID: 11400000, guid: 4cf526c116e3b16ada932c6aa3281c74, type: 2}
-    - {fileID: 11400000, guid: 4cf526c116e3b16ada932c6aa3281c74, type: 2}
-    - {fileID: 11400000, guid: 4cf526c116e3b16ada932c6aa3281c74, type: 2}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
@@ -1638,10 +1540,6 @@ MonoBehaviour:
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
-    - {fileID: 11400000, guid: 4cf526c116e3b16ada932c6aa3281c74, type: 2}
-    - {fileID: 11400000, guid: 4cf526c116e3b16ada932c6aa3281c74, type: 2}
-    - {fileID: 11400000, guid: 4cf526c116e3b16ada932c6aa3281c74, type: 2}
-    - {fileID: 11400000, guid: 4cf526c116e3b16ada932c6aa3281c74, type: 2}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
@@ -1733,10 +1631,6 @@ MonoBehaviour:
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
-    - {fileID: 11400000, guid: 4cf526c116e3b16ada932c6aa3281c74, type: 2}
-    - {fileID: 11400000, guid: 4cf526c116e3b16ada932c6aa3281c74, type: 2}
-    - {fileID: 11400000, guid: 4cf526c116e3b16ada932c6aa3281c74, type: 2}
-    - {fileID: 11400000, guid: 4cf526c116e3b16ada932c6aa3281c74, type: 2}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
@@ -1828,10 +1722,6 @@ MonoBehaviour:
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
-    - {fileID: 11400000, guid: 4cf526c116e3b16ada932c6aa3281c74, type: 2}
-    - {fileID: 11400000, guid: 4cf526c116e3b16ada932c6aa3281c74, type: 2}
-    - {fileID: 11400000, guid: 4cf526c116e3b16ada932c6aa3281c74, type: 2}
-    - {fileID: 11400000, guid: 4cf526c116e3b16ada932c6aa3281c74, type: 2}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
@@ -1923,10 +1813,120 @@ MonoBehaviour:
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
-    - {fileID: 11400000, guid: 4cf526c116e3b16ada932c6aa3281c74, type: 2}
-    - {fileID: 11400000, guid: 4cf526c116e3b16ada932c6aa3281c74, type: 2}
-    - {fileID: 11400000, guid: 4cf526c116e3b16ada932c6aa3281c74, type: 2}
-    - {fileID: 11400000, guid: 4cf526c116e3b16ada932c6aa3281c74, type: 2}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
@@ -8327,103 +8327,9 @@ MonoBehaviour:
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
-    - {fileID: 11400000, guid: 1f9bd18c195c73b48bd48106e14c107a, type: 2}
-    - {fileID: 11400000, guid: 1f9bd18c195c73b48bd48106e14c107a, type: 2}
-    - {fileID: 11400000, guid: 1f9bd18c195c73b48bd48106e14c107a, type: 2}
-    - {fileID: 11400000, guid: 1f9bd18c195c73b48bd48106e14c107a, type: 2}
-    - {fileID: 11400000, guid: 1f9bd18c195c73b48bd48106e14c107a, type: 2}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 11400000, guid: 1f9bd18c195c73b48bd48106e14c107a, type: 2}
-    - {fileID: 11400000, guid: 1f9bd18c195c73b48bd48106e14c107a, type: 2}
     - {fileID: 11400000, guid: 1f9bd18c195c73b48bd48106e14c107a, type: 2}
     - {fileID: 11400000, guid: 1f9bd18c195c73b48bd48106e14c107a, type: 2}
     - {fileID: 0}
@@ -8517,10 +8423,6 @@ MonoBehaviour:
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
-    - {fileID: 11400000, guid: 1f9bd18c195c73b48bd48106e14c107a, type: 2}
-    - {fileID: 11400000, guid: 1f9bd18c195c73b48bd48106e14c107a, type: 2}
-    - {fileID: 11400000, guid: 1f9bd18c195c73b48bd48106e14c107a, type: 2}
-    - {fileID: 11400000, guid: 1f9bd18c195c73b48bd48106e14c107a, type: 2}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
@@ -8612,10 +8514,6 @@ MonoBehaviour:
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
-    - {fileID: 11400000, guid: 1f9bd18c195c73b48bd48106e14c107a, type: 2}
-    - {fileID: 11400000, guid: 1f9bd18c195c73b48bd48106e14c107a, type: 2}
-    - {fileID: 11400000, guid: 1f9bd18c195c73b48bd48106e14c107a, type: 2}
-    - {fileID: 11400000, guid: 1f9bd18c195c73b48bd48106e14c107a, type: 2}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
@@ -8707,10 +8605,6 @@ MonoBehaviour:
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
-    - {fileID: 11400000, guid: 1f9bd18c195c73b48bd48106e14c107a, type: 2}
-    - {fileID: 11400000, guid: 1f9bd18c195c73b48bd48106e14c107a, type: 2}
-    - {fileID: 11400000, guid: 1f9bd18c195c73b48bd48106e14c107a, type: 2}
-    - {fileID: 11400000, guid: 1f9bd18c195c73b48bd48106e14c107a, type: 2}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
@@ -8802,10 +8696,21 @@ MonoBehaviour:
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
-    - {fileID: 11400000, guid: 1f9bd18c195c73b48bd48106e14c107a, type: 2}
-    - {fileID: 11400000, guid: 1f9bd18c195c73b48bd48106e14c107a, type: 2}
-    - {fileID: 11400000, guid: 1f9bd18c195c73b48bd48106e14c107a, type: 2}
-    - {fileID: 11400000, guid: 1f9bd18c195c73b48bd48106e14c107a, type: 2}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
@@ -8900,7 +8805,102 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 1f9bd18c195c73b48bd48106e14c107a, type: 2}
     - {fileID: 11400000, guid: 1f9bd18c195c73b48bd48106e14c107a, type: 2}
     - {fileID: 11400000, guid: 1f9bd18c195c73b48bd48106e14c107a, type: 2}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
     - {fileID: 11400000, guid: 1f9bd18c195c73b48bd48106e14c107a, type: 2}
+    - {fileID: 11400000, guid: 1f9bd18c195c73b48bd48106e14c107a, type: 2}
+    - {fileID: 11400000, guid: 1f9bd18c195c73b48bd48106e14c107a, type: 2}
+    - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
@@ -11651,3 +11651,24 @@ MonoBehaviour:
     - path: 
       indexPath: 
       id: 19f68f1d-6d52-4433-9d18-6fa703e07180
+  - prefab: {fileID: 3949456246221315844, guid: 5ef64eb8e5f186c4290275c8ed735c99, type: 3}
+    position: {x: -28, y: 9.989, z: 0}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+    scale: {x: 1, y: 1, z: 1}
+    unityLayer: 0
+    sortingLayerId: 0
+    sortingOrder: 0
+    properties: []
+    objectIds:
+    - path: 
+      indexPath: 
+      id: ce98db8e-07d1-4626-afc3-1362f542be7c
+    - path: Visuals
+      indexPath: 0
+      id: e18c383a-8bf8-4fde-b01a-443a0db42a68
+    - path: Visuals/Light
+      indexPath: 0/0
+      id: 0008c8b8-a243-4bc8-b5a9-03f3da013882
+    - path: Visuals/Dark
+      indexPath: 0/1
+      id: ca8831e9-b1ee-4c2c-ab41-99762e92b9ed
