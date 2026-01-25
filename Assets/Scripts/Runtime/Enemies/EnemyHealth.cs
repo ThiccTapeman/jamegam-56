@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.Events;
+using ThiccTapeman.Mask;
 
 namespace ThiccTapeman.Enemies
 {
@@ -13,6 +14,18 @@ namespace ThiccTapeman.Enemies
         [SerializeField] private int currentHealth;
         [SerializeField] private bool initializeOnEnable = true;
         [SerializeField, Min(0f)] private float invulnerableSeconds = 0f;
+
+        [Header("Audio")]
+        [SerializeField] private string hurtSfxName;
+        [SerializeField] private string hurtSfxLightName;
+        [SerializeField] private string hurtSfxDarkName;
+        [SerializeField, Min(0f)] private float hurtSfxVolume = 1f;
+        [SerializeField] private string deathSfxName;
+        [SerializeField] private string deathSfxLightName;
+        [SerializeField] private string deathSfxDarkName;
+        [SerializeField, Min(0f)] private float deathSfxVolume = 1f;
+        [SerializeField] private IsInLight lightSensor;
+        [SerializeField] private bool autoFindLightSensor = true;
 
         [Header("Events")]
         [SerializeField] private HealthChangedEvent onDamaged;
@@ -32,6 +45,15 @@ namespace ThiccTapeman.Enemies
             if (initializeOnEnable || currentHealth <= 0)
             {
                 currentHealth = Mathf.Max(1, maxHealth);
+            }
+
+            if (lightSensor == null && autoFindLightSensor)
+            {
+                lightSensor = GetComponentInChildren<IsInLight>();
+                if (lightSensor == null)
+                {
+                    lightSensor = GetComponentInParent<IsInLight>();
+                }
             }
         }
 
@@ -57,9 +79,11 @@ namespace ThiccTapeman.Enemies
             currentHealth = Mathf.Max(0, currentHealth - amount);
             invulnerableUntil = Time.time + Mathf.Max(0f, invulnerableSeconds);
             onDamaged?.Invoke(currentHealth, maxHealth);
+            PlayHurtSfx();
 
             if (currentHealth <= 0)
             {
+                PlayDeathSfx();
                 onDied?.Invoke();
             }
         }
@@ -75,6 +99,48 @@ namespace ThiccTapeman.Enemies
             {
                 onHealed?.Invoke(currentHealth, maxHealth);
             }
+        }
+
+        private void PlayHurtSfx()
+        {
+            string sfxName = ResolveLightBasedSfx(hurtSfxName, hurtSfxLightName, hurtSfxDarkName);
+            if (string.IsNullOrWhiteSpace(sfxName)) return;
+            if (SoundManager.Instance == null) return;
+            SoundManager.Instance.PlaySfx(sfxName, transform.position, transform, Mathf.Max(0f, hurtSfxVolume));
+        }
+
+        private void PlayDeathSfx()
+        {
+            string sfxName = ResolveLightBasedSfx(deathSfxName, deathSfxLightName, deathSfxDarkName);
+            if (string.IsNullOrWhiteSpace(sfxName)) return;
+            if (SoundManager.Instance == null) return;
+            SoundManager.Instance.PlaySfx(sfxName, transform.position, transform, Mathf.Max(0f, deathSfxVolume));
+        }
+
+        private string ResolveLightBasedSfx(string fallback, string lightName, string darkName)
+        {
+            if (!string.IsNullOrWhiteSpace(fallback))
+            {
+                return fallback;
+            }
+
+            bool lit = lightSensor != null && lightSensor.IsLit;
+            if (lit && !string.IsNullOrWhiteSpace(lightName))
+            {
+                return lightName;
+            }
+
+            if (!lit && !string.IsNullOrWhiteSpace(darkName))
+            {
+                return darkName;
+            }
+
+            if (!string.IsNullOrWhiteSpace(lightName))
+            {
+                return lightName;
+            }
+
+            return darkName;
         }
     }
 }

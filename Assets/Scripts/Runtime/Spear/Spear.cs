@@ -14,6 +14,9 @@ public class Spear : MonoBehaviour
     [SerializeField] private float recallReachDistance = 0.2f;
     [Header("Light")]
     [SerializeField] private float landedLightFadeTime = 0.25f;
+    [Header("Audio")]
+    [SerializeField] private string landSfxName;
+    [SerializeField, Min(0f)] private float landSfxVolume = 1f;
 
     private Rigidbody2D rb;
     private Collider2D[] colliders;
@@ -160,6 +163,7 @@ public class Spear : MonoBehaviour
             transform.SetParent(attachedBody.transform, true);
         }
 
+        PlaySfx(landSfxName, landSfxVolume);
         EnableLightOnLand();
     }
 
@@ -236,6 +240,13 @@ public class Spear : MonoBehaviour
         spearLight.enabled = true;
         spearLight.intensity = baseLightIntensity;
         lightRoutine = StartCoroutine(FadeLightOuterRadius());
+    }
+
+    private void PlaySfx(string sfxName, float volume)
+    {
+        if (string.IsNullOrWhiteSpace(sfxName)) return;
+        if (SoundManager.Instance == null) return;
+        SoundManager.Instance.PlaySfx(sfxName, transform.position, null, Mathf.Max(0f, volume));
     }
 
     private System.Collections.IEnumerator FadeLightOuterRadius()

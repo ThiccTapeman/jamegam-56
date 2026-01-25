@@ -34,6 +34,8 @@ public class DynamicMusic : MonoBehaviour
     [SerializeField] private int introLayerIndex = 2;
     [SerializeField, Range(0f, 1f)] private float musicVolume = 1f;
     [SerializeField, Min(0f)] private float fadeSeconds = 1f;
+    [SerializeField, Min(0f)] private float startDelaySeconds = 1f;
+    [SerializeField, Min(0f)] private float deathRestartDelaySeconds = 1f;
 
     [Header("Debug")]
     [SerializeField] private bool isInLight;
@@ -44,6 +46,8 @@ public class DynamicMusic : MonoBehaviour
     private float darkBaseVolume;
     private float lightBaseVolume;
     private Coroutine introRoutine;
+    private Coroutine startRoutine;
+    private Coroutine deathRestartRoutine;
 
     private void Awake()
     {
@@ -72,21 +76,38 @@ public class DynamicMusic : MonoBehaviour
 
     public void StartMusic()
     {
+        StartMusicInternal(true);
+    }
+
+    private void StartMusicInternal(bool applyStartDelay)
+    {
         if (isStarted) return;
+        startRoutine = StartCoroutine(StartAfterDelay(applyStartDelay));
+    }
+
+    private IEnumerator StartAfterDelay(bool applyStartDelay)
+    {
         isStarted = true;
         ResolveLightSensor();
 
         if (SoundManager.Instance == null)
         {
             Debug.LogWarning("DynamicMusic: SoundManager instance not found.");
-            return;
+            isStarted = false;
+            yield break;
+        }
+
+        float delay = applyStartDelay ? Mathf.Max(0f, startDelaySeconds) : 0f;
+        if (delay > 0f)
+        {
+            yield return new WaitForSeconds(delay);
         }
 
         string introName = ResolveIntroName();
         if (!string.IsNullOrWhiteSpace(introName))
         {
             introRoutine = StartCoroutine(PlayIntroThenStartLoops(introName));
-            return;
+            yield break;
         }
 
         StartLoops();
@@ -187,7 +208,43 @@ public class DynamicMusic : MonoBehaviour
     public void StopMusic()
     {
         if (!isStarted) return;
+        StopMusicInternal(fadeSeconds);
+    }
+
+    public void RestartAfterDeath()
+    {
+        if (deathRestartRoutine != null)
+        {
+            StopCoroutine(deathRestartRoutine);
+        }
+        deathRestartRoutine = StartCoroutine(RestartAfterDeathRoutine());
+    }
+
+    private IEnumerator RestartAfterDeathRoutine()
+    {
+        StopMusicImmediate();
+        float delay = Mathf.Max(0f, deathRestartDelaySeconds);
+        if (delay > 0f)
+        {
+            yield return new WaitForSeconds(delay);
+        }
+        StartMusicInternal(false);
+    }
+
+    private void StopMusicImmediate()
+    {
+        StopMusicInternal(0f);
+    }
+
+    private void StopMusicInternal(float stopFadeSeconds)
+    {
         isStarted = false;
+
+        if (startRoutine != null)
+        {
+            StopCoroutine(startRoutine);
+            startRoutine = null;
+        }
 
         if (introRoutine != null)
         {
@@ -197,9 +254,9 @@ public class DynamicMusic : MonoBehaviour
 
         if (SoundManager.Instance != null)
         {
-            SoundManager.Instance.StopMusicLayer(introLayerIndex, fadeSeconds);
-            SoundManager.Instance.StopMusicLayer(darkLayerIndex, fadeSeconds);
-            SoundManager.Instance.StopMusicLayer(lightLayerIndex, fadeSeconds);
+            SoundManager.Instance.StopMusicLayer(introLayerIndex, stopFadeSeconds);
+            SoundManager.Instance.StopMusicLayer(darkLayerIndex, stopFadeSeconds);
+            SoundManager.Instance.StopMusicLayer(lightLayerIndex, stopFadeSeconds);
         }
 
         darkSource = null;

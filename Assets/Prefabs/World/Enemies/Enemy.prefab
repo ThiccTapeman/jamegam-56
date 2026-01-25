@@ -1,5 +1,98 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &1131889364091756888
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 525111826416123584}
+  - component: {fileID: 1730058308786884617}
+  - component: {fileID: 790455254698757228}
+  m_Layer: 3
+  m_Name: IsInLight
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &525111826416123584
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1131889364091756888}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -2.410471, y: 1.01279, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8966858452353911962}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!61 &1730058308786884617
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1131889364091756888}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 1
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 1}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0, y: 0}
+    oldSize: {x: 0, y: 0}
+    newSize: {x: 0, y: 0}
+    adaptiveTilingThreshold: 0
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Size: {x: 0.5, y: 0.5}
+  m_EdgeRadius: 0
+--- !u!114 &790455254698757228
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1131889364091756888}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 79410be02c28a9143b6f8989b9c07333, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ThiccTapeman.Mask.IsInLight
+  targetCollider: {fileID: 0}
+  isLitDebug: 0
 --- !u!1 &3724799824163998329
 GameObject:
   m_ObjectHideFlags: 0
@@ -149,6 +242,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 8954213614188390027}
+  - {fileID: 525111826416123584}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!50 &3493742559888113561
@@ -194,7 +288,7 @@ MonoBehaviour:
   target: {fileID: 0}
   autoFindPlayer: 1
   playerTag: Player
-  viewRange: 5
+  viewRange: 20
   sightBlockers:
     serializedVersion: 2
     m_Bits: 1792
@@ -212,6 +306,7 @@ MonoBehaviour:
   useMeleeAttack: 1
   allowMeleeForRanged: 0
   meleeDamage: 1
+  playerDamageReason: Enemy
   meleeRange: 2
   meleeCooldown: 0.2
   meleeOffset: {x: 0.5, y: 0}
@@ -250,6 +345,13 @@ MonoBehaviour:
   jumpCooldownSeconds: 0.2
   airMoveSpeed: 3
   airRangeBuffer: 0.5
+  moveLoopSfxName: WalkingDark
+  moveLoopSfxLightName: WalkingLight
+  moveLoopSfxDarkName: WalkingDark
+  moveLoopSfxVolume: 1
+  moveLoopSpeedThreshold: 0.05
+  lightSensor: {fileID: 790455254698757228}
+  autoFindLightSensor: 1
   drawStateLabel: 1
   viewColor: {r: 1, g: 0.5, b: 0, a: 0.3}
   alertColor: {r: 1, g: 0.1, b: 0.1, a: 0.3}
@@ -316,6 +418,16 @@ MonoBehaviour:
   currentHealth: 3
   initializeOnEnable: 1
   invulnerableSeconds: 0
+  hurtSfxName: KillLight
+  hurtSfxLightName: KillLight
+  hurtSfxDarkName: KillDark
+  hurtSfxVolume: 1
+  deathSfxName: KillLight
+  deathSfxLightName: KillLight
+  deathSfxDarkName: KillDark
+  deathSfxVolume: 1
+  lightSensor: {fileID: 790455254698757228}
+  autoFindLightSensor: 1
   onDamaged:
     m_PersistentCalls:
       m_Calls: []
@@ -359,6 +471,8 @@ MonoBehaviour:
   - {fileID: 1598155875977199465}
   flashColor: {r: 1, g: 0, b: 0, a: 1}
   flashFadeSeconds: 0.2
+  flipSpritesWithFacing: 1
+  flipRoot: {fileID: 0}
 --- !u!1 &6806314887357353057
 GameObject:
   m_ObjectHideFlags: 0

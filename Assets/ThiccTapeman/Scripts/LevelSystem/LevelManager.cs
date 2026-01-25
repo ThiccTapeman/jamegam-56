@@ -187,7 +187,7 @@ namespace ThiccTapeman.LevelSystem
                                    Mathf.Abs(direction.z) * localBounds.extents.z;
                 float minProj = centerProj - extentProj;
 
-                section.transform.position = buildOrigin + direction * (offset - minProj);
+                section.transform.localPosition = buildOrigin + direction * (offset - minProj);
                 section.AlignGroundToWorldY(buildOrigin.y);
                 section.RecalculateBounds();
 
@@ -247,7 +247,7 @@ namespace ThiccTapeman.LevelSystem
                                    Mathf.Abs(direction.z) * localBounds.extents.z;
                 float minProj = centerProj - extentProj;
 
-                section.transform.position = buildOrigin + direction * (offset - minProj);
+                section.transform.localPosition = buildOrigin + direction * (offset - minProj);
                 section.AlignGroundToWorldY(buildOrigin.y);
                 section.RecalculateBounds();
 
