@@ -9,6 +9,7 @@ namespace ThiccTapeman.Enemies
         [SerializeField] private bool despawnOnCollision = true;
         [SerializeField] private bool despawnOnTrigger = true;
         [SerializeField, Min(0)] private int damage = 1;
+        [SerializeField] private string playerDamageReason = "Projectile";
 
         private ProjectilePool pool;
         private int poolKey;
@@ -68,7 +69,7 @@ namespace ThiccTapeman.Enemies
             if (playerHealth == null) return;
 
             hasDamaged = true;
-            playerHealth.TakeDamage(damage);
+            playerHealth.TakeDamage(damage, playerDamageReason);
         }
 
         private void Despawn()

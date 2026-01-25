@@ -63,6 +63,7 @@ namespace ThiccTapeman.Enemies
         [SerializeField] private bool useMeleeAttack = true;
         [SerializeField] private bool allowMeleeForRanged = true;
         [SerializeField] private int meleeDamage = 1;
+        [SerializeField] private string playerDamageReason = "Enemy";
         [SerializeField] private float meleeRange = 1f;
         [SerializeField] private float meleeCooldown = 0.8f;
         [SerializeField] private Vector2 meleeOffset = new Vector2(0.5f, 0f);
@@ -659,7 +660,7 @@ namespace ThiccTapeman.Enemies
                 var playerHealth = hit.GetComponentInParent<ThiccTapeman.Player.PlayerHealth>();
                 if (playerHealth != null)
                 {
-                    playerHealth.TakeDamage(meleeDamage);
+                    playerHealth.TakeDamage(meleeDamage, playerDamageReason);
                     hitSomething = true;
                     continue;
                 }

@@ -25,6 +25,8 @@ public class DynamicMusic : MonoBehaviour
 
     [Header("Tracks")]
     [SerializeField] private string introMusicName;
+    [SerializeField] private string lightIntroMusicName;
+    [SerializeField] private string darkIntroMusicName;
     [SerializeField] private string darkMusicName;
     [SerializeField] private string lightMusicName;
     [SerializeField] private int darkLayerIndex = 0;
@@ -80,18 +82,19 @@ public class DynamicMusic : MonoBehaviour
             return;
         }
 
-        if (!string.IsNullOrWhiteSpace(introMusicName))
+        string introName = ResolveIntroName();
+        if (!string.IsNullOrWhiteSpace(introName))
         {
-            introRoutine = StartCoroutine(PlayIntroThenStartLoops());
+            introRoutine = StartCoroutine(PlayIntroThenStartLoops(introName));
             return;
         }
 
         StartLoops();
     }
 
-    private IEnumerator PlayIntroThenStartLoops()
+    private IEnumerator PlayIntroThenStartLoops(string introName)
     {
-        AudioSource introSource = SoundManager.Instance.PlayMusicLayer(introLayerIndex, introMusicName, musicVolume, false);
+        AudioSource introSource = SoundManager.Instance.PlayMusicLayer(introLayerIndex, introName, musicVolume, false);
         float waitTime = 0f;
         if (introSource != null && introSource.clip != null)
         {
@@ -105,6 +108,29 @@ public class DynamicMusic : MonoBehaviour
         }
 
         StartLoops();
+    }
+
+    private string ResolveIntroName()
+    {
+        if (!string.IsNullOrWhiteSpace(introMusicName))
+        {
+            return introMusicName;
+        }
+
+        bool lit = lightSensor != null && lightSensor.IsLit;
+        if (lit && !string.IsNullOrWhiteSpace(lightIntroMusicName))
+        {
+            return lightIntroMusicName;
+        }
+
+        if (!lit && !string.IsNullOrWhiteSpace(darkIntroMusicName))
+        {
+            return darkIntroMusicName;
+        }
+
+        return !string.IsNullOrWhiteSpace(lightIntroMusicName)
+            ? lightIntroMusicName
+            : darkIntroMusicName;
     }
 
     private void StartLoops()

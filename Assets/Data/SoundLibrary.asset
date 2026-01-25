@@ -45,6 +45,7 @@ MonoBehaviour:
         - rid: 5820420366273085564
         - rid: 5820420366273085566
         - rid: 5820420366273085567
+        - rid: 5820420411690319940
     - rid: 5820420298147102792
       type: {class: SoundLibraryFolder, ns: , asm: Assembly-CSharp}
       data:
@@ -602,32 +603,9 @@ MonoBehaviour:
         id: f0a68edd6e094eefb4e6ca4fe46c8bda
         name: Stage 1
         children:
-        - rid: 5820420366273085510
         - rid: 5820420366273085512
         - rid: 5820420366273085514
         - rid: 5820420366273085516
-        - rid: 5820420366273085518
-    - rid: 5820420366273085510
-      type: {class: NarrationGroup, ns: , asm: Assembly-CSharp}
-      data:
-        id: cd63a0691b134c4eb2aee0bfc4bb38c7
-        name: GravityRemainUndefeated
-        volume: 1
-        pitchRange: {x: 1, y: 1}
-        spatialBlend: 0
-        minDistance: 1
-        maxDistance: 25
-        mixerGroup: {fileID: 0}
-        entries:
-        - rid: 5820420366273085511
-    - rid: 5820420366273085511
-      type: {class: NarrationClip, ns: , asm: Assembly-CSharp}
-      data:
-        id: 1bf0810f1b984e7899ff6d506fd135f5
-        name: Clip
-        clip: {fileID: 0}
-        volume: 1
-        waitBeforeStart: 0
     - rid: 5820420366273085512
       type: {class: NarrationGroup, ns: , asm: Assembly-CSharp}
       data:
@@ -646,7 +624,7 @@ MonoBehaviour:
       data:
         id: 9e7b3c7f86ad4455b96ec95dd58ac1ab
         name: Clip
-        clip: {fileID: 0}
+        clip: {fileID: 8300000, guid: 2bfa735170f143649b3e780b6dcdc15d, type: 3}
         volume: 1
         waitBeforeStart: 0
     - rid: 5820420366273085514
@@ -667,7 +645,7 @@ MonoBehaviour:
       data:
         id: 9f14375d6c284254a0f9bce77d1a7f98
         name: Clip
-        clip: {fileID: 0}
+        clip: {fileID: 8300000, guid: 054f1f0c9e4bc3f469db46e6f94dfe93, type: 3}
         volume: 1
         waitBeforeStart: 0
     - rid: 5820420366273085516
@@ -688,28 +666,7 @@ MonoBehaviour:
       data:
         id: c7c3bfc3a9b64a15a99d01caa92b7cfc
         name: Clip
-        clip: {fileID: 0}
-        volume: 1
-        waitBeforeStart: 0
-    - rid: 5820420366273085518
-      type: {class: NarrationGroup, ns: , asm: Assembly-CSharp}
-      data:
-        id: eeb7e66162e540baa79dc5f1438d93d3
-        name: OverConfidence
-        volume: 1
-        pitchRange: {x: 1, y: 1}
-        spatialBlend: 0
-        minDistance: 1
-        maxDistance: 25
-        mixerGroup: {fileID: 0}
-        entries:
-        - rid: 5820420366273085519
-    - rid: 5820420366273085519
-      type: {class: NarrationClip, ns: , asm: Assembly-CSharp}
-      data:
-        id: a2ac9257965543739040d4fbb22da155
-        name: Clip
-        clip: {fileID: 0}
+        clip: {fileID: 8300000, guid: 8d4828b2f71ff7543b6b36f04c15757c, type: 3}
         volume: 1
         waitBeforeStart: 0
     - rid: 5820420366273085520
@@ -720,9 +677,6 @@ MonoBehaviour:
         children:
         - rid: 5820420366273085521
         - rid: 5820420366273085523
-        - rid: 5820420366273085525
-        - rid: 5820420366273085527
-        - rid: 5820420366273085529
     - rid: 5820420366273085521
       type: {class: NarrationGroup, ns: , asm: Assembly-CSharp}
       data:
@@ -741,14 +695,14 @@ MonoBehaviour:
       data:
         id: d492c280449a4dd2a1c58862a9ff4e62
         name: Clip
-        clip: {fileID: 0}
+        clip: {fileID: 8300000, guid: 51c18f0f210fbac408846b22b57b1936, type: 3}
         volume: 1
         waitBeforeStart: 0
     - rid: 5820420366273085523
       type: {class: NarrationGroup, ns: , asm: Assembly-CSharp}
       data:
         id: c49f9bd6edbe4adf93bc011aa30bbdf4
-        name: Patterns
+        name: HellOfAChoice
         volume: 1
         pitchRange: {x: 1, y: 1}
         spatialBlend: 0
@@ -762,70 +716,7 @@ MonoBehaviour:
       data:
         id: 95e5f892d14c428393abca57b1fe1164
         name: Clip
-        clip: {fileID: 0}
-        volume: 1
-        waitBeforeStart: 0
-    - rid: 5820420366273085525
-      type: {class: NarrationGroup, ns: , asm: Assembly-CSharp}
-      data:
-        id: 041aeb00f60a4fd1b674dc2541e8a967
-        name: Persistence
-        volume: 1
-        pitchRange: {x: 1, y: 1}
-        spatialBlend: 0
-        minDistance: 1
-        maxDistance: 25
-        mixerGroup: {fileID: 0}
-        entries:
-        - rid: 5820420366273085526
-    - rid: 5820420366273085526
-      type: {class: NarrationClip, ns: , asm: Assembly-CSharp}
-      data:
-        id: 24ccc41638c0466eb5129c605fe8f8ae
-        name: Clip
-        clip: {fileID: 0}
-        volume: 1
-        waitBeforeStart: 0
-    - rid: 5820420366273085527
-      type: {class: NarrationGroup, ns: , asm: Assembly-CSharp}
-      data:
-        id: 0a0eeaa155064c1faf611a4bfd927f75
-        name: WeveTestedThis
-        volume: 1
-        pitchRange: {x: 1, y: 1}
-        spatialBlend: 0
-        minDistance: 1
-        maxDistance: 25
-        mixerGroup: {fileID: 0}
-        entries:
-        - rid: 5820420366273085528
-    - rid: 5820420366273085528
-      type: {class: NarrationClip, ns: , asm: Assembly-CSharp}
-      data:
-        id: 87ac780e29994fab806795743c47054a
-        name: Clip
-        clip: {fileID: 0}
-        volume: 1
-        waitBeforeStart: 0
-    - rid: 5820420366273085529
-      type: {class: NarrationGroup, ns: , asm: Assembly-CSharp}
-      data:
-        id: 6898aa31fe6b442590f0979e5773dc0e
-        name: YouAreArguing
-        volume: 1
-        pitchRange: {x: 1, y: 1}
-        spatialBlend: 0
-        minDistance: 1
-        maxDistance: 25
-        mixerGroup: {fileID: 0}
-        entries:
-        - rid: 5820420366273085530
-    - rid: 5820420366273085530
-      type: {class: NarrationClip, ns: , asm: Assembly-CSharp}
-      data:
-        id: 30ff926bd59d490bae86776dd811556a
-        name: Clip
-        clip: {fileID: 0}
+        clip: {fileID: 8300000, guid: 6cc6ebcf56730064d9666e86b1855004, type: 3}
         volume: 1
         waitBeforeStart: 0
     - rid: 5820420366273085531
@@ -835,9 +726,7 @@ MonoBehaviour:
         name: Stage 3
         children:
         - rid: 5820420366273085532
-        - rid: 5820420366273085534
         - rid: 5820420366273085536
-        - rid: 5820420366273085538
         - rid: 5820420366273085540
     - rid: 5820420366273085532
       type: {class: NarrationGroup, ns: , asm: Assembly-CSharp}
@@ -857,28 +746,7 @@ MonoBehaviour:
       data:
         id: 737c0f9e433e4e069cd6f09f2ceabb50
         name: Clip
-        clip: {fileID: 0}
-        volume: 1
-        waitBeforeStart: 0
-    - rid: 5820420366273085534
-      type: {class: NarrationGroup, ns: , asm: Assembly-CSharp}
-      data:
-        id: 14a9a9c207c54a15afe2e5ef68c9bfad
-        name: AtThisPoint
-        volume: 1
-        pitchRange: {x: 1, y: 1}
-        spatialBlend: 0
-        minDistance: 1
-        maxDistance: 25
-        mixerGroup: {fileID: 0}
-        entries:
-        - rid: 5820420366273085535
-    - rid: 5820420366273085535
-      type: {class: NarrationClip, ns: , asm: Assembly-CSharp}
-      data:
-        id: 7a2a341ebcdc409793eded746cf1cadd
-        name: Clip
-        clip: {fileID: 0}
+        clip: {fileID: 8300000, guid: 487a9d99b32a706479aaaab77d771d76, type: 3}
         volume: 1
         waitBeforeStart: 0
     - rid: 5820420366273085536
@@ -899,28 +767,7 @@ MonoBehaviour:
       data:
         id: e78651212b174d94b143e5ee358b0037
         name: Clip
-        clip: {fileID: 0}
-        volume: 1
-        waitBeforeStart: 0
-    - rid: 5820420366273085538
-      type: {class: NarrationGroup, ns: , asm: Assembly-CSharp}
-      data:
-        id: 3f1f3c551ebb47fcbed7c5cf9c799703
-        name: YouAreActively
-        volume: 1
-        pitchRange: {x: 1, y: 1}
-        spatialBlend: 0
-        minDistance: 1
-        maxDistance: 25
-        mixerGroup: {fileID: 0}
-        entries:
-        - rid: 5820420366273085539
-    - rid: 5820420366273085539
-      type: {class: NarrationClip, ns: , asm: Assembly-CSharp}
-      data:
-        id: 478611f7c7c34ddaa1646f15d1a8fb36
-        name: Clip
-        clip: {fileID: 0}
+        clip: {fileID: 8300000, guid: b422e1c54801f4e4caebc110c95002a8, type: 3}
         volume: 1
         waitBeforeStart: 0
     - rid: 5820420366273085540
@@ -941,7 +788,7 @@ MonoBehaviour:
       data:
         id: 94aa55ad38634a91920080acd8bde5bd
         name: Clip
-        clip: {fileID: 0}
+        clip: {fileID: 8300000, guid: 5c5d27a462c06d84b9541b3dab6a34ca, type: 3}
         volume: 1
         waitBeforeStart: 0
     - rid: 5820420366273085543
@@ -951,10 +798,7 @@ MonoBehaviour:
         name: Stage 4
         children:
         - rid: 5820420366273085544
-        - rid: 5820420366273085546
-        - rid: 5820420366273085548
         - rid: 5820420366273085550
-        - rid: 5820420366273085552
     - rid: 5820420366273085544
       type: {class: NarrationGroup, ns: , asm: Assembly-CSharp}
       data:
@@ -973,49 +817,7 @@ MonoBehaviour:
       data:
         id: 07ebaa59430546f699e632a2f8e6ad59
         name: Clip
-        clip: {fileID: 0}
-        volume: 1
-        waitBeforeStart: 0
-    - rid: 5820420366273085546
-      type: {class: NarrationGroup, ns: , asm: Assembly-CSharp}
-      data:
-        id: 138a5a85706447029b3de87ef6fd0fea
-        name: IncredibleCommitment
-        volume: 1
-        pitchRange: {x: 1, y: 1}
-        spatialBlend: 0
-        minDistance: 1
-        maxDistance: 25
-        mixerGroup: {fileID: 0}
-        entries:
-        - rid: 5820420366273085547
-    - rid: 5820420366273085547
-      type: {class: NarrationClip, ns: , asm: Assembly-CSharp}
-      data:
-        id: f0f89b21438c4217bc9ce54f4ce48e96
-        name: Clip
-        clip: {fileID: 0}
-        volume: 1
-        waitBeforeStart: 0
-    - rid: 5820420366273085548
-      type: {class: NarrationGroup, ns: , asm: Assembly-CSharp}
-      data:
-        id: 38dc988af7444bf190a4adeed792e53d
-        name: ImImpressed
-        volume: 1
-        pitchRange: {x: 1, y: 1}
-        spatialBlend: 0
-        minDistance: 1
-        maxDistance: 25
-        mixerGroup: {fileID: 0}
-        entries:
-        - rid: 5820420366273085549
-    - rid: 5820420366273085549
-      type: {class: NarrationClip, ns: , asm: Assembly-CSharp}
-      data:
-        id: 8c8a5098662e4c0fbf787215080405bc
-        name: Clip
-        clip: {fileID: 0}
+        clip: {fileID: 8300000, guid: bf695a28663a72048b1702f19c34c827, type: 3}
         volume: 1
         waitBeforeStart: 0
     - rid: 5820420366273085550
@@ -1036,28 +838,7 @@ MonoBehaviour:
       data:
         id: 3879c62535924b419f661a06043067cd
         name: Clip
-        clip: {fileID: 0}
-        volume: 1
-        waitBeforeStart: 0
-    - rid: 5820420366273085552
-      type: {class: NarrationGroup, ns: , asm: Assembly-CSharp}
-      data:
-        id: b52a0b2250fc4b86b02bf5e46834dcfa
-        name: PleaseStop
-        volume: 1
-        pitchRange: {x: 1, y: 1}
-        spatialBlend: 0
-        minDistance: 1
-        maxDistance: 25
-        mixerGroup: {fileID: 0}
-        entries:
-        - rid: 5820420366273085553
-    - rid: 5820420366273085553
-      type: {class: NarrationClip, ns: , asm: Assembly-CSharp}
-      data:
-        id: 91da86ef4f924bd5a2f9ec37683aaa79
-        name: Clip
-        clip: {fileID: 0}
+        clip: {fileID: 8300000, guid: 1c4a5f4ab6312d84b8f79ad7dc27ebe7, type: 3}
         volume: 1
         waitBeforeStart: 0
     - rid: 5820420366273085554
@@ -1190,8 +971,8 @@ MonoBehaviour:
       type: {class: MusicDefinition, ns: , asm: Assembly-CSharp}
       data:
         id: 4fc6a5f699b04afb91a7fecd605251fe
-        name: Intro
-        clip: {fileID: 0}
+        name: LightIntro
+        clip: {fileID: 8300000, guid: 9e8dfa0affc687e4cbc9e95fe9ff602e, type: 3}
         volume: 1
         loop: 0
         introClip: {fileID: 0}
@@ -1203,7 +984,7 @@ MonoBehaviour:
       data:
         id: c8f7051eec5743ddb2c72f32a231f740
         name: Light
-        clip: {fileID: 0}
+        clip: {fileID: 8300000, guid: 9b945bcacda2da54392fbcb594dfc5a3, type: 3}
         volume: 1
         loop: 0
         introClip: {fileID: 0}
@@ -1215,7 +996,7 @@ MonoBehaviour:
       data:
         id: a7bf91dc9e3440ec8f5d0f6af71802bd
         name: Dark
-        clip: {fileID: 0}
+        clip: {fileID: 8300000, guid: 06ca8a700dc5555488ce620d2eeaa318, type: 3}
         volume: 1
         loop: 0
         introClip: {fileID: 0}
@@ -1231,3 +1012,15 @@ MonoBehaviour:
         volume: 1
         pitchRange: {x: 1, y: 1}
         probability: 1
+    - rid: 5820420411690319940
+      type: {class: MusicDefinition, ns: , asm: Assembly-CSharp}
+      data:
+        id: 5f069f2f11ac4e84a967725bea1e8520
+        name: DarkIntro
+        clip: {fileID: 8300000, guid: 07af44b488cfcfb40b34a9d4813bb81c, type: 3}
+        volume: 1
+        loop: 0
+        introClip: {fileID: 0}
+        loopClip: {fileID: 0}
+        pitchRange: {x: 1, y: 1}
+        mixerGroup: {fileID: 0}

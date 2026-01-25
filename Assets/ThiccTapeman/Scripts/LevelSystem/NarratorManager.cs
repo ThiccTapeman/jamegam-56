@@ -11,6 +11,10 @@ namespace ThiccTapeman.LevelSystem
         public class DeathNarrationGroup
         {
             public string reason;
+            public List<string> level1Narrations = new List<string>();
+            public List<string> level2Narrations = new List<string>();
+            public List<string> level3Narrations = new List<string>();
+            public List<string> level4Narrations = new List<string>();
             public string level1Group;
             public string level2Group;
             public string level3Group;
@@ -19,6 +23,10 @@ namespace ThiccTapeman.LevelSystem
 
         [Header("Death Narration")]
         [SerializeField] private List<DeathNarrationGroup> deathNarrations = new List<DeathNarrationGroup>();
+        [SerializeField] private List<string> defaultLevel1Narrations = new List<string>();
+        [SerializeField] private List<string> defaultLevel2Narrations = new List<string>();
+        [SerializeField] private List<string> defaultLevel3Narrations = new List<string>();
+        [SerializeField] private List<string> defaultLevel4Narrations = new List<string>();
         [SerializeField] private string defaultLevel1Group;
         [SerializeField] private string defaultLevel2Group;
         [SerializeField] private string defaultLevel3Group;
@@ -59,22 +67,22 @@ namespace ThiccTapeman.LevelSystem
                 return;
             }
 
-            string groupName = ResolveGroupName(reason, count);
-            if (string.IsNullOrWhiteSpace(groupName))
+            string narrationName = ResolveNarrationName(reason, count);
+            if (string.IsNullOrWhiteSpace(narrationName))
             {
                 return;
             }
 
             Transform origin = narrationOrigin != null ? narrationOrigin : transform;
             SoundManager.Instance.PlayNarration(
-                groupName,
+                narrationName,
                 origin.position,
                 followOrigin ? origin : null,
                 volumeMultiplier
             );
         }
 
-        private string ResolveGroupName(string reason, int count)
+        private string ResolveNarrationName(string reason, int count)
         {
             if (count <= 0)
             {
@@ -102,13 +110,41 @@ namespace ThiccTapeman.LevelSystem
                 }
             }
 
-            string groupName = match != null ? GetGroupForLevel(match, level) : null;
-            if (string.IsNullOrWhiteSpace(groupName))
+            List<string> narrations = match != null ? GetNarrationsForLevel(match, level) : null;
+            string picked = PickRandomNarration(narrations);
+            if (string.IsNullOrWhiteSpace(picked) && match != null)
             {
-                groupName = GetDefaultGroup(level);
+                picked = GetGroupForLevel(match, level);
             }
 
-            return string.IsNullOrWhiteSpace(groupName) ? null : groupName;
+            if (string.IsNullOrWhiteSpace(picked))
+            {
+                picked = PickRandomNarration(GetDefaultNarrations(level));
+            }
+
+            if (string.IsNullOrWhiteSpace(picked))
+            {
+                picked = GetDefaultGroup(level);
+            }
+
+            return string.IsNullOrWhiteSpace(picked) ? null : picked;
+        }
+
+        private static List<string> GetNarrationsForLevel(DeathNarrationGroup group, int level)
+        {
+            if (group == null) return null;
+
+            switch (level)
+            {
+                case 1:
+                    return group.level1Narrations;
+                case 2:
+                    return group.level2Narrations;
+                case 3:
+                    return group.level3Narrations;
+                default:
+                    return group.level4Narrations;
+            }
         }
 
         private static string GetGroupForLevel(DeathNarrationGroup group, int level)
@@ -128,6 +164,21 @@ namespace ThiccTapeman.LevelSystem
             }
         }
 
+        private List<string> GetDefaultNarrations(int level)
+        {
+            switch (level)
+            {
+                case 1:
+                    return defaultLevel1Narrations;
+                case 2:
+                    return defaultLevel2Narrations;
+                case 3:
+                    return defaultLevel3Narrations;
+                default:
+                    return defaultLevel4Narrations;
+            }
+        }
+
         private string GetDefaultGroup(int level)
         {
             switch (level)
@@ -141,6 +192,23 @@ namespace ThiccTapeman.LevelSystem
                 default:
                     return defaultLevel4Group;
             }
+        }
+
+        private static string PickRandomNarration(List<string> narrations)
+        {
+            if (narrations == null || narrations.Count == 0) return null;
+
+            int start = UnityEngine.Random.Range(0, narrations.Count);
+            for (int i = 0; i < narrations.Count; i++)
+            {
+                string candidate = narrations[(start + i) % narrations.Count];
+                if (!string.IsNullOrWhiteSpace(candidate))
+                {
+                    return candidate;
+                }
+            }
+
+            return null;
         }
     }
 }

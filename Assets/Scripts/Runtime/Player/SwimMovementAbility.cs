@@ -112,6 +112,7 @@ namespace ThiccTapeman.Movement
         [SerializeField] private UnderwaterTimeChangedEvent onUnderwaterTimeChanged;
         [SerializeField, Min(0f)] private float drownDamageInterval = 1f;
         [SerializeField, Min(0)] private int drownDamage = 1;
+        [SerializeField] private string drownDamageReason = "Drowning";
 
         private enum SwimState
         {
@@ -637,7 +638,7 @@ namespace ThiccTapeman.Movement
             drownTimer += Time.deltaTime;
             if (drownTimer < drownDamageInterval) return;
             drownTimer = 0f;
-            playerHealth.TakeDamage(drownDamage);
+            playerHealth.TakeDamage(drownDamage, drownDamageReason);
         }
 
         private void TriggerAnimator(string triggerName)

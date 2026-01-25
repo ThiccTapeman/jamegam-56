@@ -15,6 +15,7 @@ namespace ThiccTapeman.Player
         [SerializeField, Min(0f)] private float invulnerableSeconds = 0.2f;
         [SerializeField, Min(0f)] private float regenDelaySeconds = 2f;
         [SerializeField, Min(0f)] private float regenPerSecond = 0.5f;
+        [SerializeField] private string defaultDamageReason = "Unknown";
 
         [Header("Events")]
         [SerializeField] private HealthChangedEvent onDamaged;
@@ -24,10 +25,12 @@ namespace ThiccTapeman.Player
         private float invulnerableUntil;
         private float lastDamageTime;
         private float regenAccumulator;
+        private string lastDamageReason;
 
         public int MaxHealth => maxHealth;
         public int CurrentHealth => currentHealth;
         public bool IsAlive => currentHealth > 0;
+        public string LastDamageReason => lastDamageReason;
         public HealthChangedEvent OnDamaged => onDamaged;
         public HealthChangedEvent OnHealed => onHealed;
         public UnityEvent OnDied => onDied;
@@ -54,11 +57,20 @@ namespace ThiccTapeman.Player
             }
         }
 
-        public void TakeDamage(int amount)
+        public void TakeDamage(int amount, string reason = null)
         {
             if (amount <= 0) return;
             if (Time.time < invulnerableUntil) return;
             if (currentHealth <= 0) return;
+
+            if (!string.IsNullOrWhiteSpace(reason))
+            {
+                lastDamageReason = reason;
+            }
+            else if (string.IsNullOrWhiteSpace(lastDamageReason))
+            {
+                lastDamageReason = defaultDamageReason;
+            }
 
             currentHealth = Mathf.Max(0, currentHealth - amount);
             invulnerableUntil = Time.time + Mathf.Max(0f, invulnerableSeconds);

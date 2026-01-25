@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ThiccTapeman.LevelSystem.LevelSectionSO
   sectionId: Section0
   localBounds:
-    m_Center: {x: -22.9641, y: -12.30294, z: 0}
-    m_Extent: {x: 35, y: 15, z: 0}
+    m_Center: {x: 1, y: 9, z: 0.5}
+    m_Extent: {x: 35, y: 15, z: 0.5}
   tilemapLayers:
   - name: DarkWorld
     origin: {x: -34, y: -3, z: 0}
